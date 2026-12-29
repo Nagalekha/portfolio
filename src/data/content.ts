@@ -562,6 +562,7 @@ export const about = {
 
 export const nav = [
   { id: 'skills', label: 'Skills' },
+  { id: 'play', label: 'Play' },
   { id: 'work', label: 'Projects' },
   { id: 'experience', label: 'Experience' },
   { id: 'open-source', label: 'Open source' },
@@ -610,4 +611,34 @@ export const sideProjects = [
     link: 'Devpost',
     demo: 'https://github.com/Tetraslam/AnimaGo',
   },
+];
+
+/** Hidden medals that reward exploring. Progress lives in localStorage. */
+export const medals = [
+  { id: 'hello', emoji: 'I', name: 'Reporting for duty', how: 'Stopped by. Thanks for coming!' },
+  { id: 'pop', emoji: 'II', name: 'Heavy hitter', how: 'Hit the badge at the top 5 times.' },
+  { id: 'theme', emoji: 'III', name: 'Change of suit', how: 'Switch the theme.' },
+  { id: 'palette', emoji: 'IV', name: 'Mission control', how: 'Open the command menu (⌘K, Ctrl+K or /).' },
+  { id: 'facts', emoji: 'V', name: 'Declassified', how: 'Read three facts from the classified file.' },
+  { id: 'letter', emoji: 'VI', name: 'Commended', how: 'Read a full recommendation letter.' },
+  { id: 'explorer', emoji: 'VII', name: 'Full recon', how: 'Scroll all the way to the bottom.' },
+  { id: 'secret', emoji: 'VIII', name: 'Secret identity', how: 'A classic code from the ’80s… or just type “hello”.' },
+  { id: 'gamer', emoji: 'IX', name: 'First responder', how: 'Score 5,000 points in Incident Response.' },
+  { id: 'intel', emoji: 'X', name: 'Full dossier', how: 'Collect all 12 intel files in the game.' },
+];
+
+/** Intel files dropped in the game: one true fact about me each. */
+export const intel = [
+  { tag: 'Founder', title: 'Co-founded a startup', text: 'I co-founded Ticketdude, a ticketing platform that has sold 100K+ tickets and grew to six-figure ARR.' },
+  { tag: 'Ticketdude', title: '5 hours → 30 minutes', text: 'We cut check-in for a 2,000-person event from five hours to thirty minutes, after I stood at the desk and watched where people got stuck.' },
+  { tag: 'SS&C', title: 'AI for war rooms', text: 'My RAG incident assistant at SS&C is used by 15+ engineers in live war rooms and cut mean time to resolution by 30%.' },
+  { tag: 'SS&C', title: '10K+ incidents indexed', text: 'It searches 10K+ past ServiceNow incidents and only answers from what it retrieves, so it cites real tickets instead of guessing.' },
+  { tag: 'SRE', title: '95% less toil', text: 'I automated Akamai cache purges and their change requests, cutting manual SRE effort by 95%.' },
+  { tag: 'Performance', title: '60 seconds → 1 ms', text: 'A cron aggregation layer with cached APIs took capacity-planning queries from about a minute to about a millisecond.' },
+  { tag: 'Gupshup', title: 'One library, every team', text: 'At Gupshup I built a React component library adopted across all teams, speeding up development cycles by 30%.' },
+  { tag: 'Hackathon', title: 'Best Technical Innovation', text: 'EnergX, voice-based mood journaling with sentiment analysis, won Best Technical Innovation at SHEHack ’25.' },
+  { tag: 'Hackathon', title: 'Best Design', text: 'AnimaGo, an AR wildlife game with real-time species recognition, won Best Design at CivicHacks ’25.' },
+  { tag: 'Education', title: 'MS, GPA 3.92', text: 'I moved from Bangalore to Boston for an MS in Software Engineering at Northeastern and finished with a 3.92 GPA.' },
+  { tag: 'Open source', title: 'Fixes people use', text: 'I send small, well-tested PRs to projects like Hover Zoom+, Qiskit and NiceGUI. Five are merged so far.' },
+  { tag: 'Off duty', title: 'Writer, dancer, artist', text: 'I publish a tech post on Substack every day, co-authored research at IEEE CONECCT 2021, and dance and make art when I’m not coding.' },
 ];

@@ -1,20 +1,10 @@
 ---
-/** Hidden achievements that reward exploring. Progress lives in localStorage. */
-const list = [
-  { id: 'hello', emoji: 'I', name: 'Reporting for duty', how: 'Stopped by. Thanks for coming!' },
-  { id: 'pop', emoji: 'II', name: 'Heavy hitter', how: 'Hit the badge at the top 5 times.' },
-  { id: 'theme', emoji: 'III', name: 'Change of costume', how: 'Switch the theme.' },
-  { id: 'palette', emoji: 'IV', name: 'Mission control', how: 'Open the command menu (⌘K, Ctrl+K or /).' },
-  { id: 'facts', emoji: 'V', name: 'Declassified', how: 'Read three facts from the classified file.' },
-  { id: 'letter', emoji: 'VI', name: 'Commended', how: 'Read a full recommendation letter.' },
-  { id: 'explorer', emoji: 'VII', name: 'Full recon', how: 'Scroll all the way to the bottom.' },
-  { id: 'secret', emoji: 'VIII', name: 'Secret identity', how: 'A classic code from the ’80s… or just type “hello”.' },
-];
+import { medals as list } from '../data/content';
 ---
 <div id="achievements" class="achv-pop" popover data-lenis-prevent>
   <div class="ap-head">
     <p class="ap-title">Medals</p>
-    <span class="mono ap-n" data-achv-count>0/8</span>
+    <span class="mono ap-n" data-achv-count>0/{list.length}</span>
   </div>
   <ul class="ap-list">
     {list.map((a, i) => (

@@ -1,18 +1,56 @@
 ---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import SectionHead from './SectionHead.astro';
-import { about, funFacts } from '../data/content';
+import { about, funFacts, site } from '../data/content';
+
+// Drop a photo at src/assets/profile.jpg (or .png / .webp) and it shows up on the ID card.
+const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/profile.{jpg,jpeg,png,webp}', { eager: true });
+const photo = Object.values(photos)[0]?.default;
+const card = [
+  ['Specialty', 'AI tools, reliability, full-stack'],
+  ['Active with', 'SS&C Technologies'],
+  ['Founded', 'Ticketdude (100K+ tickets)'],
+  ['Base', site.location],
+  ['Training', 'MS Software Eng., GPA 3.92'],
+];
 ---
 <section class="section" id="about" aria-labelledby="about-title">
   <div class="container">
-    <SectionHead num="07" label="About" id="about">
+    <SectionHead num="08" label="About" id="about">
       <Fragment slot="title">Origin <em>story.</em></Fragment>
     </SectionHead>
 
-    <div class="cols">
+    <div class="intro">
+      <figure class="idcard" data-tilt>
+        <div class="id-top mono"><span>Hero file</span><span>N-05 · Active</span></div>
+        <div class="id-photo">
+          {photo ? (
+            <Image src={photo} alt={`Portrait of ${site.name}`} width={560} class="id-img" />
+          ) : (
+            <svg class="id-mono" viewBox="-60 -60 120 120" aria-hidden="true">
+              <polygon points="0,-52 45,-26 45,26 0,52 -45,26 -45,-26" fill="var(--gold)" />
+              <polygon points="0,-42 36,-21 36,21 0,42 -36,21 -36,-21" fill="var(--red)" />
+              <text x="0" y="17" text-anchor="middle" font-family="Bebas Neue, sans-serif" font-size="50" fill="#fff">NR</text>
+            </svg>
+          )}
+          <span class="scan" aria-hidden="true"></span>
+        </div>
+        <figcaption>
+          <p class="id-name">{site.name}</p>
+          <dl class="id-stats">
+            {card.map(([k, v]) => (
+              <div><dt class="mono">{k}</dt><dd>{v}</dd></div>
+            ))}
+          </dl>
+        </figcaption>
+      </figure>
       <div class="story" data-reveal>
         {about.story.map((p, i) => <p class:list={[i === 0 && 'first']}>{p}</p>)}
       </div>
+    </div>
 
+    <div class="cols">
       <div>
         <h3 class="sub mono" data-reveal>How I work</h3>
         <ol class="principles">
@@ -71,6 +109,114 @@ import { about, funFacts } from '../data/content';
 </section>
 
 <style>
+  .intro {
+    display: grid;
+    gap: 40px;
+    margin-bottom: clamp(48px, 7vw, 88px);
+  }
+  .idcard {
+    margin: 0;
+    background: var(--bg-elev);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    align-self: start;
+    max-width: 420px;
+  }
+  :root[data-mode='day'] .idcard {
+    border: 2px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .id-top {
+    display: flex;
+    justify-content: space-between;
+    padding: 9px 14px;
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    background: var(--red);
+    color: #fff;
+  }
+  :root[data-mode='plain'] .id-top {
+    background: var(--fg);
+  }
+  .id-photo {
+    position: relative;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 45%, rgb(56 200 255 / calc(var(--glow) * 0.25)), transparent 60%),
+      repeating-linear-gradient(0deg, transparent 0 3px, rgb(127 227 255 / 0.05) 3px 4px),
+      var(--bg-sunken);
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .id-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .id-mono {
+    width: 46%;
+    filter: drop-shadow(0 10px 30px rgb(0 0 0 / 0.4));
+  }
+  /* Holographic scan line */
+  .scan {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 30%;
+    background: linear-gradient(180deg, transparent, rgb(127 227 255 / 0.18) 85%, rgb(127 227 255 / 0.8) 100%);
+    border-bottom: 1px solid rgb(127 227 255 / 0.9);
+    animation: scan 4.5s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+    mix-blend-mode: screen;
+  }
+  :root[data-mode='day'] .scan,
+  :root[data-mode='plain'] .scan {
+    display: none;
+  }
+  @keyframes scan {
+    0% {
+      transform: translateY(-100%);
+    }
+    55%,
+    100% {
+      transform: translateY(340%);
+    }
+  }
+  .idcard figcaption {
+    padding: 16px 18px 18px;
+  }
+  .id-name {
+    font-family: var(--font-display);
+    font-size: 34px;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .id-stats {
+    margin: 12px 0 0;
+    display: grid;
+    gap: 6px;
+  }
+  .id-stats > div {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 10px;
+    font-size: 14px;
+  }
+  .id-stats dt {
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-top: 3px;
+  }
+  .id-stats dd {
+    margin: 0;
+    font-weight: 600;
+  }
   .cols {
     display: grid;
     gap: 40px;
@@ -224,6 +370,11 @@ import { about, funFacts } from '../data/content';
   }
 
   @media (min-width: 960px) {
+    .intro {
+      grid-template-columns: 380px 1fr;
+      gap: 72px;
+      align-items: center;
+    }
     .cols {
       grid-template-columns: 1.2fr 1fr;
       gap: 72px;

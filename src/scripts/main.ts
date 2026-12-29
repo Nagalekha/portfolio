@@ -310,6 +310,22 @@ if (emblemCanvas && root.dataset.mode !== 'plain') {
   else setTimeout(startEmblem, 200);
 }
 
+/* The game: loaded when its section gets close */
+const gameRoot = $('[data-game]');
+if (gameRoot) {
+  const io = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      Promise.all([import('./game'), fun])
+        .then(([g, f]) => g.startGame(gameRoot, { unlock: f.unlock, pow: f.pow, burstAt: f.burstAt }, reduceMotion))
+        .catch(() => {});
+    },
+    { rootMargin: '600px 0px' },
+  );
+  io.observe(gameRoot);
+}
+
 /* Motion layer: smooth scroll, intro, pinned story, cursor... */
 if (!reduceMotion) {
   import('./fx')

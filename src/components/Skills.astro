@@ -1,6 +1,6 @@
 ---
 import SectionHead from './SectionHead.astro';
-import { elements } from '../data/content';
+import { elements, medals } from '../data/content';
 
 // Headline numbers, each backed by a project further down the page.
 const stats = [
@@ -44,11 +44,11 @@ const layout = ['wide', 'narrow', 'narrow', 'wide'];
     <div class="medals" data-reveal>
       <div class="m-copy">
         <p class="mono m-tag">Side quest</p>
-        <p class="m-line">There are <b>8 medals</b> hidden around this site. <span class="muted">Explore, click things, try the command menu.</span></p>
+        <p class="m-line">There are <b>{medals.length} medals</b> hidden around this site. <span class="muted">Explore, play the game, try the command menu.</span></p>
       </div>
       <div class="m-progress">
         <div class="bar" aria-hidden="true"><span data-achv-bar></span></div>
-        <span class="mono" data-achv-count>0/8</span>
+        <span class="mono" data-achv-count>0/{medals.length}</span>
       </div>
       <button class="btn" type="button" popovertarget="achievements">View medals</button>
     </div>

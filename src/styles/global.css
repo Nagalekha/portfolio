@@ -824,3 +824,152 @@ html.lenis {
     transform: translate(0, 0) scale(1);
   }
 }
+
+
+/* ------------------------------------------------------------------
+   Cinematic layer (dark mode)
+------------------------------------------------------------------- */
+.letterbox {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 50vh;
+  z-index: 500;
+  background: #000;
+  pointer-events: none;
+}
+.letterbox-top {
+  top: 0;
+  transform-origin: top;
+}
+.letterbox-bottom {
+  bottom: 0;
+  transform-origin: bottom;
+}
+
+:root[data-mode='night'] body {
+  background-image:
+    radial-gradient(1100px 700px at 8% -5%, rgb(56 200 255 / 0.07), transparent 60%),
+    radial-gradient(900px 700px at 105% 100%, rgb(255 51 70 / 0.06), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* Section titles in polished metal, the accent in gold */
+:root[data-mode='night'] .section-title,
+:root[data-mode='night'] .section-title .swi {
+  background-image: linear-gradient(180deg, #ffffff 0%, #e9eef6 40%, #8f9bb0 50%, #f2f5fa 62%, #b9c3d4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+:root[data-mode='night'] .section-title em,
+:root[data-mode='night'] .section-title em.swi,
+:root[data-mode='night'] .section-title em .swi {
+  background-image: linear-gradient(180deg, #fff1c2 0%, #ffcf4a 38%, #b07a00 50%, #ffd76a 64%, #e0a526 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+:root[data-mode='night'] .section-title:has(.swi),
+:root[data-mode='night'] .section-title em:has(.swi) {
+  background-image: none;
+}
+:root[data-mode='night'] .section-title {
+  filter: drop-shadow(0 3px 0 rgb(0 0 0 / 0.5));
+}
+
+/* Eyebrow rule draws itself in */
+.js .eyebrow[data-reveal]::after {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.2s var(--ease) 0.2s;
+}
+.js .eyebrow[data-reveal].is-visible::after {
+  transform: scaleX(1);
+}
+:root[data-mode='night'] .eyebrow::after {
+  background: linear-gradient(90deg, var(--holo), var(--line-strong) 30%, transparent);
+}
+:root[data-mode='night'] .eyebrow .num {
+  box-shadow: 0 0 16px rgb(255 51 70 / 0.5);
+}
+
+/* Heads-up corner brackets that lock on when you hover a panel */
+:root[data-mode='night'] :is(.panel, .file, .sp, .quote, .building, .dossier, .idcard) {
+  --bracket: rgb(56 200 255 / 0.9);
+  background-image:
+    linear-gradient(var(--bracket), var(--bracket)), linear-gradient(var(--bracket), var(--bracket)),
+    linear-gradient(var(--bracket), var(--bracket)), linear-gradient(var(--bracket), var(--bracket)),
+    linear-gradient(var(--bracket), var(--bracket)), linear-gradient(var(--bracket), var(--bracket)),
+    linear-gradient(var(--bracket), var(--bracket)), linear-gradient(var(--bracket), var(--bracket));
+  background-repeat: no-repeat;
+  background-size: 0 2px, 2px 0, 0 2px, 2px 0, 0 2px, 2px 0, 0 2px, 2px 0;
+  background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%;
+  transition: background-size 0.45s var(--ease), border-color 0.3s var(--ease), box-shadow 0.4s var(--ease), transform 0.4s var(--ease);
+}
+:root[data-mode='night'] :is(.panel, .file, .sp, .quote, .building, .dossier, .idcard):hover {
+  background-size: 18px 2px, 2px 18px, 18px 2px, 2px 18px, 18px 2px, 2px 18px, 18px 2px, 2px 18px;
+  border-color: rgb(56 200 255 / 0.35);
+  box-shadow: 0 30px 80px -40px rgb(56 200 255 / 0.35);
+}
+:root[data-mode='night'] .panel {
+  background-color: var(--bg-elev);
+}
+:root[data-mode='night'] .panel:hover,
+:root[data-mode='night'] .file:hover {
+  transform: translateY(-3px);
+}
+
+/* Energy bar for scroll progress */
+:root[data-mode='night'] .progress {
+  background: linear-gradient(90deg, var(--red), var(--gold), #7fe3ff) !important;
+  box-shadow: 0 0 12px rgb(56 200 255 / 0.6);
+}
+
+/* Shockwave when the hero name locks in */
+:root.assembled .hero .name::after {
+  content: '';
+  position: absolute;
+  left: 30%;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px;
+  border-radius: 50%;
+  border: 2px solid rgb(127 227 255 / 0.9);
+  animation: shock 1s var(--ease) forwards;
+  pointer-events: none;
+}
+:root[data-mode='day'].assembled .hero .name::after,
+:root[data-mode='plain'].assembled .hero .name::after {
+  display: none;
+}
+@keyframes shock {
+  to {
+    transform: scale(40);
+    opacity: 0;
+    border-width: 0.2px;
+  }
+}
+
+/* Primary buttons charge up on hover */
+:root[data-mode='night'] .btn-primary {
+  position: relative;
+  overflow: hidden;
+}
+:root[data-mode='night'] .btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(127 227 255 / 0.55) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 0.7s var(--ease);
+}
+:root[data-mode='night'] .btn-primary:hover::after {
+  transform: translateX(120%);
+}
+/* A split word that wraps the gold accent must not paint silver over it */
+:root[data-mode='night'] .section-title .swi:has(em) {
+  background-image: none;
+  color: inherit;
+}

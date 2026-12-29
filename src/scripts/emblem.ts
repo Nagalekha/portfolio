@@ -4,6 +4,7 @@
  * takes a "hit" when clicked. Lazy-loaded after first paint.
  */
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 export type EmblemEvents = {
   onHit?: (x: number, y: number) => void;
@@ -66,8 +67,12 @@ export function startEmblem(canvas: HTMLCanvasElement, reduceMotion: boolean, ev
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
 
   const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envMap = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
   camera.position.set(0, 0, 9);
 
@@ -77,20 +82,33 @@ export function startEmblem(canvas: HTMLCanvasElement, reduceMotion: boolean, ev
   scene.add(key);
 
   const ramp = toonRamp();
-  const mats = {
+  const toon = {
     plate: new THREE.MeshToonMaterial({ gradientMap: ramp }),
     rim: new THREE.MeshToonMaterial({ gradientMap: ramp }),
     letter: new THREE.MeshToonMaterial({ gradientMap: ramp }),
-    ink: new THREE.MeshBasicMaterial({ side: THREE.BackSide }),
   };
+  const metal = {
+    plate: new THREE.MeshPhysicalMaterial({ metalness: 0.6, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.1, envMap, envMapIntensity: 0.7 }),
+    rim: new THREE.MeshPhysicalMaterial({ metalness: 1, roughness: 0.22, envMap, envMapIntensity: 1.3 }),
+    letter: new THREE.MeshPhysicalMaterial({ metalness: 0.9, roughness: 0.18, envMap, envMapIntensity: 1.4, color: '#dfe6f0' }),
+  };
+  const mats = { ...toon, ink: new THREE.MeshBasicMaterial({ side: THREE.BackSide }) };
+  const parts: { mesh: THREE.Mesh; role: 'plate' | 'rim' | 'letter' }[] = [];
+  const hulls: THREE.Mesh[] = [];
+  const core = new THREE.MeshBasicMaterial({ color: '#7fe3ff' });
   const paint = () => {
     const mode = document.documentElement.dataset.mode;
-    mats.plate.color.set(css('--red') || '#ff3346');
-    mats.rim.color.set(css('--gold') || '#ffbe1f');
-    mats.letter.color.set(mode === 'night' || !mode ? '#f2f5fb' : '#fffaf0');
-    mats.ink.color.set(mode === 'night' || !mode ? '#000000' : css('--ink') || '#12141c');
+    const dark = mode === 'night' || !mode;
+    toon.plate.color.set(css('--red') || '#ff3346');
+    toon.rim.color.set(css('--gold') || '#ffbe1f');
+    toon.letter.color.set(dark ? '#f2f5fb' : '#fffaf0');
+    metal.plate.color.set('#9e0c22');
+    metal.rim.color.set('#e0a526');
+    mats.ink.color.set(dark ? '#000000' : css('--ink') || '#12141c');
+    parts.forEach((p) => (p.mesh.material = dark ? metal[p.role] : toon[p.role]));
+    hulls.forEach((h) => (h.visible = !dark));
+    core.color.set(dark ? '#7fe3ff' : css('--ink') || '#12141c');
   };
-  paint();
 
   const extrude = (shape: THREE.Shape, depth: number, bevel: number) => {
     const g = new THREE.ExtrudeGeometry(shape, {
@@ -106,10 +124,13 @@ export function startEmblem(canvas: HTMLCanvasElement, reduceMotion: boolean, ev
   };
 
   /** A mesh plus an inflated back-face copy for the comic ink outline. */
-  const inked = (geo: THREE.BufferGeometry, mat: THREE.Material, outline = 0.06) => {
+  const inked = (geo: THREE.BufferGeometry, mat: THREE.Material, outline = 0.06, role?: 'plate' | 'rim' | 'letter') => {
     const group = new THREE.Group();
-    group.add(new THREE.Mesh(geo, mat));
+    const mesh = new THREE.Mesh(geo, mat);
+    group.add(mesh);
+    if (role) parts.push({ mesh, role });
     const hull = new THREE.Mesh(geo, mats.ink);
+    if (role) hulls.push(hull);
     geo.computeBoundingBox();
     const size = new THREE.Vector3();
     geo.boundingBox!.getSize(size);
@@ -119,12 +140,18 @@ export function startEmblem(canvas: HTMLCanvasElement, reduceMotion: boolean, ev
   };
 
   const badge = new THREE.Group();
-  const rim = inked(extrude(hexagon(2.1), 0.32, 0.06), mats.rim, 0.07);
-  const plate = inked(extrude(hexagon(1.72), 0.34, 0.05), mats.plate, 0.05);
+  const rim = inked(extrude(hexagon(2.1), 0.32, 0.06), mats.rim, 0.07, 'rim');
+  const plate = inked(extrude(hexagon(1.72), 0.34, 0.05), mats.plate, 0.05, 'plate');
   plate.position.z = 0.2;
-  const letter = inked(extrude(letterN(), 0.32, 0.05), mats.letter, 0.05);
+  const letter = inked(extrude(letterN(), 0.32, 0.05), mats.letter, 0.05, 'letter');
   letter.position.z = 0.48;
-  badge.add(rim, plate, letter);
+  // A thin glowing energy line between the rim and the plate
+  const ringShape = hexagon(1.86);
+  ringShape.holes.push(hexagon(1.78) as unknown as THREE.Path);
+  const ring = new THREE.Mesh(new THREE.ShapeGeometry(ringShape), core);
+  ring.position.z = 0.24;
+  badge.add(rim, plate, letter, ring);
+  paint();
   badge.rotation.z = 0;
   scene.add(badge);
 
@@ -132,11 +159,12 @@ export function startEmblem(canvas: HTMLCanvasElement, reduceMotion: boolean, ev
   const chips: THREE.Group[] = [];
   const chipGeo = extrude(polygon([[0, 0.22], [0.2, -0.14], [-0.2, -0.14]]), 0.08, 0.02);
   for (let i = 0; i < 5; i++) {
-    const c = inked(chipGeo, i % 2 ? mats.rim : mats.plate, 0.03);
+    const c = inked(chipGeo, i % 2 ? mats.rim : mats.plate, 0.03, i % 2 ? 'rim' : 'plate');
     c.userData = { a: (i / 5) * Math.PI * 2, r: 2.9 + (i % 2) * 0.35, s: 0.25 + i * 0.04, y: (i - 2) * 0.35 };
     chips.push(c);
     scene.add(c);
   }
+  paint();
 
   /* Interaction */
   const pointer = { x: 0, y: 0 };

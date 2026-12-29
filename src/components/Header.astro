@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { nav, site } from '../data/content';
+import { medals, nav, site } from '../data/content';
 
 const modes = [
   { id: 'night', label: 'Dark', icon: 'moon' },
@@ -30,7 +30,7 @@ const modes = [
     <div class="tools">
       <button class="tool trophy" type="button" popovertarget="achievements" aria-label="Medals" data-achv-button>
         <svg class="medal" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 20.7 7v10L12 22 3.3 17V7Z" fill="var(--gold)" stroke="currentColor" stroke-width="1.5"/></svg>
-        <span class="trophy-count mono" data-achv-count>0/8</span>
+        <span class="trophy-count mono" data-achv-count>0/{medals.length}</span>
       </button>
       <button class="tool palette-trigger" type="button" data-palette-open aria-label="Open command menu">
         <Icon name="search" />

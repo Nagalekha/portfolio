@@ -136,7 +136,7 @@ export function unlock(id: string) {
   if (got.size === list.length) {
     setTimeout(() => {
       bigCelebration();
-      queue.push({ id: 'all', emoji: '★', name: 'All 8 medals. You’re my favourite visitor!', how: '' });
+      queue.push({ id: 'all', emoji: '★', name: 'Every medal. You’re my favourite visitor!', how: '' });
       if (!showing) showNext();
     }, 1200);
   }

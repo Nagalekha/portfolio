@@ -1,0 +1,566 @@
+---
+import SectionHead from './SectionHead.astro';
+import { intel } from '../data/content';
+---
+<section class="section" id="play" aria-labelledby="play-title">
+  <div class="container">
+    <SectionHead num="02" label="Play" id="play">
+      <Fragment slot="title">Incident <em>response.</em></Fragment>
+      <p class="lede">
+        A one-minute break. Defend HQ from bugs, alerts and outages. Gold intel files tell you something about me. Find all {intel.length} to complete my dossier.
+      </p>
+    </SectionHead>
+
+    <div class="arcade" data-game data-intel={JSON.stringify(intel)}>
+      <div class="screen" data-g-screen data-lenis-prevent>
+        <canvas data-g-canvas tabindex="0" aria-label="Incident Response game"></canvas>
+
+        <div class="hud" data-g-hud hidden>
+          <div class="h-left">
+            <span class="h-label">Score</span>
+            <span class="h-score" data-g-score>0</span>
+            <span class="h-combo" data-g-combo></span>
+          </div>
+          <div class="h-mid">
+            <span class="h-label">Wave</span>
+            <span class="h-wave" data-g-wave>1</span>
+          </div>
+          <div class="h-right">
+            <span class="h-lives" data-g-lives aria-label="Lives"></span>
+            <span class="h-meter" title="Special attack"><span data-g-meter></span></span>
+          </div>
+        </div>
+        <button class="special" type="button" data-g-special aria-label="Special attack">Smash</button>
+
+        <div class="banner" data-g-banner aria-live="polite"></div>
+        <div class="intel" data-g-intel aria-live="polite"></div>
+
+        <div class="overlay" data-g-start>
+          <p class="o-kicker">Mission briefing</p>
+          <h3 class="o-title">Incident<br />Response</h3>
+          <ul class="o-how">
+            <li><b>Move</b> mouse, drag, or arrows / WASD</li>
+            <li><b>Fire</b> automatic</li>
+            <li><b>Smash</b> Space when the meter is full</li>
+            <li><b>Intel</b> grab the gold files</li>
+          </ul>
+          <button class="btn btn-primary o-play" type="button" data-g-play>Start mission</button>
+          <p class="o-meta">Best <b data-g-best>0</b> · Intel <b data-g-found>0/{intel.length}</b></p>
+        </div>
+
+        <div class="overlay" data-g-over hidden>
+          <p class="o-kicker">Mission report</p>
+          <p class="o-score" data-g-final>0</p>
+          <p class="o-newbest" data-g-newbest hidden>New personal best</p>
+          <p class="o-meta">Reached wave <b data-g-final-wave>1</b> · Best <b data-g-best>0</b> · Intel <b data-g-found>0/{intel.length}</b></p>
+          <div class="o-actions">
+            <button class="btn btn-primary" type="button" data-g-play>Play again</button>
+            <a class="btn" href="#contact">Recruit this hero</a>
+          </div>
+        </div>
+
+        <button class="overlay pause" type="button" data-g-pause hidden>
+          <span class="o-title">Paused</span>
+          <span class="o-meta">Click or press Space to resume</span>
+        </button>
+      </div>
+
+      <aside class="dossier" aria-labelledby="dossier-title">
+        <div class="d-head">
+          <h3 id="dossier-title">Dossier</h3>
+          <span class="mono" data-g-found>0/{intel.length}</span>
+        </div>
+        <div class="d-bar" aria-hidden="true"><span data-g-dbar></span></div>
+        <ol class="d-list">
+          {intel.map((_, i) => (
+            <li class="d-slot" data-g-slot={i}>
+              <details>
+                <summary>
+                  <span class="d-no mono">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="d-title">Classified</span>
+                </summary>
+                <p class="d-text">Find this file in the game to unlock it.</p>
+              </details>
+            </li>
+          ))}
+        </ol>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .arcade {
+    display: grid;
+    gap: 16px;
+  }
+  .screen {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    max-height: calc(100svh - var(--header-h) - 32px);
+    width: 100%;
+    margin: 0 auto;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: #02030a;
+    box-shadow: 0 0 0 1px rgb(56 200 255 / 0.06), 0 40px 120px -40px rgb(56 200 255 / calc(var(--glow) * 0.35));
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  :root[data-mode='day'] .screen {
+    border: 2px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    outline: none;
+    touch-action: pan-y;
+  }
+  .screen:global(.is-playing) canvas {
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  /* HUD */
+  .hud {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 12px 14px;
+    pointer-events: none;
+    font-family: var(--font-mono);
+    color: #f2f5fb;
+    text-shadow: 0 1px 2px #000;
+  }
+  .hud[hidden] {
+    display: none;
+  }
+  .h-left,
+  .h-mid,
+  .h-right {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .h-mid {
+    align-items: center;
+  }
+  .h-right {
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .h-label {
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #8fa3c4;
+  }
+  .h-score,
+  .h-wave {
+    font-family: var(--font-display);
+    font-size: 30px;
+    line-height: 0.95;
+  }
+  .h-combo {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #ffbe1f;
+    min-height: 1em;
+  }
+  .h-combo:global(.hot) {
+    color: #ff3346;
+    animation: throb 0.5s ease-in-out infinite alternate;
+  }
+  @keyframes throb {
+    to {
+      transform: scale(1.12);
+    }
+  }
+  .h-lives {
+    display: flex;
+    gap: 4px;
+  }
+  .h-lives :global(i) {
+    width: 14px;
+    height: 14px;
+    background: #ff3346;
+    clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+  }
+  .h-meter {
+    width: 96px;
+    height: 7px;
+    border: 1px solid #38c8ff;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .h-meter span {
+    display: block;
+    height: 100%;
+    width: calc(var(--p, 0) * 100%);
+    background: #38c8ff;
+    box-shadow: 0 0 10px #38c8ff;
+    transition: width 0.15s;
+  }
+  :global(.special-ready) .h-meter span {
+    background: #ffbe1f;
+    animation: throb 0.4s ease-in-out infinite alternate;
+  }
+  .special {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    display: none;
+    padding: 12px 16px;
+    font-family: var(--font-display);
+    font-size: 18px;
+    letter-spacing: 0.06em;
+    color: #12141c;
+    background: #556;
+    border-radius: 3px;
+    opacity: 0.6;
+  }
+  .special:global(.ready) {
+    background: #ffbe1f;
+    opacity: 1;
+    box-shadow: 0 0 24px #ffbe1f;
+  }
+  .screen:global(.is-playing) .special {
+    display: block;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .screen:global(.is-playing) .special {
+      display: none;
+    }
+  }
+
+  /* Wave banner */
+  .banner {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 38%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+    opacity: 0;
+    color: #f2f5fb;
+  }
+  .banner:global(.show) {
+    animation: banner 2.2s var(--ease) forwards;
+  }
+  .banner :global(.b-wave) {
+    font-family: var(--font-display);
+    font-size: clamp(44px, 8vw, 72px);
+    line-height: 1;
+    letter-spacing: 0.04em;
+    background: linear-gradient(180deg, #fff 0%, #c9d4e6 45%, #7d8aa3 55%, #eef3fb 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 2px 0 #000);
+  }
+  .banner :global(.b-name) {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #ffbe1f;
+    padding: 4px 10px;
+    border-top: 1px solid #ffbe1f;
+    border-bottom: 1px solid #ffbe1f;
+    margin-top: 6px;
+  }
+  @keyframes banner {
+    0% {
+      opacity: 0;
+      transform: scale(1.4);
+      letter-spacing: 0.4em;
+    }
+    15% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    80% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+  }
+
+  /* Intel popup */
+  .intel {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 14px 16px 16px;
+    background: rgb(5 8 20 / 0.92);
+    border: 1px solid #ffbe1f;
+    border-left: 4px solid #ffbe1f;
+    border-radius: 3px;
+    color: #f2f5fb;
+    box-shadow: 0 0 40px -10px #ffbe1f;
+    opacity: 0;
+    transform: translateY(30px);
+    pointer-events: none;
+    transition: opacity 0.35s var(--ease), transform 0.5s var(--spring);
+  }
+  .intel:global(.show) {
+    opacity: 1;
+    transform: none;
+  }
+  .intel :global(.i-top) {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #ffbe1f;
+  }
+  .intel :global(.i-tag) {
+    margin-top: 8px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: #38c8ff;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .intel :global(.i-title) {
+    font-family: var(--font-display);
+    font-size: 26px;
+    line-height: 1;
+    margin-top: 2px;
+  }
+  .intel :global(.i-text) {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #c6cee0;
+  }
+
+  /* Overlays */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 24px;
+    text-align: center;
+    color: #f2f5fb;
+    background: radial-gradient(ellipse at 50% 40%, rgb(10 20 50 / 0.55), rgb(2 3 10 / 0.88));
+    width: 100%;
+    border: 0;
+  }
+  .overlay[hidden] {
+    display: none;
+  }
+  .o-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #38c8ff;
+  }
+  .o-title {
+    font-family: var(--font-display);
+    font-size: clamp(56px, 9vw, 96px);
+    line-height: 0.86;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    background: linear-gradient(180deg, #ffffff 0%, #dfe6f2 40%, #8090ab 52%, #f4f7fc 70%, #b7c2d6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 3px 0 #000) drop-shadow(0 0 24px rgb(56 200 255 / 0.35));
+  }
+  .o-how {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+    font-size: 13.5px;
+    color: #c6cee0;
+  }
+  .o-how b {
+    display: inline-block;
+    min-width: 52px;
+    margin-right: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #ffbe1f;
+    text-align: right;
+  }
+  .o-play {
+    margin-top: 6px;
+    font-size: 16px;
+    padding-inline: 26px;
+  }
+  .o-meta {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: #8fa3c4;
+  }
+  .o-meta b {
+    color: #f2f5fb;
+    font-weight: 500;
+  }
+  .o-score {
+    font-family: var(--font-display);
+    font-size: clamp(72px, 12vw, 120px);
+    line-height: 0.9;
+    color: #ffbe1f;
+    text-shadow: 0 0 30px rgb(255 190 31 / 0.4);
+  }
+  .o-newbest {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #12141c;
+    background: #ffbe1f;
+    padding: 4px 10px;
+  }
+  .o-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .pause {
+    cursor: pointer;
+  }
+
+  /* Dossier */
+  .dossier {
+    padding: 20px;
+    background: var(--bg-elev);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    align-self: start;
+  }
+  :root[data-mode='day'] .dossier {
+    border: 2px solid var(--ink);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  .d-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .d-head h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 34px;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .d-bar {
+    margin: 12px 0 8px;
+    height: 6px;
+    background: var(--bg-sunken);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .d-bar span {
+    display: block;
+    height: 100%;
+    width: calc(var(--p, 0) * 100%);
+    background: linear-gradient(90deg, var(--red), var(--gold));
+    transition: width 0.6s var(--ease);
+  }
+  .d-list {
+    list-style: none;
+    padding: 0;
+    max-height: 520px;
+    overflow: auto;
+  }
+  .d-slot {
+    border-bottom: 1px solid var(--line);
+  }
+  .d-slot summary {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 0;
+    cursor: pointer;
+    list-style: none;
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+  .d-slot summary::-webkit-details-marker {
+    display: none;
+  }
+  .d-no {
+    font-size: 11px;
+    padding: 2px 6px;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+  }
+  .d-title {
+    letter-spacing: 0.02em;
+  }
+  .d-slot:not(:global(.is-on)) .d-title {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    background: repeating-linear-gradient(-45deg, var(--line-strong) 0 4px, transparent 4px 8px);
+    color: transparent;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  .d-slot:global(.is-on) summary {
+    color: var(--fg);
+    font-weight: 600;
+  }
+  .d-slot:global(.is-on) .d-no {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #12141c;
+  }
+  .d-slot:global(.just) {
+    animation: unlock 1.2s var(--ease);
+  }
+  @keyframes unlock {
+    0% {
+      background: color-mix(in oklab, var(--gold) 40%, transparent);
+    }
+    100% {
+      background: transparent;
+    }
+  }
+  .d-text {
+    padding: 0 0 12px 42px;
+    font-size: 14px;
+    color: var(--fg-2);
+  }
+
+  @media (min-width: 960px) {
+    .arcade {
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 20px;
+    }
+    .screen {
+      aspect-ratio: 4 / 3.4;
+    }
+  }
+</style>

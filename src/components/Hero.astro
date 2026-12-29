@@ -7,6 +7,11 @@ const github = socials.find((s) => s.label === 'GitHub')!;
 const [first, last] = site.name.split(' ');
 ---
 <section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="hero-fx themed-only" aria-hidden="true">
+    <span class="glow g1"></span><span class="glow g2"></span>
+    <span class="flare"></span>
+    <span class="dust"></span>
+  </div>
   <div class="container cover">
     <!-- Masthead, like the top strip of a comic cover -->
     <div class="masthead mono" data-hero-in>
@@ -18,9 +23,9 @@ const [first, last] = site.name.split(' ');
 
     <div class="stage">
       <h1 id="hero-title" class="name" data-hero-in>
-        <span class="n1">{first}</span>
-        <span class="n2">{last}</span>
-        <span class="sr-only">, {site.role}</span>
+        <span class="n1" aria-hidden="true">{[...first].map((c, i) => <span class="ch" style={`--i:${i}`}>{c}</span>)}</span>
+        <span class="n2" aria-hidden="true">{[...last].map((c, i) => <span class="ch" style={`--i:${i + first.length}`}>{c}</span>)}</span>
+        <span class="sr-only">{site.name}, {site.role}</span>
       </h1>
 
       <div class="emblem" aria-hidden="true" data-hero-in>
@@ -128,6 +133,126 @@ const [first, last] = site.name.split(' ');
   }
   .name > span:not(.sr-only) {
     display: block;
+  }
+  .ch {
+    display: inline-block;
+  }
+  /* Dark: polished metal title with a light glint that sweeps across */
+  :root[data-mode='night'] .ch,
+  :root:not([data-mode]) .ch {
+    background-image:
+      linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 0.95) 50%, transparent 58%),
+      var(--metal);
+    background-size: 400% 100%, 100% 100%;
+    background-position: 130% 0, 0 0;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 5px 0 rgb(0 0 0 / 0.55)) drop-shadow(0 0 30px rgb(56 200 255 / 0.12));
+    animation: glint 7s var(--ease) infinite;
+    animation-delay: calc(1.6s + var(--i) * 55ms);
+  }
+  .n1 {
+    --metal: linear-gradient(180deg, #ffffff 0%, #eef2f8 36%, #9aa6bb 49%, #5e6a80 52%, #e8edf5 66%, #b6c0d1 100%);
+  }
+  .n2 {
+    --metal: linear-gradient(180deg, #ff8a94 0%, #ff3346 36%, #b3102a 49%, #7a0618 52%, #ff4a5c 66%, #d11c33 100%);
+  }
+  @keyframes glint {
+    0% {
+      background-position: 130% 0, 0 0;
+    }
+    18%,
+    100% {
+      background-position: -30% 0, 0 0;
+    }
+  }
+
+  /* Cinematic light behind the cover */
+  .hero-fx {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  :root[data-mode='day'] .hero-fx {
+    display: none;
+  }
+  .glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: calc(var(--glow) * 0.55);
+  }
+  .g1 {
+    width: 46vw;
+    height: 46vw;
+    right: -6vw;
+    bottom: -10vw;
+    background: radial-gradient(circle, rgb(56 200 255 / 0.55), transparent 65%);
+    animation: breathe 7s ease-in-out infinite alternate;
+  }
+  .g2 {
+    width: 40vw;
+    height: 30vw;
+    left: -10vw;
+    top: 10vh;
+    background: radial-gradient(circle, rgb(255 51 70 / 0.35), transparent 65%);
+    animation: breathe 9s ease-in-out infinite alternate-reverse;
+  }
+  @keyframes breathe {
+    to {
+      transform: scale(1.15) translate(-3%, 2%);
+    }
+  }
+  .flare {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    top: 62%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgb(127 227 255 / 0.0) 20%, rgb(127 227 255 / 0.9) 62%, rgb(255 255 255 / 1) 66%, rgb(127 227 255 / 0.9) 70%, transparent 95%);
+    filter: blur(0.5px);
+    box-shadow: 0 0 24px 2px rgb(56 200 255 / 0.5);
+    opacity: calc(var(--glow) * 0.6);
+    transform-origin: 66% 50%;
+    animation: flare 6s ease-in-out infinite;
+  }
+  @keyframes flare {
+    0%,
+    100% {
+      transform: scaleX(0.85);
+      opacity: calc(var(--glow) * 0.35);
+    }
+    50% {
+      transform: scaleX(1.05);
+      opacity: calc(var(--glow) * 0.7);
+    }
+  }
+  .dust {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 12% 22%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 32% 72%, #cfe9ff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 58% 18%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 76% 44%, #cfe9ff 50%, transparent 51%),
+      radial-gradient(1px 1px at 88% 80%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 44% 40%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 6% 86%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 94% 12%, #cfe9ff 50%, transparent 51%);
+    background-size: 420px 420px;
+    opacity: 0.5;
+    animation: drift 60s linear infinite;
+  }
+  @keyframes drift {
+    to {
+      background-position: 0 -420px;
+    }
+  }
+  .cover {
+    position: relative;
   }
   .n1 {
     color: var(--fg);

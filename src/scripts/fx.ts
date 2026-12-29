@@ -72,9 +72,37 @@ export function initFx() {
 
   /* ---------------- Hero entrance ---------------- */
   const heroIn = $$('[data-hero-in]');
+  const letters = $$('.hero .name .ch');
   gsap.set(heroIn, { opacity: 0, y: 40, scale: 0.98 });
   root.classList.remove('fx-pending');
-  gsap.to(heroIn, { opacity: 1, y: 0, scale: 1, duration: 1.1, ease: 'expo.out', stagger: 0.09, delay: 0.1 });
+
+  // "Assemble": cinematic letterbox bars part, then the name's letters fly in from all directions.
+  const bars = ['top', 'bottom'].map((side) => {
+    const b = document.createElement('div');
+    b.className = `letterbox letterbox-${side}`;
+    document.body.appendChild(b);
+    return b;
+  });
+  const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+  tl.to(bars, { scaleY: 0, duration: 1.1, ease: 'expo.inOut', delay: 0.15, onComplete: () => bars.forEach((b) => b.remove()) }, 0);
+  tl.to(heroIn, { opacity: 1, y: 0, scale: 1, duration: 1.1, stagger: 0.09 }, 0.35);
+  if (letters.length) {
+    tl.from(
+      letters,
+      {
+        x: () => gsap.utils.random(-420, 420),
+        y: () => gsap.utils.random(-260, 260),
+        rotation: () => gsap.utils.random(-70, 70),
+        scale: () => gsap.utils.random(0.2, 2.2),
+        opacity: 0,
+        duration: 1.5,
+        stagger: { each: 0.035, from: 'random' },
+      },
+      0.4,
+    );
+    // A shockwave as the name locks in
+    tl.add(() => document.documentElement.classList.add('assembled'), 1.55);
+  }
 
   /* ---------------- Rotating headline ---------------- */
   const rot = $('[data-rotator]');
