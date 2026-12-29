@@ -562,9 +562,9 @@ export const about = {
 
 export const nav = [
   { id: 'skills', label: 'Skills' },
-  { id: 'play', label: 'Play' },
-  { id: 'work', label: 'Projects' },
   { id: 'experience', label: 'Experience' },
+  { id: 'work', label: 'Projects' },
+  { id: 'play', label: 'Play' },
   { id: 'open-source', label: 'Open source' },
   { id: 'writing', label: 'Writing' },
   { id: 'about', label: 'About' },
