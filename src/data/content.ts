@@ -39,7 +39,7 @@ export const hero = {
   // "I build ___" cycles through these.
   rotating: ['AI tools', 'startups', 'reliable systems', 'delightful apps', 'things people love'],
   intro:
-    'Software engineer in Boston. By day I build AI tools for on-call engineers at <strong>SS&C Technologies</strong>; the rest of the time I run engineering at <strong>Ticketdude</strong>, the ticketing startup I co-founded.',
+    'Software engineer in Boston. I build AI tools for on-call engineers at <strong>SS&C Technologies</strong>, and I co-founded <strong>Ticketdude</strong>, a ticketing startup that has sold 100K+ tickets.',
 };
 
 /** True facts for the shuffle card. */
@@ -142,8 +142,8 @@ export const caseStudies: CaseStudy[] = [
     elements: ['water', 'earth', 'fire', 'air'],
     title: 'Ticketdude',
     kicker: 'Co-founder & tech lead',
-    period: '2022 – now',
-    tag: 'In production',
+    period: 'Founded 2022',
+    tag: 'Founding project',
     summary:
       'End-to-end ticketing for event organizers: sales, on-site check-in and post-event reporting.',
     problem:
@@ -270,6 +270,8 @@ export type Job = {
   current?: boolean;
   /** Set to true to keep the role in this file but leave it off the site. */
   hidden?: boolean;
+  /** A company I co-founded (shown with a Founder badge, not as a current job). */
+  founder?: boolean;
   /** Groups roles into chapters of the journey. */
   book: 'Bangalore' | 'Boston';
   summary: string;
@@ -300,10 +302,9 @@ export const experience: Job[] = [
     company: 'Ticketdude',
     location: 'Remote',
     book: 'Boston',
-    period: 'Nov 2022 – now',
-    current: true,
-    hidden: true,
-    summary: 'Running engineering for a ticketing platform with six-figure ARR.',
+    period: 'Founded Nov 2022',
+    founder: true,
+    summary: 'Co-founded a ticketing platform and built its engineering from zero to six-figure ARR.',
     highlights: [
       'Built cross-platform check-in (Flutter, React PWA) with real-time ticket validation.',
       'Scaled the backend with secure payments, auth and real-time notifications to 100K+ ticket transactions.',
