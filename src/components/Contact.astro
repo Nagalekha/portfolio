@@ -1,0 +1,159 @@
+---
+import Icon from './Icon.astro';
+import { site, socials } from '../data/content';
+const year = new Date().getFullYear();
+---
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="container">
+    <p class="eyebrow" data-reveal><span class="num">07</span><span>Contact</span></p>
+    <h2 class="big" id="contact-title" data-reveal style="--delay: 60ms">
+      Building something in AI tooling, reliability, or anything <em>0 → 1?</em>
+    </h2>
+    <p class="lede" data-reveal style="--delay: 120ms">
+      I’d like to hear about it. Email is the fastest way to reach me, and I usually reply within a day.
+    </p>
+
+    <div class="mail-row" data-reveal style="--delay: 180ms">
+      <a class="mail" href={`mailto:${site.email}`}>{site.email}</a>
+      <button class="btn copy" type="button" data-copy={site.email} aria-label="Copy email address">
+        <Icon name="copy" class="i-copy" />
+        <Icon name="check" class="i-check" />
+        <span data-copy-label>Copy</span>
+      </button>
+    </div>
+
+    <ul class="socials" data-reveal style="--delay: 240ms">
+      {socials.filter((s) => s.label !== 'Devpost').map((s) => (
+        <li>
+          <a href={s.href} target="_blank" rel="noopener me">
+            <span class="s-label">{s.label}</span>
+            <span class="s-handle mono">{s.handle}</span>
+            <Icon name="arrow-up-right" class="s-arrow" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <footer class="container footer">
+    <p>© {year} {site.name}. Designed and built in Boston.</p>
+    <p class="mono">
+      Press <kbd data-mod>⌘</kbd> <kbd>K</kbd> to get around
+    </p>
+  </footer>
+</section>
+
+<style>
+  .contact {
+    padding-top: clamp(80px, 12vw, 160px);
+    border-top: 1px solid var(--line);
+    background:
+      radial-gradient(ellipse 60% 50% at 80% 0%, var(--accent-soft), transparent 70%),
+      var(--bg);
+  }
+  .big {
+    margin-top: 20px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(40px, 7vw, 88px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    max-width: 18ch;
+  }
+  .contact .lede {
+    margin-top: 24px;
+  }
+  .big em {
+    color: var(--accent);
+  }
+  .mail-row {
+    margin-top: 40px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+  }
+  .mail {
+    font-size: clamp(22px, 3.4vw, 36px);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    background-image: linear-gradient(var(--accent), var(--accent));
+    background-size: 0% 2px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.4s var(--ease), color 0.2s var(--ease);
+    word-break: break-all;
+  }
+  .mail:hover {
+    color: var(--accent);
+    background-size: 100% 2px;
+  }
+  .copy :global(.i-check) {
+    display: none;
+  }
+  .copy.is-copied :global(.i-check) {
+    display: block;
+    color: var(--ok);
+  }
+  .copy.is-copied :global(.i-copy) {
+    display: none;
+  }
+
+  .socials {
+    margin-top: clamp(48px, 7vw, 80px);
+    display: grid;
+    grid-template-columns: 1fr;
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 720px) {
+    .socials {
+      grid-template-columns: repeat(2, 1fr);
+      column-gap: 48px;
+    }
+  }
+  .socials li {
+    border-bottom: 1px solid var(--line);
+  }
+  .socials a {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 0;
+  }
+  .s-label {
+    font-size: 18px;
+    font-weight: 500;
+    transition: color 0.2s var(--ease);
+  }
+  .s-handle {
+    color: var(--muted);
+  }
+  .socials a:hover .s-label {
+    color: var(--accent);
+  }
+  .socials :global(.s-arrow) {
+    color: var(--muted);
+    transition: transform 0.25s var(--ease), color 0.2s var(--ease);
+  }
+  .socials a:hover :global(.s-arrow) {
+    color: var(--accent);
+    transform: translate(2px, -2px);
+  }
+
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 80px;
+    padding-bottom: 40px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .footer .mono {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+</style>

@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found · Nagalekha Ramesh">
+  <main id="main" class="nf container">
+    <p class="eyebrow"><span class="num">404</span><span>Not found</span></p>
+    <h1>This page wandered off.</h1>
+    <a class="btn btn-primary" href="/">Back to the homepage</a>
+  </main>
+</Base>
+<style>
+  .nf {
+    min-height: 100vh;
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 24px;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(48px, 8vw, 96px);
+    line-height: 1;
+  }
+</style>
