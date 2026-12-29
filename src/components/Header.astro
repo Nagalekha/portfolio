@@ -1,11 +1,10 @@
 ---
 import Icon from './Icon.astro';
-import ElementIcon from './ElementIcon.astro';
 import { nav, site } from '../data/content';
 
 const modes = [
-  { id: 'night', label: 'Night', icon: 'moon' },
-  { id: 'day', label: 'Day', icon: 'sun' },
+  { id: 'day', label: 'Light', icon: 'sun' },
+  { id: 'night', label: 'Dark', icon: 'moon' },
   { id: 'plain', label: 'Plain', icon: 'plain' },
 ] as const;
 ---
@@ -13,7 +12,6 @@ const modes = [
   <div class="container bar">
     <a href="#top" class="brand" aria-label={`${site.name}, back to top`}>
       <span class="mark" aria-hidden="true">
-        <ElementIcon el="fire" size={18} class="themed-only" />
         <span class="mark-n">N</span>
       </span>
       <span class="brand-name">{site.name}</span>
@@ -30,6 +28,10 @@ const modes = [
     </nav>
 
     <div class="tools">
+      <button class="tool trophy" type="button" popovertarget="achievements" aria-label="Achievements" data-achv-button>
+        <span aria-hidden="true">🏆</span>
+        <span class="trophy-count mono" data-achv-count>0/8</span>
+      </button>
       <button class="tool palette-trigger" type="button" data-palette-open aria-label="Open command menu">
         <Icon name="search" />
         <span class="kbds" aria-hidden="true"><kbd data-mod>⌘</kbd><kbd>K</kbd></span>
@@ -128,19 +130,20 @@ const modes = [
     filter: drop-shadow(0 0 calc(var(--glow) * 8px) var(--fire));
   }
   .mark-n {
-    display: none;
+    display: block;
     width: 28px;
     height: 28px;
     border-radius: 8px;
-    background: var(--fg);
-    color: var(--bg);
+    background: var(--rainbow);
+    color: #fff;
     font-family: var(--font-display);
-    font-style: italic;
+    font-weight: 800;
+    text-align: center;
     font-size: 19px;
     line-height: 28px;
     text-align: center;
   }
-  :global([data-mode='plain']) .mark-n {
+  .mark-n-plain-unused {
     display: block;
   }
 
@@ -250,5 +253,32 @@ const modes = [
     .mode {
       padding: 0 8px;
     }
+  }
+</style>
+
+<style>
+  .trophy {
+    gap: 6px;
+  }
+  .trophy-count {
+    font-size: 12px;
+  }
+  .trophy:global(.bump) {
+    animation: bump 0.6s var(--spring);
+  }
+  @keyframes bump {
+    40% { transform: scale(1.25) rotate(-6deg); }
+  }
+  .brand-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .mark {
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  .brand:hover .mark {
+    transform: rotate(-10deg) scale(1.1);
   }
 </style>

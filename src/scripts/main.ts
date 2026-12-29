@@ -12,7 +12,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 if (!isMac) $$('[data-mod]').forEach((el) => (el.textContent = 'Ctrl'));
 
-/* Mode: night (default), day, plain */
+/* Mode: day (default, "Light"), night ("Dark"), plain */
 type Mode = 'night' | 'day' | 'plain';
 const modeButtons = $$<HTMLButtonElement>('[data-mode-set]');
 const pill = $('.mode-pill');
@@ -29,15 +29,29 @@ function syncModeUI() {
   const meta = document.querySelector('meta[name="theme-color"]');
   meta?.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim() || '#0b0a09');
 }
-function setMode(mode: Mode) {
+function applyMode(mode: Mode) {
   root.dataset.mode = mode;
   try {
-    localStorage.setItem('mode', mode);
+    localStorage.setItem('theme', mode);
   } catch {}
   syncModeUI();
   document.dispatchEvent(new CustomEvent('modechange'));
 }
-modeButtons.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.modeSet as Mode)));
+/** Switch theme with a circle that grows from the click (View Transitions API). */
+function setMode(mode: Mode, from?: { x: number; y: number }) {
+  if (mode === root.dataset.mode) return;
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  if (!doc.startViewTransition || reduceMotion) return applyMode(mode);
+  const x = from?.x ?? innerWidth - 80;
+  const y = from?.y ?? 36;
+  root.style.setProperty('--vt-x', `${x}px`);
+  root.style.setProperty('--vt-y', `${y}px`);
+  root.style.setProperty('--vt-r', `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`);
+  doc.startViewTransition(() => applyMode(mode));
+}
+modeButtons.forEach((b) =>
+  b.addEventListener('click', (e) => setMode(b.dataset.modeSet as Mode, { x: e.clientX, y: e.clientY })),
+);
 syncModeUI();
 addEventListener('resize', syncModeUI);
 document.fonts?.ready.then(syncModeUI);
@@ -152,7 +166,10 @@ $$<HTMLButtonElement>('[data-dialog-open]').forEach((btn) => {
   const dlg = document.getElementById(btn.dataset.dialogOpen!) as HTMLDialogElement | null;
   if (!dlg) return;
   wireDialog(dlg);
-  btn.addEventListener('click', () => dlg.showModal());
+  btn.addEventListener('click', () => {
+    dlg.showModal();
+    document.dispatchEvent(new CustomEvent('letter:open'));
+  });
 });
 
 /* Command palette */
@@ -189,6 +206,7 @@ if (palette) {
     input.value = '';
     filter();
     palette.showModal();
+    document.dispatchEvent(new CustomEvent('palette:open'));
     input.focus();
   };
 
@@ -207,6 +225,10 @@ if (palette) {
       copy(value);
     } else if (action === 'mode' && value) {
       setMode(value as Mode);
+    } else if (action === 'confetti') {
+      document.dispatchEvent(new CustomEvent('fun:confetti'));
+    } else if (action === 'achievements') {
+      document.dispatchEvent(new CustomEvent('fun:achievements'));
     }
   };
 
@@ -259,13 +281,38 @@ if (matchMedia('(hover: hover)').matches) {
   });
 }
 
-/* Elemental fluid behind the hero (WebGL) */
-const fluid = $<HTMLCanvasElement>('[data-fluid]');
-if (fluid) import('./fluid').then((m) => m.startFluid(fluid, reduceMotion)).catch(() => {});
+/* Fun layer: achievements, confetti, fun facts, easter eggs */
+const fun = import('./play');
+
+/* 3D playground in the hero (three.js, loaded after first paint) */
+const playCanvas = $<HTMLCanvasElement>('[data-play]');
+if (playCanvas) {
+  const popCount = $('[data-pop-count]');
+  let pops = 0;
+  const startPlay = () =>
+    Promise.all([import('./playground'), fun])
+      .then(([pg, f]) => {
+        const api = pg.startPlayground(playCanvas, reduceMotion, {
+          onPop: (x, y, colour) => {
+            f.burstAt(x, y, colour);
+            pops++;
+            if (popCount) {
+              popCount.hidden = false;
+              popCount.textContent = `${pops} popped`;
+            }
+            if (pops >= 5) f.unlock('pop');
+          },
+        });
+        document.addEventListener('fun:shake', () => api?.shake());
+      })
+      .catch(() => {});
+  if ('requestIdleCallback' in window) (window as any).requestIdleCallback(startPlay, { timeout: 600 });
+  else setTimeout(startPlay, 200);
+}
 
 /* Motion layer: smooth scroll, intro, pinned story, cursor... */
 if (!reduceMotion) {
   import('./fx')
     .then((m) => m.initFx())
-    .catch(() => root.classList.remove('fx-pending', 'pl-on'));
+    .catch(() => root.classList.remove('fx-pending'));
 }

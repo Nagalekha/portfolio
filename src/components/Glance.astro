@@ -1,0 +1,546 @@
+---
+import SectionHead from './SectionHead.astro';
+import { about, funFacts, metrics, site } from '../data/content';
+
+const stickers = [
+  ['🤖', 'AI tools'], ['🚀', 'Startup founder'], ['🛟', 'Site reliability'], ['⚛️', 'React'], ['🐍', 'Python'],
+  ['☁️', 'AWS'], ['🏆', '2× hackathon winner'], ['✍️', 'Daily writer'], ['🎓', 'Northeastern'], ['💃', 'Dancer'],
+];
+const metricEmoji = ['🎟️', '💸', '⚡', '🧑‍🎓'];
+const metricColour = ['--pink', '--mint', '--orange', '--blue'];
+const parsed = metrics.map((m, i) => {
+  const match = m.value.match(/^(\d+)(.*)$/);
+  return { ...m, n: match ? Number(match[1]) : null, rest: match ? match[2] : '', emoji: metricEmoji[i], colour: metricColour[i] };
+});
+const allTools = about.skills.flatMap((g) => g.items);
+const rows = [allTools.slice(0, 14), allTools.slice(14, 28), allTools.slice(28)];
+const achievements = [
+  ['👋', 'Hello there'], ['🎈', 'Pop star'], ['🌗', 'Night owl'], ['⌘', 'Power user'],
+  ['🎲', 'Fact finder'], ['💌', 'Letter reader'], ['🧭', 'Explorer'], ['🕹️', 'Secret'],
+];
+---
+<div class="stickers" aria-hidden="true">
+  <div class="sticker-track" data-marquee>
+    {[0, 1].map(() => (
+      <div class="sticker-group">
+        {stickers.map(([e, t], i) => (
+          <span class="sticker" style={`--c: var(${['--pink', '--yellow', '--mint', '--blue', '--purple', '--orange'][i % 6]})`}>
+            <span class="s-e">{e}</span>{t}
+          </span>
+        ))}
+      </div>
+    ))}
+  </div>
+</div>
+
+<section class="section" id="glance" aria-labelledby="glance-title">
+  <div class="container">
+    <SectionHead num="01" label="At a glance" id="glance" el="fire" emoji="⚡">
+      <Fragment slot="title">The short version, <em>with snacks.</em></Fragment>
+      <p class="lede">Everything you need in thirty seconds. Hover around, poke things, and see what you can unlock.</p>
+    </SectionHead>
+
+    <div class="bento">
+      <!-- Numbers -->
+      <article class="tile t-numbers card" data-tilt>
+        <h3 class="t-label mono">By the numbers</h3>
+        <ul class="nums">
+          {parsed.map((m) => (
+            <li style={`--c: var(${m.colour})`}>
+              <span class="n-e" aria-hidden="true">{m.emoji}</span>
+              <span class="n-v">
+                {m.n !== null ? (<><span data-count={m.n}>{m.n}</span>{m.rest}</>) : m.value}
+              </span>
+              <span class="n-l">{m.label}</span>
+            </li>
+          ))}
+        </ul>
+      </article>
+
+      <!-- Clock -->
+      <article class="tile t-clock card" data-tilt style="--delay:80ms">
+        <h3 class="t-label mono">Right now in Boston</h3>
+        <p class="sky" aria-hidden="true" data-sky>☀️</p>
+        <p class="time" data-clock>--:--</p>
+        <p class="doing">Probably <b data-doing>shipping things</b></p>
+      </article>
+
+      <!-- Fun fact -->
+      <article class="tile t-fact card" data-tilt style="--delay:160ms">
+        <h3 class="t-label mono">Fun fact <span data-fact-n>1</span>/{funFacts.length}</h3>
+        <p class="fact" data-fact data-facts={JSON.stringify(funFacts)} aria-live="polite">{funFacts[0]}</p>
+        <button class="btn shuffle" type="button" data-fact-next>
+          <span class="dice" aria-hidden="true">🎲</span> Another one
+        </button>
+      </article>
+
+      <!-- Stack -->
+      <article class="tile t-stack card" style="--delay:80ms">
+        <h3 class="t-label mono">Things I work with</h3>
+        <div class="rows" aria-label="Tools">
+          {rows.map((r, i) => (
+            <div class={`row r${i}`}>
+              <div class="row-track">
+                {[...r, ...r].map((t, j) => (
+                  <span class="tool-chip" aria-hidden={j >= r.length ? 'true' : undefined}>{t}</span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </article>
+
+      <!-- Building -->
+      <a class="tile t-build card" href="#ticketdude" data-tilt style="--delay:120ms">
+        <h3 class="t-label mono">Currently building</h3>
+        <span class="big-e" aria-hidden="true">🎟️</span>
+        <p class="t-title">Ticketdude</p>
+        <p class="t-sub">Ticketing for events, used at Duke and Northeastern.</p>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+
+      <!-- Education -->
+      <article class="tile t-edu card" data-tilt style="--delay:160ms">
+        <h3 class="t-label mono">Education</h3>
+        <span class="big-e" aria-hidden="true">🎓</span>
+        <p class="t-title">MS, Software Engineering</p>
+        <p class="t-sub">Northeastern University · GPA 3.92</p>
+      </article>
+
+      <!-- Achievements -->
+      <article class="tile t-achv card" style="--delay:200ms">
+        <div class="achv-head">
+          <h3 class="t-label mono">Your achievements</h3>
+          <span class="mono achv-n" data-achv-count>0/8</span>
+        </div>
+        <p class="t-sub">Little secrets are hidden around the site. Can you find them all?</p>
+        <ul class="badges">
+          {achievements.map(([e, name], i) => (
+            <li class="badge" data-achv-slot={i} title={name}>
+              <span class="b-e" aria-hidden="true">{e}</span>
+              <span class="b-n">{name}</span>
+            </li>
+          ))}
+        </ul>
+        <div class="achv-bar"><span data-achv-bar></span></div>
+      </article>
+
+      <!-- Contact -->
+      <a class="tile t-hi card" href={`mailto:${site.email}`} data-tilt style="--delay:240ms">
+        <span class="big-e wave-e" aria-hidden="true">💌</span>
+        <p class="t-title">Say hello</p>
+        <p class="t-sub">I reply within a day.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* --- Sticker ribbon --- */
+  .stickers {
+    position: relative;
+    z-index: 2;
+    overflow: hidden;
+    padding-block: 18px;
+    rotate: -2deg;
+    margin: 0 -2%;
+    background: var(--fg);
+  }
+  :root[data-mode='plain'] .stickers {
+    rotate: 0deg;
+  }
+  .sticker-track {
+    display: flex;
+    width: max-content;
+    animation: slide 40s linear infinite;
+  }
+  :global(.has-fx) .sticker-track {
+    animation: none;
+  }
+  @keyframes slide {
+    to { transform: translateX(-50%); }
+  }
+  .sticker-group {
+    display: flex;
+    gap: 14px;
+    padding-right: 14px;
+  }
+  .sticker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px 10px 12px;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    background: var(--c);
+    color: #1d1530;
+  }
+  .sticker:nth-child(odd) {
+    rotate: -3deg;
+  }
+  .sticker:nth-child(even) {
+    rotate: 2deg;
+  }
+  .s-e {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.75);
+    font-size: 17px;
+  }
+
+  /* --- Bento --- */
+  .bento {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 720px) {
+    .bento {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .t-numbers, .t-stack, .t-achv {
+      grid-column: span 2;
+    }
+  }
+  @media (min-width: 1080px) {
+    .bento {
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: minmax(190px, auto);
+    }
+    .t-numbers { grid-column: span 2; grid-row: span 2; }
+    .t-clock { grid-column: span 1; grid-row: span 2; }
+    .t-fact { grid-column: span 1; grid-row: span 2; }
+    .t-stack { grid-column: span 2; }
+    .t-build { grid-column: span 1; }
+    .t-edu { grid-column: span 1; }
+    .t-achv { grid-column: span 3; }
+    .t-hi { grid-column: span 1; }
+  }
+  .tile {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 24px;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    transition: box-shadow 0.4s var(--ease), border-color 0.4s var(--ease);
+  }
+  a.tile:hover,
+  .tile:hover {
+    border-color: var(--line-strong);
+  }
+  .t-label {
+    font-size: 11.5px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .t-title {
+    font-family: var(--font-display);
+    font-weight: 750;
+    font-size: 24px;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .t-sub {
+    color: var(--fg-2);
+    font-size: 14.5px;
+  }
+  .big-e {
+    font-size: 44px;
+    line-height: 1;
+    transition: transform 0.5s var(--spring);
+    width: fit-content;
+  }
+  .tile:hover .big-e {
+    transform: scale(1.2) rotate(-10deg);
+  }
+
+  /* Numbers */
+  .t-numbers {
+    background:
+      radial-gradient(120% 80% at 100% 0%, color-mix(in oklab, var(--pink) 16%, transparent), transparent 60%),
+      radial-gradient(100% 80% at 0% 100%, color-mix(in oklab, var(--blue) 14%, transparent), transparent 60%),
+      var(--bg-elev);
+  }
+  .nums {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px 20px;
+    align-content: center;
+    margin-top: 8px;
+  }
+  .nums li {
+    display: grid;
+    gap: 4px;
+  }
+  .n-e {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    font-size: 22px;
+    background: color-mix(in oklab, var(--c) 18%, transparent);
+    margin-bottom: 6px;
+  }
+  .n-v {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(44px, 5vw, 64px);
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    color: var(--c);
+    font-variant-numeric: tabular-nums;
+  }
+  :root[data-mode='day'] .n-v {
+    color: color-mix(in oklab, var(--c) 85%, #000);
+  }
+  .n-l {
+    font-size: 14px;
+    color: var(--fg-2);
+    max-width: 22ch;
+  }
+
+  /* Clock */
+  .t-clock {
+    justify-content: space-between;
+    background: linear-gradient(170deg, var(--sky1, #7ec8ff), var(--sky2, #ffd28a));
+    color: #1d1530;
+    border-color: transparent;
+  }
+  .t-clock .t-label {
+    color: rgb(29 21 48 / 0.65);
+  }
+  :global([data-sky-phase='night']) .t-clock {
+    --sky1: #1c1650;
+    --sky2: #5b3aa8;
+    color: #fff;
+  }
+  :global([data-sky-phase='night']) .t-clock .t-label {
+    color: rgb(255 255 255 / 0.65);
+  }
+  :global([data-sky-phase='dusk']) .t-clock {
+    --sky1: #ff8a65;
+    --sky2: #8b5cf6;
+  }
+  :root[data-mode='plain'] .t-clock {
+    background: var(--bg-elev);
+    color: var(--fg);
+    border-color: var(--line);
+  }
+  .sky {
+    font-size: 64px;
+    line-height: 1;
+    animation: bob 4s ease-in-out infinite;
+  }
+  @keyframes bob {
+    50% { transform: translateY(-8px) rotate(6deg); }
+  }
+  .time {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 48px;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .doing {
+    font-size: 14.5px;
+  }
+
+  /* Fact */
+  .t-fact {
+    background: color-mix(in oklab, var(--yellow) 22%, var(--bg-elev));
+    border-color: color-mix(in oklab, var(--yellow) 40%, var(--line));
+  }
+  :root[data-mode='night'] .t-fact {
+    background: linear-gradient(160deg, color-mix(in oklab, var(--yellow) 14%, var(--bg-elev)), color-mix(in oklab, var(--pink) 12%, var(--bg-elev)));
+  }
+  .fact {
+    flex: 1;
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: 22px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .shuffle {
+    width: fit-content;
+    height: 42px;
+  }
+  .dice {
+    display: inline-block;
+    transition: transform 0.6s var(--spring);
+  }
+  .shuffle:hover .dice,
+  .shuffle:global(.rolled) .dice {
+    transform: rotate(360deg) scale(1.2);
+  }
+
+  /* Stack */
+  .t-stack {
+    gap: 14px;
+  }
+  .rows {
+    display: grid;
+    gap: 10px;
+    margin-inline: -24px;
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+  .row {
+    overflow: hidden;
+  }
+  .row-track {
+    display: flex;
+    gap: 8px;
+    width: max-content;
+    animation: slide 38s linear infinite;
+  }
+  .r1 .row-track {
+    animation-direction: reverse;
+    animation-duration: 44s;
+  }
+  .r2 .row-track {
+    animation-duration: 50s;
+  }
+  .t-stack:hover .row-track {
+    animation-play-state: paused;
+  }
+  .tool-chip {
+    padding: 9px 14px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 550;
+    background: var(--bg-sunken);
+    border: 1px solid var(--line);
+    white-space: nowrap;
+    transition: background-color 0.2s, color 0.2s, transform 0.3s var(--spring);
+  }
+  .tool-chip:hover {
+    background: var(--fg);
+    color: var(--bg);
+    transform: translateY(-3px) rotate(-3deg);
+  }
+
+  /* Build / edu / hi */
+  .t-build {
+    background: linear-gradient(150deg, color-mix(in oklab, var(--pink) 20%, var(--bg-elev)), var(--bg-elev) 70%);
+  }
+  .t-edu {
+    background: linear-gradient(150deg, color-mix(in oklab, var(--mint) 18%, var(--bg-elev)), var(--bg-elev) 70%);
+  }
+  .go {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--fg);
+    color: var(--bg);
+    transition: transform 0.4s var(--spring);
+  }
+  .t-build:hover .go {
+    transform: rotate(-45deg) scale(1.1);
+  }
+  .t-hi {
+    justify-content: flex-end;
+    background: var(--rainbow);
+    color: #1d1530;
+    border-color: transparent;
+  }
+  .t-hi .t-sub {
+    color: rgb(29 21 48 / 0.75);
+  }
+  :root[data-mode='plain'] .t-hi {
+    background: var(--accent);
+    color: #fff;
+  }
+  :root[data-mode='plain'] .t-hi .t-sub {
+    color: rgb(255 255 255 / 0.8);
+  }
+
+  /* Achievements */
+  .achv-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .achv-n {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .badges {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 6px;
+  }
+  @media (min-width: 900px) {
+    .badges {
+      grid-template-columns: repeat(8, 1fr);
+    }
+  }
+  .badge {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 12px 6px;
+    border-radius: 16px;
+    border: 1px dashed var(--line-strong);
+    text-align: center;
+    filter: grayscale(1);
+    opacity: 0.45;
+    transition: filter 0.4s, opacity 0.4s, transform 0.5s var(--spring), background-color 0.4s;
+  }
+  .badge:global(.is-on) {
+    filter: none;
+    opacity: 1;
+    border-style: solid;
+    border-color: transparent;
+    background: color-mix(in oklab, var(--yellow) 24%, var(--bg-elev));
+  }
+  .badge:global(.just) {
+    animation: badge-pop 0.8s var(--spring);
+  }
+  @keyframes badge-pop {
+    40% { transform: scale(1.3) rotate(-8deg); }
+  }
+  .b-e {
+    font-size: 26px;
+    line-height: 1;
+  }
+  .b-n {
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .achv-bar {
+    height: 8px;
+    border-radius: 99px;
+    background: var(--bg-sunken);
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .achv-bar span {
+    display: block;
+    height: 100%;
+    width: calc(var(--p, 0) * 100%);
+    border-radius: inherit;
+    background: var(--rainbow);
+    transition: width 0.8s var(--ease);
+  }
+</style>

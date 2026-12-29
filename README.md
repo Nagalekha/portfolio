@@ -32,9 +32,9 @@ The redesign borrows the habits that the most-referenced developer portfolios sh
 3. **Proof beats claims.** Merged open-source PRs, hackathon wins, published writing and full recommendation letters are all one click away.
 4. **Typographic restraint.** One serif for display (Instrument Serif), one sans for reading (Inter), one mono for metadata (JetBrains Mono), one accent colour. Fonts are self-hosted; there are no icon fonts or UI libraries.
 5. **Scannable, then deep.** Numbered sections, collapsible experience, and letters in a dialog: skimmable in 30 seconds, with detail on demand.
-6. **Craft in the details.** A ⌘K / Ctrl+K (or `/`) command menu, Boston local time, a copy-email button, Night, Day and Plain modes that remember your choice, and subtle scroll reveals.
-7. **One unforgettable moment, then motion with purpose** (Awwwards-style sites such as Bruno Simon, Active Theory, Dennis Snellenberg). A live WebGL fluid in the four element colours reacts to the cursor; the four elements play out as a pinned scroll story; projects stack as you scroll; headlines rise in word by word; buttons are magnetic. Built with GSAP, ScrollTrigger and Lenis smooth scrolling, and switched off entirely for `prefers-reduced-motion`.
-8. **Fast and accessible by default.** Static HTML, under 1 MB total including fonts and the PDF, a skip link, visible focus rings, semantic landmarks, native `<details>` and `<dialog>`, and respect for `prefers-reduced-motion`. The page works fully without JavaScript.
+6. **Craft in the details.** A ⌘K / Ctrl+K (or `/`) command menu, Boston local time, a copy-email button, Light, Dark and Plain modes that remember your choice, and subtle scroll reveals.
+7. **Make it fun enough to stay.** A three.js playground of glossy shapes you can poke, drag and throw (with confetti); a headline that cycles through what I build; a bento grid with a live Boston sky, a fun-fact shuffler and count-up numbers; projects that stack and tilt in 3D; and eight hidden achievements (try typing “hello”). Built with three.js, GSAP, Lenis and canvas-confetti, with View Transitions for the theme switch. Motion is off for `prefers-reduced-motion`, and Plain mode drops the playground.
+8. **Fast and accessible by default.** Static HTML that paints instantly (the 3D scene and motion load afterwards), a skip link, visible focus rings, semantic landmarks, native `<details>` and `<dialog>`, and respect for `prefers-reduced-motion`. The page works fully without JavaScript.
 
 ## Deploying
 

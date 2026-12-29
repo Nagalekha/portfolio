@@ -1,7 +1,5 @@
 ---
 import Icon from './Icon.astro';
-import ElementIcon from './ElementIcon.astro';
-import Brush from './Brush.astro';
 import { site, socials } from '../data/content';
 const year = new Date().getFullYear();
 ---
@@ -10,15 +8,9 @@ const year = new Date().getFullYear();
     <span class="s s-water"></span><span class="s s-earth"></span><span class="s s-fire"></span><span class="s s-air"></span>
   </div>
   <div class="container inner">
-    <div class="themed-only" style="margin-bottom:clamp(48px,7vw,88px)"><Brush variant={2} /></div>
     <p class="eyebrow el-fire" data-reveal>
-      <span class="glyphs themed-only">
-        <span class="el-water"><ElementIcon el="water" size={16} /></span>
-        <span class="el-earth"><ElementIcon el="earth" size={16} /></span>
-        <span class="el-fire"><ElementIcon el="fire" size={16} /></span>
-        <span class="el-air"><ElementIcon el="air" size={16} /></span>
-      </span>
-      <span class="num">08</span><span>Send a message</span>
+      <span class="emoji" aria-hidden="true">📬</span>
+      <span class="num">08</span><span>Let’s talk</span>
     </p>
     <h2 class="big" id="contact-title" data-split>
       Building something in AI tooling, reliability, or anything <em class="elemental-text">0 → 1?</em>
@@ -117,7 +109,7 @@ const year = new Date().getFullYear();
   .big {
     margin-top: 24px;
     font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 800;
     font-size: clamp(48px, 8.2vw, 132px);
     line-height: 0.95;
     letter-spacing: -0.03em;
@@ -169,8 +161,9 @@ const year = new Date().getFullYear();
   .wordmark span {
     display: inline-block;
     font-family: var(--font-display);
-    font-size: 23.5vw;
-    letter-spacing: -0.05em;
+    font-weight: 800;
+    font-size: 20vw;
+    letter-spacing: -0.06em;
     color: transparent;
     -webkit-text-stroke: 1px color-mix(in oklab, var(--fg) 22%, transparent);
     background: linear-gradient(100deg, var(--water), var(--earth) 35%, var(--fire) 65%, var(--air));

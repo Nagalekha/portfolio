@@ -1,5 +1,6 @@
 ---
 import '@fontsource-variable/inter';
+import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource-variable/jetbrains-mono';
@@ -41,7 +42,7 @@ const jsonLd = {
     <meta name="author" content={site.name} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
-    <meta name="theme-color" content="#0b0a09" />
+    <meta name="theme-color" content="#fff8ef" />
 
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
@@ -61,17 +62,13 @@ const jsonLd = {
         var d = document.documentElement;
         d.classList.add('js');
         var m = null;
-        try { m = localStorage.getItem('mode'); } catch (e) {}
-        if (m !== 'day' && m !== 'plain') m = 'night';
+        try { m = localStorage.getItem('theme'); } catch (e) {}
+        if (m !== 'night' && m !== 'plain') m = 'day';
         d.dataset.mode = m;
         try {
           if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('fx-pending');
         } catch (e) {}
-        // Intro animation: first visit per session, themed modes, motion allowed.
-        try {
-          if (m !== 'plain' && !sessionStorage.getItem('seen') &&
-              !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('pl-on');
-        } catch (e) {}
+
       })();
     </script>
   </head>

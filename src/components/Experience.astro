@@ -6,15 +6,15 @@ import { experience as allJobs, site } from '../data/content';
 const experience = allJobs.filter((job) => !job.hidden);
 // Oldest book first, newest roles first inside each book.
 const books = [
-  { name: 'Bangalore', label: 'Book One', place: 'India', years: '2020 – 2023', el: 'earth' },
-  { name: 'Boston', label: 'Book Two', place: 'United States', years: '2023 – now', el: 'water' },
+  { name: 'Bangalore', label: 'Chapter one 🇮🇳', place: 'India', years: '2020 – 2023', el: 'earth' },
+  { name: 'Boston', label: 'Chapter two 🇺🇸', place: 'United States', years: '2023 – now', el: 'water' },
 ].map((b) => ({ ...b, jobs: experience.filter((j) => j.book === b.name) }))
   .filter((b) => b.jobs.length);
 ---
 <section class="section" id="experience" aria-labelledby="experience-title">
   <div class="container">
-    <SectionHead num="03" label="The journey" id="experience" el="earth">
-      <Fragment slot="title">Two books, <em>one path.</em></Fragment>
+    <SectionHead num="03" label="Experience" id="experience" el="earth" emoji="🧭">
+      <Fragment slot="title">From Bangalore <em>to Boston.</em></Fragment>
       <p class="lede">
         Messaging platforms in Bangalore, then reliability tooling in Boston. Open a chapter for the details.
       </p>

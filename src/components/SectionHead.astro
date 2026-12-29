@@ -1,20 +1,18 @@
 ---
-import Brush from './Brush.astro';
-import ElementIcon from './ElementIcon.astro';
 import type { ElementKey } from '../data/content';
 interface Props {
   num: string;
   label: string;
   id: string;
+  /** Colour key (legacy names map onto the candy palette). */
   el?: ElementKey;
+  emoji?: string;
 }
-const { num, label, id, el = 'fire' } = Astro.props;
-const variant = parseInt(num, 10) || 0;
+const { num, label, id, el = 'fire', emoji = '✨' } = Astro.props;
 ---
-<div class="brush-wrap themed-only"><Brush variant={variant} /></div>
 <header class={`section-head el-${el}`}>
   <p class="eyebrow" data-reveal>
-    <span class="eb-icon themed-only"><ElementIcon el={el} size={16} /></span>
+    <span class="emoji" aria-hidden="true">{emoji}</span>
     <span class="num">{num}</span><span>{label}</span>
   </p>
   <div>

@@ -35,12 +35,32 @@ export const socials = [
 
 export const hero = {
   status: 'Site Reliability Engineer at SS&C Technologies',
-  // The headline is split so the accent phrase can be styled.
-  headline: ['Master of all', 'four elements.'],
-  intro: [
-    'Frontend, backend, AI, and the cloud that holds it all together. I build AI tools for the on-call engineers at <strong>SS&C Technologies</strong>, and I run engineering at <strong>Ticketdude</strong>, the ticketing startup I co-founded.',
-    'My job is keeping every system in balance.',
-  ],
+  greeting: 'Hey, I’m Nagalekha',
+  // "I build ___" cycles through these.
+  rotating: ['AI tools', 'startups', 'reliable systems', 'delightful apps', 'things people love'],
+  intro:
+    'Software engineer in Boston. By day I build AI tools for on-call engineers at <strong>SS&C Technologies</strong>; the rest of the time I run engineering at <strong>Ticketdude</strong>, the ticketing startup I co-founded.',
+};
+
+/** True facts for the shuffle card. */
+export const funFacts = [
+  'I co-founded a ticketing startup that has sold 100K+ tickets.',
+  'We cut check-in for a 2,000-person event from 5 hours to 30 minutes.',
+  'I’ve mentored 200+ students as a teaching assistant.',
+  'I won Best Technical Innovation at SHEHack ’25 and Best Design at CivicHacks ’25.',
+  'I publish a beginner-to-pro tech post on Substack every day.',
+  'Outside of code, I dance and make art.',
+  'I published ensemble-learning research at IEEE CONECCT 2021.',
+  'My AI assistant at SS&C cut incident resolution time by 30%.',
+  'I moved from Bangalore to Boston for my master’s (GPA 3.92).',
+];
+
+/** Colours used to tint each project, keyed by slug. */
+export const projectTint: Record<string, [string, string]> = {
+  ticketdude: ['#ff5fa2', '#ffb347'],
+  'incident-assistant': ['#7b61ff', '#38bdf8'],
+  'coe-advising-bot': ['#22c55e', '#facc15'],
+  'sre-automation': ['#ff7a45', '#a855f7'],
 };
 
 /** The four disciplines. Keys are used to tag projects below. */
@@ -535,11 +555,11 @@ export const about = {
 };
 
 export const nav = [
-  { id: 'elements', label: 'Elements' },
-  { id: 'work', label: 'Feats' },
-  { id: 'experience', label: 'Journey' },
+  { id: 'glance', label: 'At a glance' },
+  { id: 'work', label: 'Work' },
+  { id: 'experience', label: 'Experience' },
   { id: 'open-source', label: 'Open source' },
-  { id: 'writing', label: 'Scrolls' },
+  { id: 'writing', label: 'Writing' },
   { id: 'about', label: 'About' },
   { id: 'contact', label: 'Contact' },
 ];

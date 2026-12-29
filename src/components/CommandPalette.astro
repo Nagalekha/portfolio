@@ -1,18 +1,19 @@
 ---
 import Icon from './Icon.astro';
-import { caseStudies, elements, nav, site, socials } from '../data/content';
+import { caseStudies, nav, site, socials } from '../data/content';
 
 type Item = { group: string; label: string; hint?: string; action: string; value: string; keywords?: string };
 const items: Item[] = [
   ...nav.map((n) => ({ group: 'Go to', label: n.label, action: 'goto', value: n.id, hint: 'Section' })),
-  { group: 'Go to', label: 'Mentors', action: 'goto', value: 'kind-words', hint: 'Section', keywords: 'testimonials recommendations kind words' },
-  ...elements.map((e) => ({ group: 'Elements', label: e.name, action: 'goto', value: 'elements', hint: e.discipline, keywords: e.tools.join(' ') })),
+  { group: 'Go to', label: 'Kind words', action: 'goto', value: 'kind-words', hint: 'Section', keywords: 'testimonials recommendations kind words' },
   ...caseStudies.map((c) => ({ group: 'Projects', label: c.title, action: 'goto', value: c.slug, hint: c.kicker })),
   { group: 'Actions', label: 'Copy email address', action: 'copy', value: site.email, hint: site.email, keywords: 'contact mail' },
   { group: 'Actions', label: 'Download résumé', action: 'open', value: site.resume, hint: 'PDF', keywords: 'resume cv' },
-  { group: 'Theme', label: 'Night mode', action: 'mode', value: 'night', hint: 'Ink and glow', keywords: 'dark theme' },
-  { group: 'Theme', label: 'Day mode', action: 'mode', value: 'day', hint: 'Rice paper', keywords: 'light theme' },
+  { group: 'Theme', label: 'Light mode', action: 'mode', value: 'day', hint: 'Bright and candy', keywords: 'light day theme' },
+  { group: 'Theme', label: 'Dark mode', action: 'mode', value: 'night', hint: 'Neon at night', keywords: 'dark night theme' },
   { group: 'Theme', label: 'Plain mode', action: 'mode', value: 'plain', hint: 'No theme, just content', keywords: 'simple minimal recruiter' },
+  { group: 'Fun', label: 'Throw confetti', action: 'confetti', value: '1', hint: '🎉', keywords: 'party celebrate fun secret' },
+  { group: 'Fun', label: 'My achievements', action: 'achievements', value: '1', hint: '🏆', keywords: 'trophies badges game' },
   ...socials.map((s) => ({ group: 'Elsewhere', label: s.label, action: 'open', value: s.href, hint: s.handle })),
 ];
 ---
