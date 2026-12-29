@@ -1,0 +1,145 @@
+---
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { openSource } from '../data/content';
+
+const merged = openSource.projects.flatMap((p) => p.prs).filter((pr) => pr.status === 'Merged').length;
+const total = openSource.projects.flatMap((p) => p.prs).length;
+---
+<section class="section" id="open-source" aria-labelledby="open-source-title">
+  <div class="container">
+    <SectionHead num="03" label="Open source" id="open-source">
+      <Fragment slot="title">Small fixes <em>in big projects.</em></Fragment>
+      <p class="lede">{openSource.intro}</p>
+    </SectionHead>
+
+    <div class="oss">
+      <div class="tally" data-reveal>
+        <p class="t-num">{merged}<span class="muted">/{total}</span></p>
+        <p class="muted">pull requests merged, across {openSource.projects.length} projects</p>
+        <a class="arrow-link" href={openSource.allPrs} target="_blank" rel="noopener">
+          All my PRs on GitHub <Icon name="arrow-up-right" />
+        </a>
+      </div>
+
+      <ul class="projects">
+        {openSource.projects.map((p, i) => (
+          <li class="project" data-reveal style={`--delay: ${i * 60}ms`}>
+            <div class="p-head">
+              <a class="p-name" href={p.repo} target="_blank" rel="noopener">{p.name}</a>
+              <span class="mono muted">{p.meta}</span>
+            </div>
+            <ul class="prs">
+              {p.prs.map((pr) => (
+                <li>
+                  <a class="pr" href={pr.href} target="_blank" rel="noopener">
+                    <span class:list={['pr-icon', pr.status === 'Merged' ? 'merged' : 'open']} title={pr.status}>
+                      <Icon name={pr.status === 'Merged' ? 'git-merge' : 'git-pr'} />
+                    </span>
+                    <span class="pr-title">{pr.title}</span>
+                    <span class="pr-num mono">#{pr.number}</span>
+                    <span class="sr-only">({pr.status})</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .oss {
+    display: grid;
+    gap: 32px;
+  }
+  @media (min-width: 880px) {
+    .oss {
+      grid-template-columns: 220px 1fr;
+      gap: 48px;
+    }
+  }
+  .tally {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  @media (min-width: 880px) {
+    .tally {
+      position: sticky;
+      top: calc(var(--header-h) + 32px);
+    }
+  }
+  .t-num {
+    font-family: var(--font-display);
+    font-size: 72px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .tally .arrow-link {
+    margin-top: 8px;
+  }
+
+  .projects {
+    display: grid;
+    gap: 16px;
+  }
+  .project {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-elev);
+    overflow: hidden;
+  }
+  .p-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 16px;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--line);
+  }
+  .p-name {
+    font-weight: 600;
+    font-size: 17px;
+    letter-spacing: -0.01em;
+  }
+  .p-name:hover {
+    color: var(--accent);
+  }
+  .prs li + li {
+    border-top: 1px solid var(--line);
+  }
+  .pr {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    font-size: 15px;
+    color: var(--fg-2);
+    transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+  }
+  .pr:hover {
+    background: var(--bg-sunken);
+    color: var(--fg);
+  }
+  .pr-icon {
+    display: grid;
+    place-items: center;
+  }
+  .pr-icon.merged {
+    color: #8250df;
+  }
+  :global([data-theme='dark']) .pr-icon.merged {
+    color: #b392f0;
+  }
+  .pr-icon.open {
+    color: var(--ok);
+  }
+  .pr-num {
+    color: var(--muted);
+  }
+</style>

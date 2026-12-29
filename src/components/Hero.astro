@@ -1,0 +1,237 @@
+---
+import Icon from './Icon.astro';
+import { hero, metrics, site, socials } from '../data/content';
+
+const linkedin = socials.find((s) => s.label === 'LinkedIn')!;
+const github = socials.find((s) => s.label === 'GitHub')!;
+
+const now = [
+  { k: 'Working', v: 'SRE at SS&C Technologies, building AI tools for incident response' },
+  { k: 'Building', v: 'Ticketdude: live, in production, running engineering' },
+  { k: 'Writing', v: 'A post a day on Substack: AI, React, JS, Python, Node' },
+  { k: 'Contributing', v: 'Qiskit, NiceGUI, Hover Zoom+' },
+];
+---
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="container hero-grid">
+    <div class="intro">
+      <p class="status" data-reveal>
+        <span class="dot" aria-hidden="true"></span>
+        <span>{hero.status}</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span class="muted">{site.location}</span>
+      </p>
+
+      <h1 id="hero-title" class="headline" data-reveal style="--delay: 60ms">
+        <span class="sr-only">{site.name}, software engineer. </span>
+        {hero.headline[0]}<br />
+        <em>{hero.headline[1]}</em>
+      </h1>
+
+      <div class="copy" data-reveal style="--delay: 120ms">
+        {hero.intro.map((p) => <p set:html={p} />)}
+      </div>
+
+      <div class="ctas" data-reveal style="--delay: 180ms">
+        <a class="btn btn-primary" href={`mailto:${site.email}`}>
+          <Icon name="mail" /> Get in touch
+        </a>
+        <a class="btn" href={site.resume} target="_blank" rel="noopener">
+          <Icon name="download" /> Résumé
+        </a>
+        <a class="btn btn-icon" href={linkedin.href} target="_blank" rel="noopener me" aria-label="LinkedIn">
+          <Icon name="linkedin" />
+        </a>
+        <a class="btn btn-icon" href={github.href} target="_blank" rel="noopener me" aria-label="GitHub">
+          <Icon name="github" />
+        </a>
+      </div>
+    </div>
+
+    <aside class="now" aria-label="What I’m doing now" data-reveal style="--delay: 240ms">
+      <p class="eyebrow">Now</p>
+      <dl>
+        {now.map((row) => (
+          <div class="row">
+            <dt class="mono">{row.k}</dt>
+            <dd>{row.v}</dd>
+          </div>
+        ))}
+      </dl>
+    </aside>
+  </div>
+
+  <div class="container">
+    <ul class="metrics" aria-label="Highlights">
+      {metrics.map((m, i) => (
+        <li data-reveal style={`--delay: ${300 + i * 60}ms`}>
+          <span class="m-value">{m.value}</span>
+          <span class="m-label">{m.label}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding-top: clamp(56px, 10vw, 120px);
+    padding-bottom: clamp(56px, 8vw, 96px);
+    overflow: hidden;
+  }
+  .backdrop {
+    position: absolute;
+    inset: -1px 0 auto 0;
+    height: 720px;
+    background-image: radial-gradient(var(--line-strong) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse 70% 60% at 30% 0%, #000 20%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 30% 0%, #000 20%, transparent 75%);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  .hero-grid {
+    position: relative;
+    display: grid;
+    gap: 48px;
+  }
+  @media (min-width: 1000px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr) 320px;
+      align-items: end;
+      gap: 64px;
+    }
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 6px 14px 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg-elev);
+    font-size: 13.5px;
+    color: var(--fg-2);
+    box-shadow: var(--shadow);
+  }
+  .sep {
+    color: var(--line-strong);
+  }
+  @media (max-width: 560px) {
+    .status .sep,
+    .status .muted {
+      display: none;
+    }
+  }
+
+  .headline {
+    margin-top: 28px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(48px, 9.4vw, 112px);
+    line-height: 0.95;
+    letter-spacing: -0.025em;
+  }
+  .headline em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .copy {
+    margin-top: 28px;
+    max-width: 58ch;
+    display: grid;
+    gap: 14px;
+    font-size: clamp(17px, 1.6vw, 19px);
+    line-height: 1.6;
+    color: var(--fg-2);
+  }
+  .copy :global(strong) {
+    color: var(--fg);
+    font-weight: 550;
+  }
+
+  .ctas {
+    margin-top: 36px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .btn-icon {
+    width: 44px;
+    padding: 0;
+  }
+
+  .now {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-elev);
+    padding: 20px 22px 8px;
+    box-shadow: var(--shadow);
+  }
+  .now dl {
+    margin: 12px 0 0;
+  }
+  .row {
+    display: grid;
+    gap: 2px;
+    padding: 12px 0;
+    border-top: 1px dashed var(--line);
+  }
+  .row dt {
+    color: var(--muted);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .row dd {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.45;
+  }
+
+  .metrics {
+    margin-top: clamp(56px, 8vw, 96px);
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 760px) {
+    .metrics {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .metrics li {
+    display: grid;
+    gap: 6px;
+    padding: 22px 20px 4px 0;
+  }
+  .metrics li + li {
+    padding-left: 20px;
+    border-left: 1px solid var(--line);
+  }
+  @media (max-width: 759px) {
+    .metrics li + li:nth-child(3) {
+      border-left: 0;
+      padding-left: 0;
+    }
+    .metrics li:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
+    }
+  }
+  .m-value {
+    font-family: var(--font-display);
+    font-size: clamp(38px, 4.6vw, 56px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .m-label {
+    font-size: 13.5px;
+    color: var(--muted);
+    max-width: 22ch;
+  }
+</style>

@@ -1,0 +1,177 @@
+---
+import Icon from './Icon.astro';
+import { nav, site } from '../data/content';
+---
+<header class="site-header" data-header>
+  <div class="container bar">
+    <a href="#top" class="brand" aria-label={`${site.name}, back to top`}>
+      <span class="mark" aria-hidden="true">N</span>
+      <span class="brand-name">{site.name}</span>
+    </a>
+
+    <nav class="nav" aria-label="Sections">
+      <ul>
+        {nav.map((item) => (
+          <li>
+            <a href={`#${item.id}`} data-nav={item.id}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="tools">
+      <span class="clock mono" aria-label="Local time in Boston">
+        <span class="clock-city">BOS</span>
+        <time data-clock>--:--</time>
+      </span>
+      <button class="tool palette-trigger" type="button" data-palette-open aria-label="Open command menu">
+        <Icon name="search" />
+        <span class="kbds" aria-hidden="true"><kbd data-mod>⌘</kbd><kbd>K</kbd></span>
+        <span class="menu-label">Menu</span>
+      </button>
+      <button class="tool icon-only" type="button" data-theme-toggle aria-label="Toggle dark mode">
+        <Icon name="sun" class="i-sun" />
+        <Icon name="moon" class="i-moon" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--header-h);
+    background: color-mix(in oklab, var(--bg) 78%, transparent);
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s var(--ease), background-color 0.3s var(--ease);
+  }
+  .site-header.is-scrolled {
+    border-bottom-color: var(--line);
+  }
+  .bar {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 550;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+  }
+  .mark {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--fg);
+    color: var(--bg);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 19px;
+    line-height: 1;
+    padding-top: 2px;
+    transition: background-color 0.2s var(--ease), transform 0.3s var(--ease);
+  }
+  .brand:hover .mark {
+    background: var(--accent);
+    transform: rotate(-6deg);
+  }
+
+  .nav ul {
+    display: flex;
+    gap: 2px;
+  }
+  .nav a {
+    position: relative;
+    display: block;
+    padding: 6px 12px;
+    font-size: 14px;
+    color: var(--muted);
+    border-radius: 999px;
+    transition: color 0.2s var(--ease), background-color 0.2s var(--ease);
+  }
+  .nav a:hover {
+    color: var(--fg);
+  }
+  .nav a.is-active {
+    color: var(--fg);
+    background: var(--bg-sunken);
+  }
+
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .clock {
+    display: inline-flex;
+    gap: 6px;
+    color: var(--muted);
+    margin-right: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .clock-city {
+    color: var(--fg-2);
+  }
+  .tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--bg-elev);
+    color: var(--fg-2);
+    transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
+  }
+  .tool:hover {
+    border-color: var(--line-strong);
+    color: var(--fg);
+  }
+  .icon-only {
+    width: 34px;
+    justify-content: center;
+    padding: 0;
+  }
+  .kbds {
+    display: inline-flex;
+    gap: 3px;
+  }
+  .menu-label {
+    display: none;
+    font-size: 14px;
+  }
+  :global([data-theme='dark'] .i-sun),
+  :global([data-theme='light'] .i-moon) {
+    display: none;
+  }
+
+  @media (max-width: 960px) {
+    .nav,
+    .clock {
+      display: none;
+    }
+  }
+  @media (max-width: 560px) {
+    .brand-name {
+      display: none;
+    }
+    .kbds {
+      display: none;
+    }
+    .menu-label {
+      display: inline;
+    }
+  }
+</style>
