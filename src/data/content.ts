@@ -35,11 +35,16 @@ export const socials = [
 
 export const hero = {
   status: 'Site Reliability Engineer at SS&C Technologies',
-  greeting: 'Hey, I’m Nagalekha',
-  // "I build ___" cycles through these.
-  rotating: ['AI tools', 'startups', 'reliable systems', 'delightful apps', 'things people love'],
+  alias: 'Software engineer · AI tools, reliability & full-stack',
   intro:
-    'Software engineer in Boston. I build AI tools for on-call engineers at <strong>SS&C Technologies</strong>, and I co-founded <strong>Ticketdude</strong>, a ticketing startup that has sold 100K+ tickets.',
+    'I build AI tools for on-call engineers at <strong>SS&C Technologies</strong>, and I co-founded <strong>Ticketdude</strong>, a ticketing startup that has sold 100K+ tickets. Five years across frontend, backend, AI and cloud, from Bangalore to Boston.',
+  // The four facts a recruiter looks for first.
+  facts: [
+    { label: 'Now', value: 'SRE, SS&C Technologies' },
+    { label: 'Based in', value: 'Boston, MA' },
+    { label: 'Experience', value: '5+ years, since 2020' },
+    { label: 'Education', value: 'MS Software Eng., Northeastern' },
+  ],
 };
 
 /** True facts for the shuffle card. */
@@ -237,10 +242,10 @@ export const awards = [
     event: 'SHEHack ’25',
     description:
       'Mood and energy journaling you can do by voice. Sentiment analysis turns a 30-second ramble into trends you can see, with context-aware suggestions.',
-    stack: ['TypeScript', 'Hugging Face', 'Web Speech API'],
+    stack: ['React', 'TypeScript', 'Supabase', 'Hugging Face', 'Web Speech API'],
     links: [
       { label: 'Demo', href: 'https://www.youtube.com/watch?v=SEzQGVVo8Dg' },
-      { label: 'GitHub', href: 'https://github.com/shashidhara-ruchika/EnergX' },
+      { label: 'GitHub', href: 'https://github.com/Nagalekha/EnergX' },
     ],
   },
   {
@@ -556,11 +561,53 @@ export const about = {
 };
 
 export const nav = [
-  { id: 'glance', label: 'At a glance' },
-  { id: 'work', label: 'Work' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'work', label: 'Projects' },
   { id: 'experience', label: 'Experience' },
   { id: 'open-source', label: 'Open source' },
   { id: 'writing', label: 'Writing' },
   { id: 'about', label: 'About' },
   { id: 'contact', label: 'Contact' },
+];
+
+/** Smaller builds, from GitHub and hackathons. */
+export const sideProjects = [
+  {
+    title: 'AI Résumé Refiner',
+    kind: 'Side project',
+    description:
+      'Upload a résumé and paste a job description; it returns targeted corrections and can draft a matching cover letter.',
+    stack: ['Next.js', 'TypeScript', 'Groq', 'Gemini', 'NextUI'],
+    href: 'https://github.com/Nagalekha/ai-resume-refiner',
+    link: 'GitHub',
+  },
+  {
+    title: 'AI chatbot for WordPress',
+    kind: 'Side project',
+    description:
+      'A drop-in chat widget for WordPress sites: a PHP backend keeps the conversation history and calls OpenAI, with a system prompt that keeps answers on topic.',
+    stack: ['PHP', 'WordPress', 'OpenAI API', 'JavaScript'],
+    href: 'https://github.com/Nagalekha/wordpress-plugin-ai-chatbot',
+    link: 'GitHub',
+  },
+  {
+    title: 'EnergX',
+    kind: 'Winner, Best Technical Innovation · SHEHack ’25',
+    description:
+      'Mood and energy journaling you do by voice. Hugging Face sentiment models turn a 30-second ramble into trends you can see, with suggestions that fit the context. Supabase handles auth and storage.',
+    stack: ['React', 'TypeScript', 'Vite', 'Supabase', 'Hugging Face', 'Web Speech API'],
+    href: 'https://github.com/Nagalekha/EnergX',
+    link: 'GitHub',
+    demo: 'https://www.youtube.com/watch?v=SEzQGVVo8Dg',
+  },
+  {
+    title: 'AnimaGo',
+    kind: 'Winner, Best Design · CivicHacks ’25',
+    description:
+      'An AR game for wildlife conservation: point your camera at an animal for real-time species recognition, and add the sighting to a global biodiversity heatmap.',
+    stack: ['FastAPI', 'PyTorch', 'YOLOv8', 'SAM2', 'OpenCV'],
+    href: 'https://devpost.com/software/animago',
+    link: 'Devpost',
+    demo: 'https://github.com/Tetraslam/AnimaGo',
+  },
 ];

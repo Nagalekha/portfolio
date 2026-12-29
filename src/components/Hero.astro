@@ -4,365 +4,362 @@ import { hero, site, socials } from '../data/content';
 
 const linkedin = socials.find((s) => s.label === 'LinkedIn')!;
 const github = socials.find((s) => s.label === 'GitHub')!;
+const [first, last] = site.name.split(' ');
 ---
-<section class="hero" id="top" aria-labelledby="hero-title" data-hero>
-  <!-- Soft colour blobs: shown instantly, and as the fallback when WebGL can't run. -->
-  <div class="blobs" aria-hidden="true">
-    <span class="b b1"></span><span class="b b2"></span><span class="b b3"></span><span class="b b4"></span>
-  </div>
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="container cover">
+    <!-- Masthead, like the top strip of a comic cover -->
+    <div class="masthead mono" data-hero-in>
+      <span class="hide-sm">No. 05</span>
+      <span class="hide-sm">Boston edition</span>
+      <span class="hide-sm">Est. 2020</span>
+      <span class="live"><span class="dot" aria-hidden="true"></span>{hero.status}</span>
+    </div>
 
-  <!-- The 3D playground: glossy shapes you can poke, drag and throw. -->
-  <div class="play" aria-hidden="true">
-    <canvas data-play></canvas>
-  </div>
-
-  <div class="container hero-inner">
-    <div class="copy">
-      <p class="hello" data-hero-in>
-        <span class="wave" aria-hidden="true">👋</span>
-        <span>{hero.greeting}</span>
-      </p>
-
-      <h1 id="hero-title" class="title" data-hero-in>
-        <span class="sr-only">{site.name}, software engineer. I build {hero.rotating.join(', ')}.</span>
-        <span aria-hidden="true" class="line">I build</span>
-        <span aria-hidden="true" class="rotator" data-rotator data-words={JSON.stringify(hero.rotating)}>
-          <span class="rot-word" data-rot-word>{hero.rotating[0]}</span>
-        </span>
+    <div class="stage">
+      <h1 id="hero-title" class="name" data-hero-in>
+        <span class="n1">{first}</span>
+        <span class="n2">{last}</span>
+        <span class="sr-only">, {site.role}</span>
       </h1>
 
-      <p class="intro" data-hero-in set:html={hero.intro} />
-
-      <div class="ctas" data-hero-in>
-        <a class="btn btn-primary btn-pop" href={`mailto:${site.email}`} data-magnetic>
-          Say hi <span class="emoji" aria-hidden="true">✌️</span>
-        </a>
-        <a class="btn" href={site.resume} target="_blank" rel="noopener" data-magnetic>
-          <Icon name="download" /> Résumé
-        </a>
-        <a class="btn btn-icon" href={linkedin.href} target="_blank" rel="noopener me" aria-label="LinkedIn" data-magnetic>
-          <Icon name="linkedin" />
-        </a>
-        <a class="btn btn-icon" href={github.href} target="_blank" rel="noopener me" aria-label="GitHub" data-magnetic>
-          <Icon name="github" />
-        </a>
+      <div class="emblem" aria-hidden="true" data-hero-in>
+        <div class="speed"></div>
+        <canvas data-emblem></canvas>
+        <svg class="fallback" viewBox="-120 -120 240 240">
+          <polygon points="0,-105 91,-52 91,52 0,105 -91,52 -91,-52" fill="var(--gold)" stroke="var(--ink-line)" stroke-width="6" />
+          <polygon points="0,-86 74,-43 74,43 0,86 -74,43 -74,-43" fill="var(--red)" stroke="var(--ink-line)" stroke-width="5" />
+          <path d="M-36 40V-40h17l34 50v-50h17v80H15L-19-10v50Z" fill="#fff" stroke="var(--ink-line)" stroke-width="5" stroke-linejoin="round" />
+        </svg>
+        <button class="hit-hint mono" type="button" data-emblem-hit tabindex="-1">
+          <span class="hint-fine">Click the badge</span><span class="hint-touch">Tap the badge</span>
+          <span data-hit-count></span>
+        </button>
       </div>
 
-      <p class="hint" data-hero-in data-play-hint aria-hidden="true">
-        <svg class="arrow" viewBox="0 0 80 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <path d="M4 30C22 34 46 30 66 12" />
-          <path d="M56 10l11 1-3 10" />
-        </svg>
-        <span class="hint-fine">psst… grab a shape and throw it</span>
-        <span class="hint-touch">psst… tap the shapes</span>
-        <span class="pops" data-pop-count hidden></span>
-      </p>
+      <div class="brief" data-hero-in>
+        <p class="alias">{hero.alias}</p>
+        <p class="intro" set:html={hero.intro} />
+        <div class="ctas">
+          <a class="btn btn-primary" href={`mailto:${site.email}`} data-magnetic>
+            <Icon name="mail" /> Get in touch
+          </a>
+          <a class="btn" href={site.resume} target="_blank" rel="noopener" data-magnetic>
+            <Icon name="download" /> Résumé
+          </a>
+          <a class="btn btn-icon" href={linkedin.href} target="_blank" rel="noopener me" aria-label="LinkedIn" data-magnetic>
+            <Icon name="linkedin" />
+          </a>
+          <a class="btn btn-icon" href={github.href} target="_blank" rel="noopener me" aria-label="GitHub" data-magnetic>
+            <Icon name="github" />
+          </a>
+        </div>
+      </div>
     </div>
-  </div>
 
-  <div class="container hero-foot" data-hero-in>
-    <p class="now">
-      <span class="dot" aria-hidden="true"></span>
-      <span>{hero.status}</span>
-    </p>
-    <a href="#glance" class="scroll">
-      <span class="mouse" aria-hidden="true"><span></span></span>
-      <span>Scroll for more fun</span>
-    </a>
+    <!-- The four facts a recruiter scans for first -->
+    <dl class="facts" data-hero-in>
+      {hero.facts.map((f) => (
+        <div class="fact">
+          <dt class="mono">{f.label}</dt>
+          <dd>{f.value}</dd>
+        </div>
+      ))}
+    </dl>
   </div>
 </section>
 
 <style>
   .hero {
     position: relative;
-    min-height: 100svh;
+    margin-top: calc(var(--header-h) * -1);
+    padding-top: calc(var(--header-h) + 8px);
+    overflow: clip;
+  }
+  .cover {
+    min-height: calc(100svh - var(--header-h) - 8px);
     display: flex;
     flex-direction: column;
-    overflow: hidden;
-    isolation: isolate;
-    margin-top: calc(var(--header-h) * -1);
-    padding-top: var(--header-h);
   }
 
-  /* --- Colour blobs --- */
-  .blobs {
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    pointer-events: none;
-    filter: blur(70px);
-    opacity: calc(0.35 + var(--glow) * 0.25);
-  }
-  :root[data-mode='plain'] .blobs {
-    display: none;
-  }
-  .b {
-    position: absolute;
-    border-radius: 50%;
-    animation: blob 16s ease-in-out infinite alternate;
-  }
-  .b1 { width: 38vw; height: 38vw; right: 6%; top: 6%; background: var(--pink); }
-  .b2 { width: 30vw; height: 30vw; right: 30%; top: 40%; background: var(--yellow); animation-delay: -4s; }
-  .b3 { width: 34vw; height: 34vw; right: -6%; bottom: -8%; background: var(--blue); animation-delay: -8s; }
-  .b4 { width: 24vw; height: 24vw; left: -6%; top: -6%; background: var(--mint); animation-delay: -12s; opacity: 0.6; }
-  @keyframes blob {
-    50% { transform: translate(4%, -6%) scale(1.08); }
-    100% { transform: translate(-5%, 4%) scale(0.94); }
-  }
-
-  /* --- 3D canvas --- */
-  .play {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-  }
-  .play canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-    touch-action: pan-y;
-    opacity: 0;
-    transition: opacity 1s var(--ease);
-  }
-  .play canvas:global(.is-ready) {
-    opacity: 1;
-  }
-  .play canvas:global(.is-grab) {
-    cursor: grab;
-  }
-  .play canvas:global(.is-grabbing) {
-    cursor: grabbing;
-  }
-  :root[data-mode='plain'] .play {
-    display: none;
-  }
-
-  /* --- Copy --- */
-  .hero-inner {
-    flex: 1;
+  .masthead {
     display: flex;
-    align-items: center;
-    pointer-events: none;
-    padding-block: clamp(32px, 6vh, 72px);
-  }
-  .copy {
-    max-width: 640px;
-    display: grid;
     gap: 22px;
+    align-items: center;
+    padding: 10px 0;
+    border-top: 2px solid var(--fg);
+    border-bottom: 1px solid var(--line-strong);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--fg-2);
   }
-  .copy > * {
-    pointer-events: auto;
-  }
-  .hello {
+  .masthead .live {
+    margin-left: auto;
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    width: fit-content;
-    padding: 8px 16px 8px 10px;
-    border-radius: 999px;
-    background: var(--bg-elev);
-    border: 1px solid var(--line);
-    box-shadow: var(--card-shadow);
-    font-weight: 600;
-    font-size: 15px;
+    color: var(--fg);
+    text-transform: none;
+    letter-spacing: 0.02em;
+    text-align: right;
   }
-  .wave {
-    display: inline-block;
-    font-size: 20px;
-    transform-origin: 70% 80%;
-    animation: wave 2.4s ease-in-out infinite;
+
+  .stage {
+    flex: 1;
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: 28px;
+    padding: clamp(20px, 3vh, 36px) 0 clamp(24px, 4vh, 40px);
   }
-  @keyframes wave {
-    0%, 60%, 100% { transform: rotate(0); }
-    10%, 30% { transform: rotate(16deg); }
-    20%, 40% { transform: rotate(-10deg); }
-  }
-  .title {
+
+  .name {
+    position: relative;
+    z-index: 2;
     font-family: var(--font-display);
-    font-weight: 800;
-    font-size: clamp(56px, 7.2vw, 112px);
-    line-height: 0.92;
-    letter-spacing: -0.045em;
-    text-wrap: initial;
+    font-weight: 400;
+    text-transform: uppercase;
+    line-height: 0.82;
+    letter-spacing: 0.005em;
+    font-size: clamp(76px, min(17vw, 24vh), 220px);
+    pointer-events: none;
   }
-  .line {
+  .name > span:not(.sr-only) {
     display: block;
   }
-  .rotator {
-    position: relative;
-    display: inline-block;
-    padding-bottom: 0.08em;
-  }
-  .rot-word {
-    display: inline-block;
-    white-space: nowrap;
-    background: linear-gradient(100deg, var(--c1, var(--pink)), var(--c2, var(--orange)));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  :root[data-mode='plain'] .rot-word {
-    background: none;
-    color: var(--accent);
-  }
-  .rot-word :global(.rl) {
-    display: inline-block;
-    -webkit-background-clip: text;
-    background-clip: text;
-  }
-  .rotator::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0.1em;
-    bottom: 0.02em;
-    height: 0.09em;
-    border-radius: 99px;
-    background: linear-gradient(90deg, var(--c1, var(--pink)), var(--c2, var(--orange)));
-    opacity: 0.35;
-  }
-  .intro {
-    max-width: 52ch;
-    font-size: clamp(17px, 1.35vw, 20px);
-    line-height: 1.55;
-    color: var(--fg-2);
-  }
-  .intro :global(strong) {
+  .n1 {
     color: var(--fg);
-    font-weight: 650;
   }
-  .ctas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+  .n2 {
+    color: var(--red);
   }
-  .btn-pop {
-    height: 52px;
-    padding: 0 26px;
-    font-size: 16px;
-    font-weight: 650;
-    background: var(--fg);
-    box-shadow: 0 14px 30px -12px color-mix(in oklab, var(--pink) 80%, transparent);
+  :root[data-mode='day'] .n1,
+  :root[data-mode='day'] .n2 {
+    -webkit-text-stroke: 2px var(--ink);
+    paint-order: stroke fill;
+    text-shadow: 6px 6px 0 var(--ink);
   }
-  .btn-pop:hover {
-    background: var(--pink);
-    border-color: var(--pink);
+  :root[data-mode='day'] .n1 {
+    color: var(--gold);
   }
-  .btn-pop .emoji {
-    display: inline-block;
-    transition: transform 0.4s var(--spring);
+  :root[data-mode='plain'] .n2 {
+    color: var(--fg);
   }
-  .btn-pop:hover .emoji {
-    transform: rotate(-20deg) scale(1.3);
+
+  .emblem {
+    --ink-line: #000;
+    position: relative;
+    width: min(100%, 420px);
+    aspect-ratio: 1;
+    margin: -10px auto 0;
   }
-  .btn-icon {
-    width: 48px;
-    padding: 0;
+  :root[data-mode='day'] .emblem {
+    --ink-line: var(--ink);
   }
-  .hint {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: 21px;
-    color: var(--muted);
+  :root[data-mode='plain'] .emblem {
+    display: none;
   }
-  .arrow {
-    width: 64px;
-    height: 32px;
-    color: var(--pink);
-    transform: scaleY(-1) rotate(4deg);
+  .emblem canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: pan-y;
+    z-index: 1;
+  }
+  .emblem canvas:active {
+    cursor: grabbing;
+  }
+  .emblem .fallback {
+    position: absolute;
+    inset: 22%;
+    width: 56%;
+    height: 56%;
+    transition: opacity 0.4s;
+  }
+  :global(.emblem-ready) .emblem .fallback {
+    opacity: 0;
+  }
+  /* Radial speed lines behind the badge */
+  .speed {
+    position: absolute;
+    inset: -25%;
+    background: repeating-conic-gradient(from 0deg, color-mix(in oklab, var(--gold) 60%, transparent) 0 1.1deg, transparent 1.1deg 6deg);
+    -webkit-mask: radial-gradient(circle, transparent 20%, #000 28%, transparent 66%);
+    mask: radial-gradient(circle, transparent 20%, #000 28%, transparent 66%);
+    opacity: 0.32;
+    animation: spin 120s linear infinite;
+  }
+  :root[data-mode='day'] .speed {
+    background: repeating-conic-gradient(from 0deg, var(--ink) 0 0.7deg, transparent 0.7deg 6deg);
+    opacity: 0.2;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  .hit-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 3%;
+    translate: -50% 0;
+    z-index: 2;
+    display: inline-flex;
+    gap: 8px;
+    padding: 5px 10px;
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fg-2);
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .hit-hint [data-hit-count]:not(:empty) {
+    color: var(--gold);
+  }
+  :root[data-mode='day'] .hit-hint [data-hit-count]:not(:empty) {
+    color: var(--red);
   }
   .hint-touch {
     display: none;
   }
   @media (hover: none) {
-    .hint-fine { display: none; }
-    .hint-touch { display: inline; }
-  }
-  .pops {
-    font-family: var(--font-mono);
-    font-style: normal;
-    font-size: 12px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: var(--fg);
-    color: var(--bg);
-  }
-  :root[data-mode='plain'] .hint {
-    display: none;
-  }
-
-  .hero-foot {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    padding-bottom: 24px;
-    pointer-events: none;
-  }
-  .hero-foot > * {
-    pointer-events: auto;
-  }
-  .now {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 14px;
-    color: var(--fg-2);
-  }
-  .scroll {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 14px;
-    color: var(--fg-2);
-  }
-  .mouse {
-    position: relative;
-    width: 22px;
-    height: 34px;
-    border: 2px solid currentColor;
-    border-radius: 12px;
-  }
-  .mouse span {
-    position: absolute;
-    left: 50%;
-    top: 6px;
-    width: 3px;
-    height: 7px;
-    margin-left: -1.5px;
-    border-radius: 2px;
-    background: currentColor;
-    animation: wheel 1.8s var(--ease) infinite;
-  }
-  @keyframes wheel {
-    0% { transform: translateY(0); opacity: 1; }
-    80%, 100% { transform: translateY(10px); opacity: 0; }
-  }
-
-  /* Phones: shapes on top, words below. */
-  @media (max-width: 860px) {
-    .play {
-      position: relative;
-      inset: auto;
-      height: 44svh;
-      min-height: 300px;
-      order: -1;
-      margin-bottom: -40px;
-    }
-    .hero-inner {
-      flex: none;
-      padding-top: 0;
-    }
-    .title {
-      font-size: clamp(48px, 13vw, 76px);
-    }
-    .scroll {
+    .hint-fine {
       display: none;
     }
-    .b1 { width: 80vw; height: 80vw; right: -20%; }
-    .b3 { width: 70vw; height: 70vw; }
+    .hint-touch {
+      display: inline;
+    }
+  }
+
+  .brief {
+    position: relative;
+    z-index: 2;
+    max-width: 540px;
+  }
+  .alias {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    letter-spacing: 0.04em;
+    color: var(--gold);
+    margin-bottom: 14px;
+  }
+  :root[data-mode='day'] .alias,
+  :root[data-mode='plain'] .alias {
+    color: var(--red);
+  }
+  .intro {
+    font-size: clamp(17px, 1.5vw, 19px);
+    line-height: 1.55;
+    color: var(--fg-2);
+  }
+  .intro :global(strong) {
+    color: var(--fg);
+    font-weight: 600;
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 26px;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    margin: 0 0 28px;
+    border-top: 2px solid var(--fg);
+  }
+  .fact {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line-strong);
+    min-width: 0;
+  }
+  .fact:nth-child(odd) {
+    padding-right: 14px;
+    border-right: 1px solid var(--line-strong);
+  }
+  .fact:nth-child(even) {
+    padding-left: 14px;
+  }
+  .fact dt {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .fact dd {
+    margin: 4px 0 0;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+  }
+
+  @media (max-width: 959px) {
+    .emblem {
+      order: 3;
+      width: min(72%, 320px);
+      margin-top: 0;
+    }
+  }
+  @media (max-width: 640px) {
+    .hide-sm {
+      display: none;
+    }
+    .masthead .live {
+      margin-left: 0;
+      text-align: left;
+    }
+    .masthead .live {
+      font-size: 11px;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .stage {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+      grid-template-rows: auto auto;
+      column-gap: 40px;
+      row-gap: 36px;
+    }
+    .name {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+    .emblem {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      align-self: end;
+      width: min(100%, 460px);
+      margin: 0 0 -24px auto;
+    }
+    .brief {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    .facts {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .fact,
+    .fact:nth-child(odd),
+    .fact:nth-child(even) {
+      padding: 16px 20px;
+      border-right: 1px solid var(--line-strong);
+      border-bottom: 0;
+    }
+    .fact:first-child {
+      padding-left: 0;
+    }
+    .fact:last-child {
+      border-right: 0;
+    }
   }
 </style>

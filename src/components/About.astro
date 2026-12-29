@@ -1,11 +1,11 @@
 ---
 import SectionHead from './SectionHead.astro';
-import { about } from '../data/content';
+import { about, funFacts } from '../data/content';
 ---
 <section class="section" id="about" aria-labelledby="about-title">
   <div class="container">
-    <SectionHead num="07" label="About" id="about" el="earth" emoji="🌱">
-      <Fragment slot="title">Why I do this, <em>and how.</em></Fragment>
+    <SectionHead num="07" label="About" id="about">
+      <Fragment slot="title">Origin <em>story.</em></Fragment>
     </SectionHead>
 
     <div class="cols">
@@ -13,17 +13,20 @@ import { about } from '../data/content';
         {about.story.map((p, i) => <p class:list={[i === 0 && 'first']}>{p}</p>)}
       </div>
 
-      <ul class="principles">
-        {about.principles.map((p, i) => (
-          <li data-reveal style={`--delay: ${i * 60}ms`}>
-            <span class="mono p-num">{String(i + 1).padStart(2, '0')}</span>
-            <div>
-              <h3>{p.title}</h3>
-              <p>{p.body}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <div>
+        <h3 class="sub mono" data-reveal>How I work</h3>
+        <ol class="principles">
+          {about.principles.map((p, i) => (
+            <li data-reveal style={`--delay: ${i * 60}ms`}>
+              <span class="p-num">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h4>{p.title}</h4>
+                <p>{p.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
     </div>
 
     <div class="lower">
@@ -43,16 +46,26 @@ import { about } from '../data/content';
         </ul>
       </div>
 
-      <div data-reveal style="--delay: 80ms">
-        <h3 class="sub mono">Beyond the code</h3>
-        <ul class="beyond">
-          <li><span class="mono">Origin</span><span>Bangalore, India. Now building in Boston.</span></li>
-          <li><span class="mono">Research</span><span>IEEE CONECCT 2021, ensemble learning for cardiovascular mortality.</span></li>
-          <li><span class="mono">Teaching</span><span>TA for Web Design & UX at Northeastern, 200+ students.</span></li>
-          <li><span class="mono">Hackathons</span><span>Best Technical Innovation (SHEHack ’25), Best Design (CivicHacks ’25).</span></li>
-          <li><span class="mono">Off-screen</span><span>Dance and art have been part of my life as long as code has.</span></li>
-        </ul>
+      <div class="file" data-reveal style="--delay: 80ms">
+        <div class="file-top mono">
+          <span>Classified file</span>
+          <span>Fact <span data-fact-n>1</span>/{funFacts.length}</span>
+        </div>
+        <p class="fact" data-fact data-facts={JSON.stringify(funFacts)} aria-live="polite">{funFacts[0]}</p>
+        <button class="btn" type="button" data-fact-next>Declassify another</button>
       </div>
+    </div>
+
+    <div class="skills" data-reveal>
+      <h3 class="sub mono">Full toolkit</h3>
+      <dl class="sk">
+        {about.skills.map((g) => (
+          <div>
+            <dt>{g.group}</dt>
+            <dd>{g.items.join(' / ')}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   </div>
 </section>
@@ -62,12 +75,6 @@ import { about } from '../data/content';
     display: grid;
     gap: 40px;
   }
-  @media (min-width: 960px) {
-    .cols {
-      grid-template-columns: 1.25fr 1fr;
-      gap: 72px;
-    }
-  }
   .story {
     display: grid;
     gap: 18px;
@@ -76,60 +83,59 @@ import { about } from '../data/content';
     max-width: 62ch;
   }
   .story .first {
-    font-family: var(--font-display);
-    font-size: clamp(26px, 2.8vw, 32px);
-    line-height: 1.25;
+    font-family: var(--font-serif);
+    font-size: clamp(26px, 2.8vw, 36px);
+    line-height: 1.2;
     color: var(--fg);
   }
+  .sub {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--fg);
+  }
   .principles {
-    display: grid;
-    align-content: start;
-    border-top: 1px solid var(--line);
+    list-style: none;
+    padding: 0;
   }
   .principles li {
     display: grid;
-    grid-template-columns: 36px 1fr;
-    gap: 12px;
+    grid-template-columns: 52px 1fr;
+    gap: 14px;
     padding: 18px 0;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--line-strong);
   }
   .p-num {
-    color: var(--earth);
-    padding-top: 3px;
+    font-family: var(--font-display);
+    font-size: 34px;
+    line-height: 0.9;
+    color: var(--red);
   }
-  .principles h3 {
-    font-size: 16px;
-    font-weight: 600;
+  .principles h4 {
+    font-size: 17px;
+    font-weight: 700;
     letter-spacing: -0.01em;
   }
   .principles p {
-    margin-top: 2px;
-    font-size: 14.5px;
     color: var(--fg-2);
+    font-size: 15px;
+    margin-top: 2px;
   }
 
   .lower {
-    margin-top: clamp(56px, 7vw, 88px);
     display: grid;
-    gap: 48px;
+    gap: 40px;
+    margin-top: clamp(48px, 7vw, 88px);
   }
-  @media (min-width: 960px) {
-    .lower {
-      grid-template-columns: 1fr 1.25fr;
-      gap: 72px;
-    }
-  }
-  .sub {
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    font-size: 12px;
-    font-weight: 400;
-    margin-bottom: 12px;
+  .edu {
+    list-style: none;
+    padding: 0;
   }
   .edu li {
     padding: 18px 0;
-    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line-strong);
   }
   .edu-top {
     display: flex;
@@ -138,51 +144,97 @@ import { about } from '../data/content';
     align-items: baseline;
   }
   .edu-school {
-    font-weight: 600;
+    font-family: var(--font-display);
+    font-size: 30px;
+    line-height: 1;
+    text-transform: uppercase;
   }
   .edu-degree {
-    margin-top: 2px;
-    color: var(--fg-2);
-    font-size: 15px;
+    margin-top: 6px;
+    font-weight: 600;
   }
   .edu-detail {
-    margin-top: 6px;
-    font-size: 13.5px;
-    color: var(--muted);
-  }
-  .beyond li {
-    display: grid;
-    grid-template-columns: 120px 1fr;
-    gap: 16px;
-    padding: 14px 0;
-    border-top: 1px solid var(--line);
-    font-size: 15px;
-    color: var(--fg-2);
-  }
-  .beyond .mono {
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    font-size: 11.5px;
-    padding-top: 3px;
-  }
-  .skills > div {
-    display: grid;
-    gap: 8px 24px;
-    padding: 14px 0;
-    border-top: 1px solid var(--line);
-  }
-  @media (min-width: 640px) {
-    .skills > div {
-      grid-template-columns: 150px 1fr;
-      align-items: baseline;
-    }
-  }
-  .skills dt {
     font-size: 14px;
-    font-weight: 550;
+    color: var(--fg-2);
+    margin-top: 2px;
   }
-  .skills dd {
+
+  .file {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 0 24px 24px;
+    background: var(--bg-elev);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    align-self: start;
+    background-image: radial-gradient(color-mix(in oklab, var(--fg) 7%, transparent) 1px, transparent 1.4px);
+    background-size: 8px 8px;
+  }
+  :root[data-mode='day'] .file {
+    border: 2px solid var(--ink);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  .file-top {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 -24px;
+    padding: 10px 24px;
+    background: var(--red);
+    color: #fff;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  :root[data-mode='plain'] .file-top {
+    background: var(--fg);
+  }
+  .fact {
+    font-family: var(--font-serif);
+    font-size: clamp(24px, 2.4vw, 30px);
+    line-height: 1.25;
+    min-height: 3.75em;
+  }
+  .file .btn {
+    align-self: flex-start;
+  }
+
+  .skills {
+    margin-top: clamp(48px, 7vw, 88px);
+  }
+  .sk {
     margin: 0;
+  }
+  .sk > div {
+    display: grid;
+    gap: 4px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .sk dt {
+    font-weight: 700;
+  }
+  .sk dd {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--fg-2);
+    line-height: 1.7;
+  }
+
+  @media (min-width: 960px) {
+    .cols {
+      grid-template-columns: 1.2fr 1fr;
+      gap: 72px;
+    }
+    .lower {
+      grid-template-columns: 1.2fr 1fr;
+      gap: 72px;
+    }
+    .sk > div {
+      grid-template-columns: 220px 1fr;
+      gap: 32px;
+    }
   }
 </style>

@@ -6,46 +6,48 @@ const medium = socials.find((s) => s.label === 'Medium')!;
 ---
 <section class="section" id="writing" aria-labelledby="writing-title">
   <div class="container">
-    <SectionHead num="05" label="Writing" id="writing" el="water" emoji="✍️">
-      <Fragment slot="title">Learning <em>in public,</em> daily.</Fragment>
+    <SectionHead num="05" label="Writing" id="writing">
+      <Fragment slot="title">Field <em>notes.</em></Fragment>
       <p class="lede">{writing.intro}</p>
     </SectionHead>
 
     <div class="grid">
       <div>
-        <h3 class="sub mono" data-reveal>Latest posts</h3>
-        <ul class="posts">
+        <ol class="posts">
           {writing.posts.map((p, i) => (
             <li data-reveal style={`--delay: ${i * 60}ms`}>
               <a class="post" href={p.href} target="_blank" rel="noopener">
-                <span class="track mono">{p.track}</span>
-                <span class="post-title">{p.title}</span>
+                <span class="p-no">{String(i + 1).padStart(2, '0')}</span>
+                <span class="p-body">
+                  <span class="track mono">{p.track}</span>
+                  <span class="post-title">{p.title}</span>
+                </span>
                 <Icon name="arrow-up-right" class="post-arrow" />
               </a>
             </li>
           ))}
-        </ul>
+        </ol>
         <div class="more" data-reveal>
           <a class="btn btn-primary" href={writing.substack} target="_blank" rel="noopener">
-            <Icon name="pen" /> Read & subscribe on Substack
+            <Icon name="pen" /> Read on Substack
           </a>
           <a class="arrow-link" href={medium.href} target="_blank" rel="noopener">
             Older pieces on Medium <Icon name="arrow-up-right" />
           </a>
         </div>
         <p class="paper" data-reveal>
-          <span class="mono muted">Research</span>
+          <span class="mono">Published research</span>
           <span>Co-authored “{writing.paper.title},” <em>{writing.paper.venue}</em>.</span>
         </p>
       </div>
 
-      <aside class="building glow-card el-air" data-glow data-reveal>
-        <h3 class="sub mono">Building in public · 2027</h3>
-        <p class="muted b-intro">Each Substack track ends in a real project, built post by post from an empty folder to deployed.</p>
+      <aside class="building" data-reveal>
+        <p class="b-tag mono">Coming up · building in public</p>
+        <p class="b-intro">Each Substack track ends in a real project, built post by post from an empty folder to deployed.</p>
         <ul>
           {writing.building.map((b) => (
             <li>
-              <p class="b-name">{b.name} <span class="mono muted">{b.track}</span></p>
+              <p class="b-name">{b.name} <span class="mono">{b.track}</span></p>
               <p class="b-what">{b.what}</p>
             </li>
           ))}
@@ -58,112 +60,136 @@ const medium = socials.find((s) => s.label === 'Medium')!;
 <style>
   .grid {
     display: grid;
-    gap: 48px;
-  }
-  @media (min-width: 960px) {
-    .grid {
-      grid-template-columns: 1fr 380px;
-      gap: 64px;
-    }
-  }
-  .sub {
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    font-size: 12px;
-    font-weight: 400;
-    margin-bottom: 12px;
+    gap: 40px;
   }
   .posts {
-    border-top: 1px solid var(--line);
+    list-style: none;
+    padding: 0;
+    border-top: 2px solid var(--fg);
   }
   .posts li {
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--line-strong);
   }
   .post {
     display: grid;
-    grid-template-columns: 96px 1fr auto;
-    align-items: baseline;
-    gap: 16px;
+    grid-template-columns: auto 1fr auto;
+    gap: 20px;
+    align-items: start;
     padding: 22px 0;
   }
+  .p-no {
+    font-family: var(--font-display);
+    font-size: 40px;
+    line-height: 0.9;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--fg-2);
+    min-width: 44px;
+    transition: color 0.25s;
+  }
+  .post:hover .p-no {
+    color: var(--red);
+    -webkit-text-stroke-color: var(--red);
+  }
+  .p-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
   .track {
-    color: var(--air);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--red);
   }
   .post-title {
-    font-family: var(--font-display);
-    font-size: clamp(22px, 2.4vw, 28px);
-    line-height: 1.2;
-    transition: color 0.2s var(--ease);
-  }
-  .post:hover .post-title {
-    color: var(--air);
+    font-size: clamp(18px, 1.8vw, 22px);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
   }
   .post :global(.post-arrow) {
-    color: var(--muted);
-    transition: transform 0.25s var(--ease), color 0.2s var(--ease);
+    width: 20px;
+    height: 20px;
+    margin-top: 4px;
+    transition: transform 0.3s var(--ease);
   }
   .post:hover :global(.post-arrow) {
-    transform: translate(2px, -2px);
-    color: var(--air);
-  }
-  @media (max-width: 560px) {
-    .post {
-      grid-template-columns: 1fr auto;
-    }
-    .track {
-      grid-column: 1 / -1;
-    }
+    transform: translate(3px, -3px);
   }
   .more {
-    margin-top: 28px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 16px 24px;
+    gap: 14px 24px;
+    margin-top: 28px;
   }
   .paper {
-    margin-top: 36px;
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: 4px;
+    margin-top: 28px;
+    padding-left: 16px;
+    border-left: 3px solid var(--gold);
     color: var(--fg-2);
-    font-size: 15px;
-    max-width: 60ch;
   }
   .paper .mono {
+    font-size: 11px;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    font-size: 11.5px;
+    color: var(--muted);
   }
-
   .building {
-    align-self: start;
-    padding: 24px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
+    padding: 26px;
     background: var(--bg-elev);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    align-self: start;
+  }
+  :root[data-mode='day'] .building {
+    border: 2px solid var(--ink);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  .b-tag {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  :root[data-mode='day'] .b-tag,
+  :root[data-mode='plain'] .b-tag {
+    color: var(--red);
   }
   .b-intro {
-    font-size: 14px;
-    margin-bottom: 8px;
+    margin: 10px 0 8px;
+    color: var(--fg-2);
+    font-size: 15px;
+  }
+  .building ul {
+    list-style: none;
+    padding: 0;
   }
   .building li {
     padding: 14px 0;
-    border-top: 1px dashed var(--line);
+    border-top: 1px dashed var(--line-strong);
   }
   .b-name {
-    font-weight: 550;
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
+    font-weight: 700;
   }
   .b-name .mono {
     font-weight: 400;
-    font-size: 11.5px;
+    font-size: 11px;
+    margin-left: 6px;
+    color: var(--muted);
   }
   .b-what {
-    margin-top: 2px;
-    font-size: 14px;
+    font-size: 14.5px;
     color: var(--fg-2);
+    margin-top: 2px;
+  }
+  @media (min-width: 960px) {
+    .grid {
+      grid-template-columns: 1.4fr 1fr;
+      gap: 64px;
+    }
   }
 </style>

@@ -1,19 +1,19 @@
 ---
 /** Hidden achievements that reward exploring. Progress lives in localStorage. */
 const list = [
-  { id: 'hello', emoji: '👋', name: 'Hello there', how: 'Stopped by. Thanks for coming!' },
-  { id: 'pop', emoji: '🎈', name: 'Pop star', how: 'Pop 5 shapes in the playground up top.' },
-  { id: 'theme', emoji: '🌗', name: 'Night owl', how: 'Switch the theme.' },
-  { id: 'palette', emoji: '⌘', name: 'Power user', how: 'Open the command menu (⌘K, Ctrl+K or /).' },
-  { id: 'facts', emoji: '🎲', name: 'Fact finder', how: 'Roll three fun facts.' },
-  { id: 'letter', emoji: '💌', name: 'Letter reader', how: 'Read a full recommendation letter.' },
-  { id: 'explorer', emoji: '🧭', name: 'Explorer', how: 'Scroll all the way to the bottom.' },
-  { id: 'secret', emoji: '🕹️', name: 'Secret', how: 'A classic code from the ’80s… or just type “hello”.' },
+  { id: 'hello', emoji: 'I', name: 'Reporting for duty', how: 'Stopped by. Thanks for coming!' },
+  { id: 'pop', emoji: 'II', name: 'Heavy hitter', how: 'Hit the badge at the top 5 times.' },
+  { id: 'theme', emoji: 'III', name: 'Change of costume', how: 'Switch the theme.' },
+  { id: 'palette', emoji: 'IV', name: 'Mission control', how: 'Open the command menu (⌘K, Ctrl+K or /).' },
+  { id: 'facts', emoji: 'V', name: 'Declassified', how: 'Read three facts from the classified file.' },
+  { id: 'letter', emoji: 'VI', name: 'Commended', how: 'Read a full recommendation letter.' },
+  { id: 'explorer', emoji: 'VII', name: 'Full recon', how: 'Scroll all the way to the bottom.' },
+  { id: 'secret', emoji: 'VIII', name: 'Secret identity', how: 'A classic code from the ’80s… or just type “hello”.' },
 ];
 ---
 <div id="achievements" class="achv-pop" popover data-lenis-prevent>
   <div class="ap-head">
-    <p class="ap-title">🏆 Achievements</p>
+    <p class="ap-title">Medals</p>
     <span class="mono ap-n" data-achv-count>0/8</span>
   </div>
   <ul class="ap-list">
@@ -32,8 +32,8 @@ const list = [
 </div>
 
 <div class="achv-toast" data-achv-toast role="status" aria-live="polite">
-  <span class="a-emoji" data-achv-toast-emoji>🏆</span>
-  <span><b data-achv-toast-name>Achievement</b><small>Achievement unlocked</small></span>
+  <span class="a-emoji" data-achv-toast-emoji>★</span>
+  <span><b data-achv-toast-name>Achievement</b><small>Medal earned</small></span>
 </div>
 
 <script is:inline define:vars={{ list }}>
@@ -49,11 +49,12 @@ const list = [
     max-height: calc(100vh - var(--header-h) - 32px);
     overflow: auto;
     padding: 18px;
-    border-radius: 22px;
-    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line-strong);
+    border-top: 3px solid var(--red);
     background: var(--bg-elev);
     color: var(--fg);
-    box-shadow: 0 30px 80px -30px rgb(30 10 60 / 0.5);
+    box-shadow: var(--shadow);
     opacity: 0;
     transform: translateY(-8px) scale(0.97);
     transition: opacity 0.25s var(--ease), transform 0.35s var(--spring), display 0.35s allow-discrete,
@@ -77,13 +78,14 @@ const list = [
   }
   .ap-title {
     font-family: var(--font-display);
-    font-weight: 750;
-    font-size: 20px;
-    letter-spacing: -0.02em;
+    font-weight: 400;
+    font-size: 30px;
+    line-height: 1;
+    text-transform: uppercase;
   }
   .ap-n {
     padding: 4px 10px;
-    border-radius: 999px;
+    border-radius: 3px;
     background: var(--fg);
     color: var(--bg);
   }
@@ -97,9 +99,9 @@ const list = [
     align-items: center;
     gap: 12px;
     padding: 10px;
-    border-radius: 14px;
+    border-radius: 3px;
     background: var(--bg-sunken);
-    opacity: 0.6;
+    opacity: 0.55;
   }
   .ap-item b {
     display: block;
@@ -114,10 +116,11 @@ const list = [
     place-items: center;
     width: 40px;
     height: 40px;
-    border-radius: 12px;
-    font-size: 20px;
-    background: var(--bg-elev);
-    filter: grayscale(1);
+    clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+    font-family: var(--font-display);
+    font-size: 17px;
+    color: var(--muted);
+    background: var(--line-strong);
   }
   .ap-check {
     width: 22px;
@@ -131,14 +134,15 @@ const list = [
   }
   .ap-item:global(.is-on) {
     opacity: 1;
-    background: color-mix(in oklab, var(--yellow) 18%, var(--bg-elev));
+    background: color-mix(in oklab, var(--gold) 12%, var(--bg-elev));
   }
   .ap-item:global(.is-on) .ap-e {
-    filter: none;
+    background: var(--gold);
+    color: #12141c;
   }
   .ap-item:global(.is-on) .ap-check {
-    background: var(--mint);
-    border-color: var(--mint);
+    background: var(--red);
+    border-color: var(--red);
     color: #fff;
   }
   .ap-foot {

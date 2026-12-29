@@ -1,0 +1,280 @@
+---
+import SectionHead from './SectionHead.astro';
+import { elements } from '../data/content';
+
+// Headline numbers, each backed by a project further down the page.
+const stats = [
+  { n: 100, pre: '', suf: 'K+', label: 'tickets sold on Ticketdude, the startup I co-founded' },
+  { n: 30, pre: '', suf: '%', label: 'faster incident resolution with my AI assistant at SS&C' },
+  { n: 95, pre: '', suf: '%', label: 'less manual SRE work after automating cache purges' },
+  { n: 5, pre: '', suf: '+ yrs', label: 'shipping production software, Bangalore to Boston' },
+];
+const layout = ['wide', 'narrow', 'narrow', 'wide'];
+---
+<section class="section" id="skills" aria-labelledby="skills-title">
+  <div class="container">
+    <SectionHead num="01" label="Skills" id="skills">
+      <Fragment slot="title">Superpowers, <em>in plain English.</em></Fragment>
+      <p class="lede">Four areas I work across. Each panel says what I’ve actually shipped with it, then the tools I reach for.</p>
+    </SectionHead>
+
+    <ol class="panels">
+      {elements.map((e, i) => (
+        <li class:list={['panel', layout[i]]} data-reveal style={`--delay: ${i * 80}ms`}>
+          <span class="ghost" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <p class="p-tag mono">Power {String(i + 1).padStart(2, '0')}</p>
+          <h3 class="p-title">{e.discipline}</h3>
+          <p class="p-desc">{e.description}</p>
+          <ul class="p-tools" aria-label={`${e.discipline} tools`}>
+            {e.tools.map((t) => <li>{t}</li>)}
+          </ul>
+        </li>
+      ))}
+    </ol>
+
+    <ul class="stats" aria-label="Results in numbers">
+      {stats.map((s, i) => (
+        <li class="stat" data-reveal style={`--delay: ${i * 70}ms`}>
+          <p class="s-num">{s.pre}<span data-count={s.n}>{s.n}</span><span class="suf">{s.suf}</span></p>
+          <p class="s-label">{s.label}</p>
+        </li>
+      ))}
+    </ul>
+
+    <div class="medals" data-reveal>
+      <div class="m-copy">
+        <p class="mono m-tag">Side quest</p>
+        <p class="m-line">There are <b>8 medals</b> hidden around this site. <span class="muted">Explore, click things, try the command menu.</span></p>
+      </div>
+      <div class="m-progress">
+        <div class="bar" aria-hidden="true"><span data-achv-bar></span></div>
+        <span class="mono" data-achv-count>0/8</span>
+      </div>
+      <button class="btn" type="button" popovertarget="achievements">View medals</button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .panels {
+    display: grid;
+    gap: 14px;
+  }
+  .panel {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(22px, 3vw, 34px);
+    background: var(--bg-elev);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex-direction: column;
+    min-height: 300px;
+    transition: border-color 0.25s var(--ease), transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  }
+  .panel:hover {
+    border-color: var(--gold);
+  }
+  :root[data-mode='day'] .panel {
+    border: 2px solid var(--ink);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  :root[data-mode='day'] .panel:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 var(--ink);
+    border-color: var(--ink);
+  }
+  /* Halftone corner */
+  .panel::before {
+    content: '';
+    position: absolute;
+    right: -10px;
+    top: -10px;
+    width: 180px;
+    height: 180px;
+    background-image: radial-gradient(var(--gold) 1.4px, transparent 1.6px);
+    background-size: 9px 9px;
+    -webkit-mask: radial-gradient(circle at 100% 0, #000, transparent 70%);
+    mask: radial-gradient(circle at 100% 0, #000, transparent 70%);
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  :root[data-mode='day'] .panel::before {
+    background-image: radial-gradient(var(--red) 1.4px, transparent 1.6px);
+    opacity: 0.5;
+  }
+  :root[data-mode='plain'] .panel::before {
+    display: none;
+  }
+  .ghost {
+    position: absolute;
+    right: 18px;
+    bottom: -18px;
+    font-family: var(--font-display);
+    font-size: 150px;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--line-strong);
+    pointer-events: none;
+  }
+  .p-tag {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+  .p-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    font-size: clamp(36px, 3.6vw, 50px);
+    line-height: 0.95;
+    margin: 10px 0 14px;
+  }
+  .p-desc {
+    color: var(--fg-2);
+    max-width: 52ch;
+    position: relative;
+  }
+  .p-tools {
+    list-style: none;
+    padding: 0;
+    margin-top: auto;
+    padding-top: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 0;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--fg);
+    position: relative;
+    max-width: 85%;
+  }
+  .p-tools li:not(:last-child)::after {
+    content: '/';
+    margin: 0 9px;
+    color: var(--muted);
+  }
+
+  .stats {
+    list-style: none;
+    padding: 0;
+    margin-top: clamp(40px, 6vw, 72px);
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    border-top: 2px solid var(--fg);
+  }
+  .stat {
+    padding: 20px 18px 22px 0;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .stat:nth-child(odd) {
+    border-right: 1px solid var(--line-strong);
+  }
+  .stat:nth-child(even) {
+    padding-left: 18px;
+  }
+  .s-num {
+    font-family: var(--font-display);
+    font-size: clamp(56px, 7vw, 96px);
+    line-height: 0.9;
+    color: var(--fg);
+  }
+  .s-num .suf {
+    color: var(--gold);
+  }
+  :root[data-mode='day'] .s-num .suf,
+  :root[data-mode='plain'] .s-num .suf {
+    color: var(--red);
+  }
+  .s-label {
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--fg-2);
+    max-width: 28ch;
+  }
+
+  .medals {
+    margin-top: 28px;
+    display: grid;
+    gap: 16px;
+    align-items: center;
+    padding: 18px 20px;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-sm);
+  }
+  :root[data-mode='day'] .medals {
+    border: 2px dashed var(--ink);
+  }
+  .m-tag {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  :root[data-mode='day'] .m-tag,
+  :root[data-mode='plain'] .m-tag {
+    color: var(--red);
+  }
+  .m-line {
+    margin-top: 4px;
+    font-size: 15px;
+  }
+  .m-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .bar {
+    flex: 1;
+    height: 8px;
+    min-width: 120px;
+    background: var(--bg-sunken);
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .bar span {
+    display: block;
+    height: 100%;
+    width: calc(var(--p, 0) * 100%);
+    background: repeating-linear-gradient(-45deg, var(--gold) 0 6px, var(--red) 6px 12px);
+    transition: width 0.6s var(--ease);
+  }
+  :root[data-mode='plain'] .bar span {
+    background: var(--accent);
+  }
+
+  @media (min-width: 900px) {
+    .panels {
+      grid-template-columns: repeat(12, 1fr);
+    }
+    .wide {
+      grid-column: span 7;
+    }
+    .narrow {
+      grid-column: span 5;
+    }
+    .stats {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .stat,
+    .stat:nth-child(odd),
+    .stat:nth-child(even) {
+      padding: 22px 22px 24px;
+      border-bottom: 0;
+      border-right: 1px solid var(--line-strong);
+    }
+    .stat:first-child {
+      padding-left: 0;
+    }
+    .stat:last-child {
+      border-right: 0;
+    }
+    .medals {
+      grid-template-columns: 1fr minmax(220px, 300px) auto;
+      gap: 28px;
+    }
+  }
+</style>

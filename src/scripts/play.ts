@@ -19,7 +19,7 @@ const loadConfetti = async () => {
 };
 const palette = () => {
   const cs = getComputedStyle(root);
-  return ['--pink', '--orange', '--yellow', '--mint', '--blue', '--purple'].map((v) => cs.getPropertyValue(v).trim());
+  return ['--red', '--gold', '--fg', '--red', '--gold'].map((v) => cs.getPropertyValue(v).trim());
 };
 export async function confetti(opts: Record<string, unknown> = {}) {
   if (reduceMotion || root.dataset.mode === 'plain') return;
@@ -46,6 +46,29 @@ export function bigCelebration() {
     if (performance.now() < end) requestAnimationFrame(frame);
   };
   frame();
+}
+
+/* ---------------- Comic burst ---------------- */
+const words = ['POW!', 'BAM!', 'ZAP!', 'WHAM!', 'KRAK!', 'BOOM!'];
+let wordI = 0;
+export function pow(x: number, y: number, word?: string) {
+  if (root.dataset.mode === 'plain') return;
+  const el = document.createElement('div');
+  el.className = 'pow';
+  el.setAttribute('aria-hidden', 'true');
+  const pts: string[] = [];
+  const n = 14;
+  for (let i = 0; i < n * 2; i++) {
+    const r = i % 2 ? 0.62 + Math.random() * 0.08 : 0.92 + Math.random() * 0.08;
+    const a = (i / (n * 2)) * Math.PI * 2;
+    pts.push(`${(50 + Math.cos(a) * r * 50).toFixed(1)},${(50 + Math.sin(a) * r * 50).toFixed(1)}`);
+  }
+  el.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="${pts.join(' ')}" fill="var(--gold)" stroke="#12141c" stroke-width="2.5" stroke-linejoin="round"/></svg><span>${word || words[wordI++ % words.length]}</span>`;
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
+  el.style.rotate = `${(Math.random() * 16 - 8).toFixed(1)}deg`;
+  document.body.appendChild(el);
+  setTimeout(() => el.parentNode?.removeChild(el), reduceMotion ? 700 : 950);
 }
 
 /* ---------------- Achievements ---------------- */
@@ -113,7 +136,7 @@ export function unlock(id: string) {
   if (got.size === list.length) {
     setTimeout(() => {
       bigCelebration();
-      queue.push({ id: 'all', emoji: '🎉', name: 'You found them all. You’re my favourite visitor!', how: '' });
+      queue.push({ id: 'all', emoji: '★', name: 'All 8 medals. You’re my favourite visitor!', how: '' });
       if (!showing) showNext();
     }, 1200);
   }
@@ -185,29 +208,30 @@ if (factEl) {
   });
 }
 
-/* ---------------- Boston sky ---------------- */
-const sky = $('[data-sky]');
+/* ---------------- What I'm probably doing in Boston right now ---------------- */
 const doing = $('[data-doing]');
-if (sky || doing) {
+if (doing) {
   const hourFmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', hour12: false, timeZone: 'America/New_York' });
   const update = () => {
     const h = Number(hourFmt.format(new Date())) % 24;
-    const phase = h < 6 || h >= 21 ? 'night' : h >= 18 ? 'dusk' : 'day';
-    root.dataset.skyPhase = phase;
-    if (sky) sky.textContent = phase === 'night' ? '🌙' : phase === 'dusk' ? '🌆' : h < 9 ? '🌤️' : '☀️';
-    const what =
-      h < 7 ? 'asleep 😴' :
-      h < 9 ? 'on coffee number one ☕' :
-      h < 12 ? 'deep in code 💻' :
-      h < 13 ? 'on a lunch break 🥗' :
-      h < 18 ? 'shipping things 🚀' :
-      h < 21 ? 'writing on Substack ✍️' :
-      'dancing or making art 🎨';
-    if (doing) doing.textContent = what;
+    doing.textContent =
+      h < 7 ? 'probably asleep' :
+      h < 9 ? 'on coffee number one' :
+      h < 12 ? 'deep in code' :
+      h < 13 ? 'on a lunch break' :
+      h < 18 ? 'shipping things' :
+      h < 21 ? 'writing on Substack' :
+      'dancing or making art';
   };
   update();
   setInterval(update, 60_000);
 }
 
 /* ---------------- Copy email = a little party ---------------- */
-$$('[data-copy]').forEach((b) => b.addEventListener('click', (e) => burstAt((e as MouseEvent).clientX, (e as MouseEvent).clientY)));
+$$('[data-copy]').forEach((b) =>
+  b.addEventListener('click', (e) => {
+    const { clientX: x, clientY: y } = e as MouseEvent;
+    pow(x, y - 30, 'COPIED!');
+    burstAt(x, y);
+  }),
+);

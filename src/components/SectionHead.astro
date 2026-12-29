@@ -1,22 +1,20 @@
 ---
-import type { ElementKey } from '../data/content';
 interface Props {
   num: string;
   label: string;
   id: string;
-  /** Colour key (legacy names map onto the candy palette). */
-  el?: ElementKey;
+  /** Kept for older call sites; no longer used. */
+  el?: string;
   emoji?: string;
 }
-const { num, label, id, el = 'fire', emoji = '✨' } = Astro.props;
+const { num, label, id } = Astro.props;
 ---
-<header class={`section-head el-${el}`}>
+<header class="section-head">
   <p class="eyebrow" data-reveal>
-    <span class="emoji" aria-hidden="true">{emoji}</span>
     <span class="num">{num}</span><span>{label}</span>
   </p>
-  <div>
+  <div class="sh-body">
     <h2 class="section-title" id={`${id}-title`} data-split><slot name="title" /></h2>
-    <div data-reveal style="--delay: 200ms"><slot /></div>
+    <div class="sh-lede" data-reveal style="--delay: 200ms"><slot /></div>
   </div>
 </header>

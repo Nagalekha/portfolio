@@ -1,102 +1,92 @@
 ---
 import Icon from './Icon.astro';
 import SectionHead from './SectionHead.astro';
-import { awards, caseStudies, projectTint } from '../data/content';
-const emoji: Record<string, string> = { ticketdude: '🎟️', 'incident-assistant': '🚨', 'coe-advising-bot': '🎓', 'sre-automation': '⚙️' };
+import { caseStudies, sideProjects } from '../data/content';
 ---
 <section class="section" id="work" aria-labelledby="work-title">
   <div class="container">
-    <SectionHead num="02" label="Selected work" id="work" el="fire" emoji="🚀">
-      <Fragment slot="title">Things I’ve built <em>that moved numbers.</em></Fragment>
+    <SectionHead num="02" label="Projects" id="work">
+      <Fragment slot="title">Missions <em>accomplished.</em></Fragment>
       <p class="lede">
-        Projects where I owned the problem end to end. Each one starts with someone stuck on something, ends with a
-        number that moved, and a happier user.
+        Four projects I owned end to end. Each file says what was broken, what I built, and the number that moved.
       </p>
     </SectionHead>
 
-    <ol class="cases" data-stack>
+    <ol class="files">
       {caseStudies.map((c, i) => (
-        <li class="case glow-card" id={c.slug} data-glow data-stack-card style={`--i:${i}; --t1:${projectTint[c.slug]?.[0] ?? '#ff4f9a'}; --t2:${projectTint[c.slug]?.[1] ?? '#ffc533'}; --el: var(--t1)`}>
-          <div class="visual" aria-hidden="true" data-tilt>
-            <span class="v-aura"></span>
-            <span class="v-index mono">Project {String(i + 1).padStart(2, '0')}</span>
-            <span class="v-emoji" data-tilt-pop>{emoji[c.slug] ?? '✨'}</span>
-            <span class="v-stat">{c.stats[0].value}</span>
-            <span class="v-label">{c.stats[0].label}</span>
+        <li class="file" id={c.slug} data-reveal>
+          <div class="f-bar mono">
+            <span class="f-no">Case file {String(i + 1).padStart(2, '0')}</span>
+            <span class="f-meta">{c.kicker} · {c.period}</span>
+            {c.tag && <span class="stamp">{c.tag}</span>}
           </div>
 
-          <div class="body">
-            <div class="meta mono">
-              <span>{c.kicker}</span>
-              <span aria-hidden="true">/</span>
-              <span>{c.period}</span>
-              {c.tag && <span class="tag">{c.tag}</span>}
+          <div class="f-grid">
+            <div class="f-lead">
+              <h3 class="f-title">{c.title}</h3>
+              <p class="f-sum">{c.summary}</p>
+              <ul class="f-stats" aria-label="Results">
+                {c.stats.map((s, j) => (
+                  <li class:list={[j === 0 && 'hero-stat']}>
+                    <span class="v">{s.value}</span>
+                    <span class="l">{s.label}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <h3 class="title">{c.title}</h3>
-            <p class="summary">{c.summary}</p>
 
-            <dl class="story">
+            <dl class="f-story">
               <div>
-                <dt class="mono">Problem</dt>
+                <dt class="mono">The problem</dt>
                 <dd>{c.problem}</dd>
               </div>
               <div>
-                <dt class="mono">Approach</dt>
+                <dt class="mono">What I did</dt>
                 <dd>{c.approach}</dd>
               </div>
-              <div>
-                <dt class="mono">Outcome</dt>
+              <div class="result">
+                <dt class="mono">The result</dt>
                 <dd>{c.outcome}</dd>
               </div>
             </dl>
+          </div>
 
-            {c.stats.length > 1 && <ul class="stats">
-              {c.stats.slice(1).map((s) => (
-                <li>
-                  <span class="s-value">{s.value}</span>
-                  <span class="s-label">{s.label}</span>
-                </li>
-              ))}
-            </ul>}
-
-            <div class="foot">
-              <ul class="chips" aria-label="Stack">
-                {c.stack.map((t) => <li class="chip">{t}</li>)}
-              </ul>
-              {c.links.length > 0 && (
-                <div class="links">
-                  {c.links.map((l) => (
-                    <a class="arrow-link" href={l.href} target="_blank" rel="noopener">
-                      {l.label} <Icon name="arrow-up-right" />
-                    </a>
-                  ))}
-                </div>
-              )}
-            </div>
+          <div class="f-foot">
+            <ul class="stack mono" aria-label="Stack">
+              {c.stack.map((t) => <li>{t}</li>)}
+            </ul>
+            {c.links.length > 0 && (
+              <div class="links">
+                {c.links.map((l) => (
+                  <a class="arrow-link" href={l.href} target="_blank" rel="noopener">
+                    {l.label} <Icon name="arrow-up-right" />
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         </li>
       ))}
     </ol>
 
-    <div class="awards-head" data-reveal>
-      <h3 class="awards-title"><span aria-hidden="true">🏆</span> Hackathon wins</h3>
-      <p class="muted">Weekend builds that took home a prize.</p>
+    <div class="side-head" data-reveal>
+      <h3 class="side-title">Side missions</h3>
+      <p class="muted">Hackathon wins and things I build on weekends, all on GitHub.</p>
     </div>
-    <ul class="awards">
-      {awards.map((a, i) => (
-        <li class={`award glow-card el-${i === 0 ? 'fire' : 'water'}`} data-glow data-tilt style={`--delay: ${i * 80}ms`}>
-          <p class="mono award-meta">
-            <span class="prize">{a.award}</span> · {a.event}
-          </p>
-          <h4 class="award-name">{a.title}</h4>
-          <p class="award-desc">{a.description}</p>
-          <ul class="chips">{a.stack.map((t) => <li class="chip">{t}</li>)}</ul>
+    <ul class="side">
+      {sideProjects.map((p, i) => (
+        <li class:list={['sp', p.kind.startsWith('Winner') || p.kind.startsWith('Best') ? 'won' : '']} data-reveal style={`--delay: ${i * 70}ms`}>
+          <p class="sp-kind mono">{p.kind}</p>
+          <h4 class="sp-title">
+            <a href={p.href} target="_blank" rel="noopener">{p.title}<span class="sr-only"> ({p.link})</span></a>
+          </h4>
+          <p class="sp-desc">{p.description}</p>
+          <ul class="stack mono" aria-label="Stack">
+            {p.stack.map((t) => <li>{t}</li>)}
+          </ul>
           <div class="links">
-            {a.links.map((l) => (
-              <a class="arrow-link" href={l.href} target="_blank" rel="noopener">
-                {l.label} <Icon name="arrow-up-right" />
-              </a>
-            ))}
+            <a class="arrow-link" href={p.href} target="_blank" rel="noopener">{p.link} <Icon name="arrow-up-right" /></a>
+            {p.demo && <a class="arrow-link" href={p.demo} target="_blank" rel="noopener">{p.demo.includes('youtube') ? 'Demo video' : 'More'} <Icon name="arrow-up-right" /></a>}
           </div>
         </li>
       ))}
@@ -105,305 +95,270 @@ const emoji: Record<string, string> = { ticketdude: '🎟️', 'incident-assista
 </section>
 
 <style>
-  .cases {
+  .files {
     display: grid;
-    gap: 20px;
+    gap: clamp(22px, 3vw, 36px);
+    counter-reset: file;
   }
-  .case {
-    display: grid;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
+  .file {
+    position: relative;
     background: var(--bg-elev);
-    box-shadow: var(--card-shadow);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
     overflow: hidden;
-    transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
   }
-  @media (min-width: 900px) and (min-height: 760px) {
-    .cases {
-      gap: 40px;
-      padding-bottom: 40px;
-    }
-    .case {
-      position: sticky;
-      top: calc(var(--header-h) + 24px + var(--i) * 16px);
-      transform-origin: 50% 0;
-      box-shadow: 0 -20px 60px -30px rgb(0 0 0 / 0.5);
-    }
-  }
-  .case:hover {
-    box-shadow: 0 30px 80px -40px color-mix(in oklab, var(--el) calc(var(--glow) * 60%), transparent);
-  }
-  @media (min-width: 900px) {
-    .case {
-      grid-template-columns: 300px 1fr;
-    }
+  :root[data-mode='day'] .file {
+    border: 2px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
   }
 
-  .visual {
-    position: relative;
-    overflow: hidden;
+  .f-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+    padding: 12px clamp(20px, 3vw, 32px);
+    border-bottom: 1px solid var(--line-strong);
+    font-size: 11.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fg-2);
+    background: var(--bg-sunken);
+  }
+  :root[data-mode='day'] .f-bar {
+    border-bottom: 2px solid var(--ink);
+    background: var(--gold);
+    color: var(--ink);
+  }
+  .f-no {
+    color: var(--red);
+    font-weight: 600;
+  }
+  :root[data-mode='day'] .f-no {
+    color: var(--ink);
+  }
+  .stamp {
+    margin-left: auto;
+    padding: 3px 9px;
+    border: 1.5px solid var(--red);
+    color: var(--red);
+    border-radius: 2px;
+    rotate: -3deg;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+  }
+  :root[data-mode='day'] .stamp {
+    border-color: var(--ink);
+    color: var(--ink);
+    background: var(--bg-elev);
+  }
+
+  .f-grid {
+    display: grid;
+    gap: 28px;
+    padding: clamp(22px, 3vw, 36px) clamp(20px, 3vw, 32px);
+  }
+  .f-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    font-size: clamp(42px, 5vw, 68px);
+    line-height: 0.92;
+  }
+  .f-sum {
+    margin-top: 14px;
+    color: var(--fg-2);
+    font-size: 16.5px;
+    max-width: 44ch;
+  }
+  .f-stats {
+    list-style: none;
+    padding: 0;
+    margin-top: 26px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 20px;
+  }
+  .f-stats li {
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
-    gap: 6px;
-    min-height: 200px;
-    padding: 24px;
-    background-color: var(--bg-sunken);
-    border-bottom: 1px solid var(--line);
+    gap: 4px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line-strong);
   }
-  @media (min-width: 900px) {
-    .visual {
-      border-bottom: 0;
-      border-right: 1px solid var(--line);
-    }
-  }
-  .v-index {
-    position: absolute;
-    top: 20px;
-    left: 24px;
-    padding: 5px 10px;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.85);
-    color: #1d1530;
-  }
-  .v-aura {
-    position: absolute;
-    inset: -20%;
-    background:
-      radial-gradient(circle at 25% 80%, var(--t1), transparent 55%),
-      radial-gradient(circle at 85% 15%, var(--t2), transparent 55%),
-      linear-gradient(160deg, color-mix(in oklab, var(--t2) 60%, var(--bg-elev)), color-mix(in oklab, var(--t1) 70%, var(--bg-elev)));
-    opacity: 0.9;
-    filter: blur(6px) saturate(1.1);
-    transition: transform 1.2s var(--ease);
-  }
-  :root[data-mode='plain'] .v-aura {
-    opacity: 0.12;
-  }
-  .v-emoji {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    font-size: 88px;
-    line-height: 1;
-    translate: -50% -60%;
-    filter: drop-shadow(0 18px 24px rgb(0 0 0 / 0.25));
-    transition: transform 0.6s var(--spring);
-  }
-  .case:hover .v-emoji {
-    transform: scale(1.15) rotate(-8deg);
-  }
-  .case:hover .v-aura {
-    transform: scale(1.15) rotate(6deg);
-  }
-  .v-glyphs {
-    position: absolute;
-    top: 18px;
-    right: 20px;
-    display: flex;
-    gap: 6px;
-  }
-  .v-glyphs span {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    color: var(--el);
-    background: color-mix(in oklab, var(--bg-elev) 70%, transparent);
-    border: 1px solid color-mix(in oklab, var(--el) 40%, transparent);
-    backdrop-filter: blur(6px);
-  }
-  .combo {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-  }
-  .plus {
-    color: var(--muted);
-    font-size: 13px;
-  }
-  .v-stat {
-    position: relative;
+  .f-stats .v {
     font-family: var(--font-display);
-    font-weight: 800;
-    font-size: clamp(44px, 5vw, 60px);
-    line-height: 0.95;
-    letter-spacing: -0.04em;
-    color: #fff;
-    text-shadow: 0 2px 20px rgb(0 0 0 / 0.18);
+    font-size: 38px;
+    line-height: 1;
   }
-  .v-label {
-    position: relative;
-    font-size: 13.5px;
-    font-weight: 500;
-    color: rgb(255 255 255 / 0.92);
-  }
-  :root[data-mode='plain'] .v-stat {
-    color: var(--fg);
-    text-shadow: none;
-  }
-  :root[data-mode='plain'] .v-label {
+  .f-stats .l {
+    font-size: 13px;
     color: var(--muted);
+    line-height: 1.35;
+  }
+  .f-stats .hero-stat {
+    grid-column: 1 / -1;
+    border-top: 2px solid var(--gold);
+  }
+  .f-stats .hero-stat .v {
+    font-size: clamp(56px, 6vw, 80px);
+    color: var(--gold);
+  }
+  :root[data-mode='day'] .f-stats .hero-stat,
+  :root[data-mode='plain'] .f-stats .hero-stat {
+    border-top-color: var(--red);
+  }
+  :root[data-mode='day'] .f-stats .hero-stat .v,
+  :root[data-mode='plain'] .f-stats .hero-stat .v {
+    color: var(--red);
   }
 
-  .body {
-    padding: clamp(22px, 3vw, 36px);
+  .f-story {
+    margin: 0;
     display: grid;
-    gap: 16px;
     align-content: start;
   }
-  .meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    color: var(--muted);
-  }
-  .tag {
-    margin-left: 4px;
-    --accent-soft: color-mix(in oklab, var(--accent) 14%, transparent);
-    padding: 3px 8px;
-    border-radius: 999px;
-    color: var(--accent);
-    background: var(--accent-soft);
-    font-size: 11px;
-  }
-  .title {
-    font-family: var(--font-display);
-    font-weight: 750;
-    letter-spacing: -0.035em;
-    font-size: clamp(30px, 3.4vw, 40px);
-    letter-spacing: -0.01em;
-  }
-  .summary {
-    font-size: 17px;
-    color: var(--fg-2);
-    max-width: 60ch;
-  }
-
-  .story {
-    margin: 6px 0 0;
+  .f-story > div {
     display: grid;
-    gap: 0;
+    gap: 6px;
+    padding: 16px 0;
     border-top: 1px solid var(--line);
   }
-  .story > div {
-    display: grid;
-    gap: 4px 24px;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--line);
+  .f-story > div:first-child {
+    border-top: 0;
+    padding-top: 0;
   }
-  @media (min-width: 640px) {
-    .story > div {
-      grid-template-columns: 96px 1fr;
-    }
-  }
-  .story dt {
-    color: var(--muted);
+  .f-story dt {
+    font-size: 11px;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    font-size: 11.5px;
-    letter-spacing: 0.05em;
-    padding-top: 3px;
-  }
-  .story dd {
-    margin: 0;
-    font-size: 15px;
-    color: var(--fg-2);
-    max-width: 68ch;
-  }
-
-  .stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 32px;
-  }
-  .stats li {
-    display: grid;
-  }
-  .s-value {
-    font-weight: 600;
-    font-size: 20px;
-    letter-spacing: -0.01em;
-    font-variant-numeric: tabular-nums;
-  }
-  .s-label {
-    font-size: 13px;
     color: var(--muted);
   }
+  .f-story dd {
+    margin: 0;
+    color: var(--fg-2);
+    line-height: 1.6;
+  }
+  .f-story .result dd {
+    color: var(--fg);
+    font-weight: 500;
+  }
+  .f-story .result dt {
+    color: var(--red);
+  }
 
-  .foot {
+  .f-foot {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
     align-items: center;
-    gap: 16px;
-    padding-top: 4px;
+    justify-content: space-between;
+    gap: 14px 24px;
+    padding: 14px clamp(20px, 3vw, 32px);
+    border-top: 1px solid var(--line);
+  }
+  .stack {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 0;
+    font-size: 12px;
+    color: var(--fg-2);
+  }
+  .stack li:not(:last-child)::after {
+    content: '/';
+    margin: 0 8px;
+    color: var(--muted);
   }
   .links {
     display: flex;
     flex-wrap: wrap;
-    gap: 16px;
+    gap: 18px;
   }
 
-  .awards-head {
-    margin-top: clamp(56px, 7vw, 88px);
-    margin-bottom: 20px;
+  @media (min-width: 900px) {
+    .f-grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 56px;
+    }
+    .f-story > div {
+      grid-template-columns: 120px 1fr;
+      gap: 20px;
+    }
+    .f-story dt {
+      padding-top: 4px;
+    }
+  }
+
+  /* Side missions */
+  .side-head {
+    margin-top: clamp(56px, 8vw, 96px);
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
+    gap: 8px 24px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--fg);
   }
-  .awards-title {
-    display: inline-flex;
-    align-items: center;
+  .side-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(36px, 4vw, 52px);
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  .side {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0;
+  }
+  .sp {
+    display: flex;
+    flex-direction: column;
     gap: 10px;
-    font-size: 20px;
-    font-weight: 550;
-    letter-spacing: -0.01em;
+    padding: 26px 0;
+    border-bottom: 1px solid var(--line-strong);
   }
-  .awards-title :global(svg) {
-    color: var(--fire);
-  }
-  .awards {
-    display: grid;
-    gap: 20px;
-  }
-  @media (min-width: 800px) {
-    .awards {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-  .award {
-    display: grid;
-    gap: 14px;
-    align-content: start;
-    padding: 26px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--bg-elev);
-    transition: border-color 0.3s var(--ease), transform 0.3s var(--ease);
-  }
-  .award:hover {
-    border-color: var(--line-strong);
-    transform: translateY(-2px);
-  }
-  .award-meta {
+  .sp-kind {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
     color: var(--muted);
   }
-  .prize {
-    color: var(--el);
+  .won .sp-kind {
+    color: var(--gold);
   }
-  .award-name {
+  .won .sp-kind::before {
+    content: '★ ';
+  }
+  :root[data-mode='day'] .won .sp-kind,
+  :root[data-mode='plain'] .won .sp-kind {
+    color: var(--red);
+  }
+  .sp-title {
     font-family: var(--font-display);
-    font-weight: 750;
-    letter-spacing: -0.03em;
-    font-size: 32px;
+    font-weight: 400;
+    font-size: 34px;
+    line-height: 1;
+    text-transform: uppercase;
   }
-  .award-desc {
+  .sp-title a:hover {
+    color: var(--red);
+  }
+  .sp-desc {
     color: var(--fg-2);
-    font-size: 15px;
+    max-width: 56ch;
+  }
+  .sp .stack {
+    margin-top: auto;
+    padding-top: 6px;
+  }
+  @media (min-width: 800px) {
+    .side {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 48px;
+    }
   }
 </style>

@@ -12,8 +12,8 @@ const items: Item[] = [
   { group: 'Theme', label: 'Light mode', action: 'mode', value: 'day', hint: 'Bright and candy', keywords: 'light day theme' },
   { group: 'Theme', label: 'Dark mode', action: 'mode', value: 'night', hint: 'Neon at night', keywords: 'dark night theme' },
   { group: 'Theme', label: 'Plain mode', action: 'mode', value: 'plain', hint: 'No theme, just content', keywords: 'simple minimal recruiter' },
-  { group: 'Fun', label: 'Throw confetti', action: 'confetti', value: '1', hint: '🎉', keywords: 'party celebrate fun secret' },
-  { group: 'Fun', label: 'My achievements', action: 'achievements', value: '1', hint: '🏆', keywords: 'trophies badges game' },
+  { group: 'Fun', label: 'Throw confetti', action: 'confetti', value: '1', hint: 'Fun', keywords: 'party celebrate fun secret' },
+  { group: 'Fun', label: 'My medals', action: 'achievements', value: '1', hint: 'Fun', keywords: 'trophies badges game achievements' },
   ...socials.map((s) => ({ group: 'Elsewhere', label: s.label, action: 'open', value: s.href, hint: s.handle })),
 ];
 ---
@@ -176,7 +176,7 @@ const items: Item[] = [
     opacity: 0;
     pointer-events: none;
     padding: 10px 16px;
-    border-radius: 999px;
+    border-radius: 3px;
     background: var(--fg);
     color: var(--bg);
     font-size: 14px;

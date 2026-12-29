@@ -284,30 +284,30 @@ if (matchMedia('(hover: hover)').matches) {
 /* Fun layer: achievements, confetti, fun facts, easter eggs */
 const fun = import('./play');
 
-/* 3D playground in the hero (three.js, loaded after first paint) */
-const playCanvas = $<HTMLCanvasElement>('[data-play]');
-if (playCanvas) {
-  const popCount = $('[data-pop-count]');
-  let pops = 0;
-  const startPlay = () =>
-    Promise.all([import('./playground'), fun])
-      .then(([pg, f]) => {
-        const api = pg.startPlayground(playCanvas, reduceMotion, {
-          onPop: (x, y, colour) => {
-            f.burstAt(x, y, colour);
-            pops++;
-            if (popCount) {
-              popCount.hidden = false;
-              popCount.textContent = `${pops} popped`;
-            }
-            if (pops >= 5) f.unlock('pop');
+/* 3D emblem in the hero (three.js, loaded after first paint) */
+const emblemCanvas = $<HTMLCanvasElement>('[data-emblem]');
+if (emblemCanvas && root.dataset.mode !== 'plain') {
+  const hitCount = $('[data-hit-count]');
+  let hits = 0;
+  const startEmblem = () =>
+    Promise.all([import('./emblem'), fun])
+      .then(([em, f]) => {
+        const api = em.startEmblem(emblemCanvas, reduceMotion, {
+          onHit: (x, y) => {
+            f.pow(x, y);
+            hits++;
+            if (hitCount) hitCount.textContent = `· ${hits} hit${hits === 1 ? '' : 's'}`;
+            if (hits >= 5) f.unlock('pop');
           },
         });
-        document.addEventListener('fun:shake', () => api?.shake());
+        if (!api) return;
+        root.classList.add('emblem-ready');
+        $('[data-emblem-hit]')?.addEventListener('click', () => api.hit());
+        document.addEventListener('fun:shake', () => api.hit());
       })
       .catch(() => {});
-  if ('requestIdleCallback' in window) (window as any).requestIdleCallback(startPlay, { timeout: 600 });
-  else setTimeout(startPlay, 200);
+  if ('requestIdleCallback' in window) (window as any).requestIdleCallback(startEmblem, { timeout: 600 });
+  else setTimeout(startEmblem, 200);
 }
 
 /* Motion layer: smooth scroll, intro, pinned story, cursor... */

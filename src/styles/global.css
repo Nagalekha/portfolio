@@ -4,13 +4,13 @@
    mono for metadata. One accent colour, used sparingly.
 ------------------------------------------------------------------- */
 :root {
-  --font-display: 'Bricolage Grotesque Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bebas Neue', 'Oswald', Impact, 'Arial Narrow', sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --radius: 24px;
-  --radius-sm: 12px;
+  --radius: 6px;
+  --radius-sm: 4px;
   --max: 1200px;
   --gutter: clamp(20px, 5vw, 40px);
   --header-h: 72px;
@@ -18,55 +18,57 @@
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Light: warm cream with candy colours */
-:root[data-mode='day'] {
-  --bg: #fff8ef;
-  --bg-elev: #ffffff;
-  --bg-sunken: #fbefe0;
-  --fg: #1d1530;
-  --fg-2: #4a4060;
-  --muted: #857b95;
-  --line: #f0e3d3;
-  --line-strong: #e2d1bd;
-  --pink: #ff4f9a;
-  --orange: #ff7a2f;
-  --yellow: #ffc533;
-  --mint: #18c98a;
-  --blue: #3d7bff;
-  --purple: #8b5cf6;
-  --accent: var(--pink);
-  --ok: #18c98a;
-  --glow: 0.6;
-  --grain: 0;
-  --shadow: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 24px 50px -28px rgb(80 40 120 / 0.28);
-  --card-shadow: 0 2px 0 rgb(29 21 48 / 0.04), 0 18px 40px -24px rgb(80 40 120 / 0.3);
-  color-scheme: light;
-}
-
-/* Dark (default): deep plum with neon candy */
+/* Dark (default): hero HQ at night, holographic blue with red and gold */
 :root,
 :root[data-mode='night'] {
-  --bg: #100c1c;
-  --bg-elev: #1a1430;
-  --bg-sunken: #0c0916;
-  --fg: #f7f3ff;
-  --fg-2: #c9c0dd;
-  --muted: #8f86a6;
-  --line: #2a2244;
-  --line-strong: #3b3160;
-  --pink: #ff5fa8;
-  --orange: #ff8a45;
-  --yellow: #ffd54a;
-  --mint: #3ee6a6;
-  --blue: #5b8fff;
-  --purple: #a07bff;
-  --accent: var(--pink);
-  --ok: #3ee6a6;
+  --bg: #070a12;
+  --bg-elev: #0d1220;
+  --bg-sunken: #05070d;
+  --fg: #f2f5fb;
+  --fg-2: #b8c0d3;
+  --muted: #7a849e;
+  --line: #1b2336;
+  --line-strong: #2d3851;
+  --red: #ff3346;
+  --gold: #ffbe1f;
+  --holo: #38c8ff;
+  --violet: #8f7dff;
+  --green: #34d399;
+  --ink: #000;
+  --accent: var(--red);
+  --ok: #34d399;
   --glow: 1;
   --grain: 0;
-  --shadow: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 24px 60px -24px rgb(0 0 0 / 0.7);
-  --card-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 20px 50px -28px rgb(0 0 0 / 0.8);
+  --shadow: 0 24px 60px -28px rgb(0 0 0 / 0.8);
+  --card-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 20px 50px -30px rgb(0 0 0 / 0.9);
+  --pop-shadow: 0 0 0 1px rgb(56 200 255 / 0.06), 0 20px 50px -30px rgb(0 0 0 / 0.9);
   color-scheme: dark;
+}
+
+/* Light: comic-book paper and ink */
+:root[data-mode='day'] {
+  --bg: #f5efe2;
+  --bg-elev: #fffaf0;
+  --bg-sunken: #ebe3d1;
+  --fg: #12141c;
+  --fg-2: #3c4254;
+  --muted: #6c7186;
+  --line: #12141c;
+  --line-strong: #12141c;
+  --red: #d91e2f;
+  --gold: #e9a800;
+  --holo: #0a86d0;
+  --violet: #5b4bd6;
+  --green: #138a5e;
+  --ink: #12141c;
+  --accent: var(--red);
+  --ok: #138a5e;
+  --glow: 0.35;
+  --grain: 0;
+  --shadow: 5px 5px 0 var(--ink);
+  --card-shadow: 5px 5px 0 var(--ink);
+  --pop-shadow: 5px 5px 0 var(--ink);
+  color-scheme: light;
 }
 
 /* Plain: the quiet version */
@@ -80,27 +82,38 @@
   --line: #e3dfd6;
   --line-strong: #cfcac0;
   --accent: #d9480f;
-  --pink: var(--accent);
-  --orange: var(--accent);
-  --yellow: var(--accent);
-  --mint: var(--accent);
-  --blue: var(--accent);
-  --purple: var(--accent);
+  --red: var(--accent);
+  --gold: var(--accent);
+  --holo: var(--accent);
+  --violet: var(--accent);
+  --green: #2b8a3e;
+  --ink: #1b1a17;
   --ok: #2b8a3e;
   --glow: 0;
   --grain: 0;
   --shadow: 0 1px 0 rgb(0 0 0 / 0.02), 0 8px 24px -12px rgb(40 30 10 / 0.18);
   --card-shadow: var(--shadow);
+  --pop-shadow: var(--shadow);
   color-scheme: light;
 }
 
-/* Legacy names some components still use */
+/* Older names some components still use */
 :root {
-  --water: var(--blue);
-  --earth: var(--mint);
-  --fire: var(--pink);
-  --air: var(--yellow);
-  --rainbow: linear-gradient(100deg, var(--pink), var(--orange) 25%, var(--yellow) 45%, var(--mint) 65%, var(--blue) 82%, var(--purple));
+  --pink: var(--red);
+  --orange: #ff7a1a;
+  --yellow: var(--gold);
+  --mint: var(--green);
+  --blue: var(--holo);
+  --purple: var(--violet);
+  --water: var(--holo);
+  --earth: var(--green);
+  --fire: var(--red);
+  --air: var(--gold);
+  --rainbow: linear-gradient(100deg, var(--red), var(--gold));
+  --hero-grad: linear-gradient(100deg, var(--red) 0%, var(--gold) 100%);
+}
+:root[data-mode='plain'] {
+  --orange: var(--accent);
 }
 
 :root {
@@ -254,39 +267,42 @@ button {
 .section-head {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 12px 48px;
+  gap: 22px;
   margin-bottom: clamp(36px, 5vw, 64px);
 }
 
-@media (min-width: 880px) {
-  .section-head {
-    grid-template-columns: 220px 1fr;
-    align-items: baseline;
-  }
+.section-head .lede {
+  font-size: clamp(17px, 1.4vw, 19px);
 }
 
 .eyebrow {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  width: fit-content;
-  padding: 6px 12px 6px 8px;
-  border-radius: 999px;
-  background: var(--bg-elev);
-  border: 1px solid var(--line);
-  box-shadow: var(--card-shadow);
+  gap: 10px;
+  width: 100%;
   font-family: var(--font-mono);
   font-size: 12px;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--fg-2);
 }
-.eyebrow .emoji {
-  font-size: 15px;
-  line-height: 1;
+.eyebrow::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line-strong);
 }
 .eyebrow .num {
-  color: var(--el, var(--accent));
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: var(--red);
+  color: #fff;
+  letter-spacing: 0.08em;
+}
+:root[data-mode='plain'] .eyebrow .num {
+  background: none;
+  color: var(--accent);
+  padding: 0;
 }
 .eb-icon {
   display: inline-grid;
@@ -299,24 +315,38 @@ button {
 
 .section-title {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(38px, 5.6vw, 72px);
-  letter-spacing: -0.035em;
-  line-height: 0.98;
+  font-weight: 400;
+  font-size: clamp(52px, 8vw, 112px);
+  letter-spacing: 0.005em;
+  line-height: 0.9;
+  text-transform: uppercase;
 }
 .section-title em {
   font-style: normal;
-  background: var(--rainbow);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: shimmer 8s ease-in-out infinite alternate;
+  color: var(--gold);
+}
+:root[data-mode='day'] .section-title em {
+  color: var(--red);
 }
 :root[data-mode='plain'] .section-title em {
-  background: none;
   color: var(--accent);
-  animation: none;
+}
+.sh-lede .lede {
+  margin-top: 0;
+}
+.sh-lede:empty {
+  display: none;
+}
+@media (min-width: 960px) {
+  .sh-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 56px;
+    align-items: end;
+  }
+  .sh-lede {
+    padding-bottom: 8px;
+  }
 }
 
 .lede {
@@ -349,7 +379,7 @@ button {
   font-size: 11.5px;
   line-height: 1;
   padding: 7px 10px;
-  border-radius: 999px;
+  border-radius: 3px;
   color: var(--fg-2);
   background: var(--bg-sunken);
   border: 1px solid var(--line);
@@ -397,7 +427,7 @@ button {
   gap: 8px;
   height: 48px;
   padding: 0 20px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   font-size: 15px;
   font-weight: 500;
   border: 1px solid var(--line-strong);
@@ -682,8 +712,9 @@ html.lenis {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 12px 20px 12px 12px;
-  border-radius: 999px;
+  padding: 10px 20px 10px 10px;
+  border-radius: 3px;
+  border-left: 4px solid var(--red);
   background: var(--fg);
   color: var(--bg);
   box-shadow: 0 20px 50px -16px rgb(0 0 0 / 0.45);
@@ -699,9 +730,11 @@ html.lenis {
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 50%;
-  font-size: 24px;
-  background: var(--rainbow);
+  clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: #12141c;
+  background: var(--gold);
 }
 .achv-toast b {
   display: block;
@@ -710,4 +743,84 @@ html.lenis {
 .achv-toast small {
   font-size: 12.5px;
   opacity: 0.75;
+}
+
+/* ------------------------------------------------------------------
+   Hero HQ helpers
+------------------------------------------------------------------- */
+/* Corner brackets, like a heads-up display frame */
+.hud {
+  position: relative;
+}
+.hud::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  border-radius: inherit;
+  --c: color-mix(in oklab, var(--holo) 70%, transparent);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 14px 2px,
+    linear-gradient(var(--c), var(--c)) top left / 2px 14px,
+    linear-gradient(var(--c), var(--c)) top right / 14px 2px,
+    linear-gradient(var(--c), var(--c)) top right / 2px 14px,
+    linear-gradient(var(--c), var(--c)) bottom left / 14px 2px,
+    linear-gradient(var(--c), var(--c)) bottom left / 2px 14px,
+    linear-gradient(var(--c), var(--c)) bottom right / 14px 2px,
+    linear-gradient(var(--c), var(--c)) bottom right / 2px 14px;
+  background-repeat: no-repeat;
+}
+:root[data-mode='day'] .hud::before,
+:root[data-mode='plain'] .hud::before {
+  display: none;
+}
+/* Comic halftone dots */
+.halftone {
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--fg) 14%, transparent) 1px, transparent 1.6px);
+  background-size: 9px 9px;
+}
+/* Comic onomatopoeia burst */
+.pow {
+  position: fixed;
+  z-index: 400;
+  pointer-events: none;
+  translate: -50% -50%;
+  font-family: var(--font-display);
+  font-size: 44px;
+  letter-spacing: 0.02em;
+  color: #12141c;
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 120px;
+  animation: pow 0.9s var(--spring) forwards;
+}
+.pow svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pow span {
+  position: relative;
+  rotate: -8deg;
+  -webkit-text-stroke: 1px #12141c;
+}
+@keyframes pow {
+  0% { transform: scale(0.2) rotate(-20deg); opacity: 0; }
+  25% { transform: scale(1.15) rotate(4deg); opacity: 1; }
+  70% { transform: scale(1) rotate(0); opacity: 1; }
+  100% { transform: scale(0.9) translateY(-20px); opacity: 0; }
+}
+
+/* Medal toast sits bottom-right on larger screens, clear of the content */
+@media (min-width: 760px) {
+  .achv-toast {
+    left: auto;
+    right: 24px;
+    transform: translate(0, 160%) scale(0.9);
+  }
+  .achv-toast.is-visible {
+    transform: translate(0, 0) scale(1);
+  }
 }
