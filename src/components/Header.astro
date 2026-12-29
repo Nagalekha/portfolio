@@ -1,11 +1,21 @@
 ---
 import Icon from './Icon.astro';
+import ElementIcon from './ElementIcon.astro';
 import { nav, site } from '../data/content';
+
+const modes = [
+  { id: 'night', label: 'Night', icon: 'moon' },
+  { id: 'day', label: 'Day', icon: 'sun' },
+  { id: 'plain', label: 'Plain', icon: 'plain' },
+] as const;
 ---
 <header class="site-header" data-header>
   <div class="container bar">
     <a href="#top" class="brand" aria-label={`${site.name}, back to top`}>
-      <span class="mark" aria-hidden="true">N</span>
+      <span class="mark" aria-hidden="true">
+        <ElementIcon el="fire" size={18} class="themed-only" />
+        <span class="mark-n">N</span>
+      </span>
       <span class="brand-name">{site.name}</span>
     </a>
 
@@ -20,19 +30,25 @@ import { nav, site } from '../data/content';
     </nav>
 
     <div class="tools">
-      <span class="clock mono" aria-label="Local time in Boston">
-        <span class="clock-city">BOS</span>
-        <time data-clock>--:--</time>
-      </span>
       <button class="tool palette-trigger" type="button" data-palette-open aria-label="Open command menu">
         <Icon name="search" />
         <span class="kbds" aria-hidden="true"><kbd data-mod>⌘</kbd><kbd>K</kbd></span>
         <span class="menu-label">Menu</span>
       </button>
-      <button class="tool icon-only" type="button" data-theme-toggle aria-label="Toggle dark mode">
-        <Icon name="sun" class="i-sun" />
-        <Icon name="moon" class="i-moon" />
-      </button>
+
+      <div class="modes" role="radiogroup" aria-label="Theme">
+        {modes.map((m) => (
+          <button class="mode" type="button" role="radio" data-mode-set={m.id} aria-checked="false" title={`${m.label} mode`}>
+            {m.icon === 'plain' ? (
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" /></svg>
+            ) : (
+              <Icon name={m.icon} size={14} />
+            )}
+            <span class="mode-label">{m.label}</span>
+          </button>
+        ))}
+        <span class="mode-pill" aria-hidden="true"></span>
+      </div>
     </div>
   </div>
 </header>
@@ -43,9 +59,9 @@ import { nav, site } from '../data/content';
     top: 0;
     z-index: 50;
     height: var(--header-h);
-    background: color-mix(in oklab, var(--bg) 78%, transparent);
-    backdrop-filter: saturate(1.4) blur(14px);
-    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    background: color-mix(in oklab, var(--bg) 70%, transparent);
+    backdrop-filter: saturate(1.5) blur(16px);
+    -webkit-backdrop-filter: saturate(1.5) blur(16px);
     border-bottom: 1px solid transparent;
     transition: border-color 0.3s var(--ease), background-color 0.3s var(--ease);
   }
@@ -57,19 +73,32 @@ import { nav, site } from '../data/content';
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
+    gap: 20px;
   }
   .brand {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    font-weight: 550;
-    font-size: 15px;
-    letter-spacing: -0.01em;
+    font-family: var(--font-display);
+    font-size: 21px;
+    letter-spacing: -0.005em;
   }
   .mark {
     display: grid;
     place-items: center;
+    width: 30px;
+    height: 30px;
+    color: var(--fire);
+    transition: transform 0.4s var(--ease);
+  }
+  .brand:hover .mark {
+    transform: scale(1.12) rotate(-6deg);
+  }
+  .mark :global(.el-icon) {
+    filter: drop-shadow(0 0 calc(var(--glow) * 8px) var(--fire));
+  }
+  .mark-n {
+    display: none;
     width: 28px;
     height: 28px;
     border-radius: 8px;
@@ -78,13 +107,11 @@ import { nav, site } from '../data/content';
     font-family: var(--font-display);
     font-style: italic;
     font-size: 19px;
-    line-height: 1;
-    padding-top: 2px;
-    transition: background-color 0.2s var(--ease), transform 0.3s var(--ease);
+    line-height: 28px;
+    text-align: center;
   }
-  .brand:hover .mark {
-    background: var(--accent);
-    transform: rotate(-6deg);
+  :global([data-mode='plain']) .mark-n {
+    display: block;
   }
 
   .nav ul {
@@ -92,9 +119,8 @@ import { nav, site } from '../data/content';
     gap: 2px;
   }
   .nav a {
-    position: relative;
     display: block;
-    padding: 6px 12px;
+    padding: 6px 11px;
     font-size: 14px;
     color: var(--muted);
     border-radius: 999px;
@@ -106,22 +132,13 @@ import { nav, site } from '../data/content';
   .nav a.is-active {
     color: var(--fg);
     background: var(--bg-sunken);
+    box-shadow: inset 0 0 0 1px var(--line);
   }
 
   .tools {
     display: flex;
     align-items: center;
     gap: 8px;
-  }
-  .clock {
-    display: inline-flex;
-    gap: 6px;
-    color: var(--muted);
-    margin-right: 6px;
-    font-variant-numeric: tabular-nums;
-  }
-  .clock-city {
-    color: var(--fg-2);
   }
   .tool {
     display: inline-flex;
@@ -139,11 +156,6 @@ import { nav, site } from '../data/content';
     border-color: var(--line-strong);
     color: var(--fg);
   }
-  .icon-only {
-    width: 34px;
-    justify-content: center;
-    padding: 0;
-  }
   .kbds {
     display: inline-flex;
     gap: 3px;
@@ -152,26 +164,61 @@ import { nav, site } from '../data/content';
     display: none;
     font-size: 14px;
   }
-  :global([data-theme='dark'] .i-sun),
-  :global([data-theme='light'] .i-moon) {
-    display: none;
+
+  .modes {
+    position: relative;
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--bg-elev);
+  }
+  .mode {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--muted);
+    transition: color 0.25s var(--ease);
+  }
+  .mode:hover {
+    color: var(--fg);
+  }
+  .mode[aria-checked='true'] {
+    color: var(--bg);
+  }
+  .mode-pill {
+    position: absolute;
+    top: 3px;
+    left: 0;
+    height: 28px;
+    width: 0;
+    border-radius: 999px;
+    background: var(--fg);
+    transition: transform 0.4s var(--ease), width 0.4s var(--ease);
   }
 
-  @media (max-width: 960px) {
-    .nav,
-    .clock {
+  @media (max-width: 1080px) {
+    .nav {
       display: none;
     }
   }
-  @media (max-width: 560px) {
-    .brand-name {
-      display: none;
-    }
-    .kbds {
+  @media (max-width: 640px) {
+    .brand-name,
+    .kbds,
+    .mode-label {
       display: none;
     }
     .menu-label {
       display: inline;
+    }
+    .mode {
+      padding: 0 8px;
     }
   }
 </style>

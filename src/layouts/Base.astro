@@ -41,8 +41,7 @@ const jsonLd = {
     <meta name="author" content={site.name} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
-    <meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0e0e0d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0b0a09" />
 
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
@@ -61,10 +60,10 @@ const jsonLd = {
       (function () {
         var d = document.documentElement;
         d.classList.add('js');
-        var t = null;
-        try { t = localStorage.getItem('theme'); } catch (e) {}
-        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        d.dataset.theme = t;
+        var m = null;
+        try { m = localStorage.getItem('mode'); } catch (e) {}
+        if (m !== 'day' && m !== 'plain') m = 'night';
+        d.dataset.mode = m;
       })();
     </script>
   </head>

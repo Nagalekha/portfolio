@@ -6,13 +6,13 @@ import { testimonials } from '../data/content';
 ---
 <section class="section" id="kind-words" aria-labelledby="kind-words-title">
   <div class="container">
-    <SectionHead num="05" label="Kind words" id="kind-words">
-      <Fragment slot="title">From people <em>I’ve worked with.</em></Fragment>
+    <SectionHead num="06" label="Mentors" id="kind-words" el="fire">
+      <Fragment slot="title">Words from <em>those who taught me.</em></Fragment>
     </SectionHead>
 
     <ul class="quotes">
       {testimonials.map((t, i) => (
-        <li class:list={['quote', i === 0 && 'feature']} data-reveal style={`--delay: ${i * 70}ms`}>
+        <li class:list={['quote', 'glow-card', 'el-fire', i === 0 && 'feature']} data-glow data-reveal style={`--delay: ${i * 70}ms`}>
           <blockquote>
             <p>“{t.quote}”</p>
           </blockquote>

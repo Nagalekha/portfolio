@@ -1,13 +1,27 @@
 ---
 import Icon from './Icon.astro';
+import ElementIcon from './ElementIcon.astro';
+import Brush from './Brush.astro';
 import { site, socials } from '../data/content';
 const year = new Date().getFullYear();
 ---
 <section class="contact" id="contact" aria-labelledby="contact-title">
-  <div class="container">
-    <p class="eyebrow" data-reveal><span class="num">07</span><span>Contact</span></p>
+  <div class="sky themed-only" aria-hidden="true">
+    <span class="s s-water"></span><span class="s s-earth"></span><span class="s s-fire"></span><span class="s s-air"></span>
+  </div>
+  <div class="container inner">
+    <div class="themed-only" style="margin-bottom:clamp(48px,7vw,88px)"><Brush variant={2} /></div>
+    <p class="eyebrow el-fire" data-reveal>
+      <span class="glyphs themed-only">
+        <span class="el-water"><ElementIcon el="water" size={16} /></span>
+        <span class="el-earth"><ElementIcon el="earth" size={16} /></span>
+        <span class="el-fire"><ElementIcon el="fire" size={16} /></span>
+        <span class="el-air"><ElementIcon el="air" size={16} /></span>
+      </span>
+      <span class="num">08</span><span>Send a message</span>
+    </p>
     <h2 class="big" id="contact-title" data-reveal style="--delay: 60ms">
-      Building something in AI tooling, reliability, or anything <em>0 → 1?</em>
+      Building something in AI tooling, reliability, or anything <em class="elemental-text">0 → 1?</em>
     </h2>
     <p class="lede" data-reveal style="--delay: 120ms">
       I’d like to hear about it. Email is the fastest way to reach me, and I usually reply within a day.
@@ -45,11 +59,50 @@ const year = new Date().getFullYear();
 
 <style>
   .contact {
+    position: relative;
+    overflow: hidden;
+    padding-top: clamp(40px, 6vw, 80px);
+  }
+  :global([data-mode='plain']) .contact {
     padding-top: clamp(80px, 12vw, 160px);
     border-top: 1px solid var(--line);
-    background:
-      radial-gradient(ellipse 60% 50% at 80% 0%, var(--accent-soft), transparent 70%),
-      var(--bg);
+  }
+  .inner,
+  .footer {
+    position: relative;
+  }
+  .sky {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    filter: blur(100px);
+    opacity: calc(var(--glow) * 0.5 + 0.08);
+  }
+  .s {
+    position: absolute;
+    width: 46%;
+    height: 60%;
+    border-radius: 50%;
+    bottom: -25%;
+    animation: rise 18s ease-in-out infinite alternate;
+  }
+  .s-water { left: -10%; background: var(--water); opacity: 0.4; }
+  .s-earth { left: 22%; background: var(--earth); opacity: 0.3; animation-delay: -5s; }
+  .s-fire { left: 48%; background: var(--fire); opacity: 0.45; animation-delay: -9s; }
+  .s-air { left: 72%; background: var(--air); opacity: 0.25; animation-delay: -13s; }
+  @keyframes rise {
+    to {
+      transform: translateY(-12%) scale(1.1);
+    }
+  }
+  .glyphs {
+    display: inline-flex;
+    gap: 6px;
+  }
+  .glyphs span {
+    display: inline-grid;
+    color: var(--el);
+    filter: drop-shadow(0 0 calc(var(--glow) * 6px) var(--el));
   }
   .big {
     margin-top: 20px;
@@ -64,7 +117,7 @@ const year = new Date().getFullYear();
     margin-top: 24px;
   }
   .big em {
-    color: var(--accent);
+    padding-right: 0.06em;
   }
   .mail-row {
     margin-top: 40px;
@@ -85,7 +138,7 @@ const year = new Date().getFullYear();
     word-break: break-all;
   }
   .mail:hover {
-    color: var(--accent);
+    color: var(--fire);
     background-size: 100% 2px;
   }
   .copy :global(.i-check) {

@@ -8,8 +8,8 @@ const total = openSource.projects.flatMap((p) => p.prs).length;
 ---
 <section class="section" id="open-source" aria-labelledby="open-source-title">
   <div class="container">
-    <SectionHead num="03" label="Open source" id="open-source">
-      <Fragment slot="title">Small fixes <em>in big projects.</em></Fragment>
+    <SectionHead num="04" label="Open source" id="open-source" el="air">
+      <Fragment slot="title">Gifts <em>to the commons.</em></Fragment>
       <p class="lede">{openSource.intro}</p>
     </SectionHead>
 
@@ -24,7 +24,7 @@ const total = openSource.projects.flatMap((p) => p.prs).length;
 
       <ul class="projects">
         {openSource.projects.map((p, i) => (
-          <li class="project" data-reveal style={`--delay: ${i * 60}ms`}>
+          <li class="project glow-card" data-glow data-reveal style={`--delay: ${i * 60}ms`}>
             <div class="p-head">
               <a class="p-name" href={p.repo} target="_blank" rel="noopener">{p.name}</a>
               <span class="mono muted">{p.meta}</span>
@@ -73,6 +73,8 @@ const total = openSource.projects.flatMap((p) => p.prs).length;
     }
   }
   .t-num {
+    color: var(--fg);
+    text-shadow: 0 0 calc(var(--glow) * 30px) color-mix(in oklab, var(--air) 50%, transparent);
     font-family: var(--font-display);
     font-size: 72px;
     line-height: 1;
@@ -87,6 +89,7 @@ const total = openSource.projects.flatMap((p) => p.prs).length;
     gap: 16px;
   }
   .project {
+    --el: var(--air);
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--bg-elev);
@@ -107,7 +110,7 @@ const total = openSource.projects.flatMap((p) => p.prs).length;
     letter-spacing: -0.01em;
   }
   .p-name:hover {
-    color: var(--accent);
+    color: var(--air);
   }
   .prs li + li {
     border-top: 1px solid var(--line);
@@ -133,7 +136,7 @@ const total = openSource.projects.flatMap((p) => p.prs).length;
   .pr-icon.merged {
     color: #8250df;
   }
-  :global([data-theme='dark']) .pr-icon.merged {
+  :global([data-mode='night']) .pr-icon.merged {
     color: #b392f0;
   }
   .pr-icon.open {

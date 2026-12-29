@@ -1,0 +1,175 @@
+---
+import ElementIcon from './ElementIcon.astro';
+import SectionHead from './SectionHead.astro';
+import { elements, caseStudies } from '../data/content';
+
+// Count how many featured projects drew on each element.
+const usage = Object.fromEntries(
+  elements.map((e) => [e.key, caseStudies.filter((c) => c.elements.includes(e.key)).length]),
+);
+---
+<section class="section" id="elements" aria-labelledby="elements-title">
+  <div class="container">
+    <SectionHead num="01" label="The elements" id="elements" el="water">
+      <Fragment slot="title">Four disciplines, <em>one engineer.</em></Fragment>
+      <p class="lede">
+        Every system I build draws on all four. Here's what each element means in my work, and the tools I use to
+        work with it.
+      </p>
+    </SectionHead>
+
+    <ul class="grid">
+      {elements.map((e, i) => (
+        <li class={`card glow-card el-${e.key}`} data-reveal data-glow style={`--delay: ${i * 90}ms`}>
+          <div class="halo themed-only" aria-hidden="true"></div>
+          <div class="top">
+            <span class="glyph"><ElementIcon el={e.key} size={30} /></span>
+            <span class="count mono">{String(i + 1).padStart(2, '0')}</span>
+          </div>
+          <h3 class="name">{e.name}</h3>
+          <p class="disc">{e.discipline}</p>
+          <p class="line">{e.line}</p>
+          <p class="desc">{e.description}</p>
+          <ul class="chips" aria-label={`${e.name} tools`}>
+            {e.tools.map((t) => <li class="chip">{t}</li>)}
+          </ul>
+          <p class="usage mono">
+            Used in {usage[e.key]} of {caseStudies.length} featured projects
+            <span class="bar" style={`--p:${usage[e.key] / caseStudies.length}`}><span></span></span>
+          </p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    gap: 16px;
+  }
+  @media (min-width: 720px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1100px) {
+    .grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 26px 24px 22px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--bg-elev);
+    overflow: hidden;
+    transition: transform 0.4s var(--ease), border-color 0.4s var(--ease), box-shadow 0.4s var(--ease);
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 24px 60px -30px color-mix(in oklab, var(--el) calc(var(--glow) * 70%), transparent);
+  }
+  .halo {
+    position: absolute;
+    right: -70px;
+    top: -70px;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in oklab, var(--el) calc(12% + var(--glow) * 14%), transparent), transparent 70%);
+    pointer-events: none;
+    transition: transform 0.6s var(--ease);
+  }
+  .card:hover .halo {
+    transform: scale(1.3);
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .glyph {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    color: var(--el);
+    background: color-mix(in oklab, var(--el) 10%, transparent);
+    border: 1px solid color-mix(in oklab, var(--el) 30%, transparent);
+    box-shadow: 0 0 calc(var(--glow) * 30px) color-mix(in oklab, var(--el) calc(var(--glow) * 30%), transparent);
+  }
+  .card :global(.el-icon-fire) { animation: flicker 2.6s ease-in-out infinite; transform-origin: 50% 90%; }
+  .card :global(.el-icon-water) { animation: wave 3.2s ease-in-out infinite; }
+  .card :global(.el-icon-air) { animation: breeze 4s ease-in-out infinite; }
+  @keyframes flicker { 50% { transform: scale(1.06, 1.1) rotate(-2deg); } }
+  @keyframes wave { 50% { transform: translateX(3px); } }
+  @keyframes breeze { 50% { transform: translateX(4px) skewX(-6deg); } }
+  .count {
+    color: var(--muted);
+  }
+  .name {
+    margin-top: 8px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 40px;
+    line-height: 1;
+  }
+  .disc {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--el);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .line {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 20px;
+    line-height: 1.3;
+    color: var(--fg);
+  }
+  .desc {
+    font-size: 14.5px;
+    color: var(--fg-2);
+    flex: 1;
+  }
+  .chips {
+    margin-top: 6px;
+  }
+  .usage {
+    margin-top: 10px;
+    display: grid;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .bar {
+    display: block;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .bar span {
+    display: block;
+    height: 100%;
+    width: calc(var(--p) * 100%);
+    border-radius: inherit;
+    background: var(--el);
+    box-shadow: 0 0 calc(var(--glow) * 10px) var(--el);
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 1.4s var(--ease) 0.4s;
+  }
+  .card.is-visible .bar span,
+  :global(:root:not(.js)) .bar span {
+    transform: scaleX(1);
+  }
+</style>

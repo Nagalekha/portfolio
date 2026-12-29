@@ -1,0 +1,33 @@
+---
+/** Original line glyphs for the four elements (40px grid). */
+import type { ElementKey } from '../data/content';
+interface Props {
+  el: ElementKey;
+  size?: number;
+  class?: string;
+}
+const { el, size = 24, class: cls } = Astro.props;
+const paths: Record<ElementKey, string> = {
+  water:
+    '<path d="M4 15.5c3.2-3.4 6.4-3.4 9.6 0s6.4 3.4 9.6 0 6.4-3.4 9.6 0" /><path d="M4 23.5c3.2-3.4 6.4-3.4 9.6 0s6.4 3.4 9.6 0 6.4-3.4 9.6 0" opacity=".75"/><path d="M8 31c2.4-2.2 4.8-2.2 7.2 0s4.8 2.2 7.2 0 4.8-2.2 7.2 0" opacity=".45"/>',
+  earth:
+    '<path d="M3 32 14.5 12l6.5 10.5 4-6L37 32Z" /><path d="m14.5 12 3 7.5M25 16.5l2.5 5" opacity=".55"/><path d="M9 36h22" opacity=".45"/>',
+  fire:
+    '<path d="M20 3.5c1.5 6.5 10 9.5 10 19a10 10 0 0 1-20 0c0-5 2.6-8 5-10.5.2 4.2 2 6.4 4.4 6.6C17.2 12.6 19 8.2 20 3.5Z" /><path d="M20 21c.8 2.8 4 3.8 4 7.2a4 4 0 0 1-8 0c0-2 1.4-3.4 2.4-4.4.4 1 1 1.4 1.6 1.4" opacity=".6"/>',
+  air:
+    '<path d="M4 14h20a5 5 0 1 0-5-5" /><path d="M4 21h27a5 5 0 1 1-5 5" /><path d="M4 28h11" opacity=".55"/><path d="M8 7.5h4" opacity=".4"/>',
+};
+---
+<svg
+  class:list={['el-icon', `el-icon-${el}`, cls]}
+  width={size}
+  height={size}
+  viewBox="0 0 40 40"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2.2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  set:html={paths[el]}
+/>

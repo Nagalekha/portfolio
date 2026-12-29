@@ -6,7 +6,7 @@ const medium = socials.find((s) => s.label === 'Medium')!;
 ---
 <section class="section" id="writing" aria-labelledby="writing-title">
   <div class="container">
-    <SectionHead num="04" label="Writing" id="writing">
+    <SectionHead num="05" label="Scrolls" id="writing" el="air">
       <Fragment slot="title">Learning <em>in public,</em> daily.</Fragment>
       <p class="lede">{writing.intro}</p>
     </SectionHead>
@@ -39,7 +39,7 @@ const medium = socials.find((s) => s.label === 'Medium')!;
         </p>
       </div>
 
-      <aside class="building" data-reveal>
+      <aside class="building glow-card el-air" data-glow data-reveal>
         <h3 class="sub mono">Building in public · 2027</h3>
         <p class="muted b-intro">Each Substack track ends in a real project, built post by post from an empty folder to deployed.</p>
         <ul>
@@ -88,7 +88,7 @@ const medium = socials.find((s) => s.label === 'Medium')!;
     padding: 22px 0;
   }
   .track {
-    color: var(--accent);
+    color: var(--air);
   }
   .post-title {
     font-family: var(--font-display);
@@ -97,7 +97,7 @@ const medium = socials.find((s) => s.label === 'Medium')!;
     transition: color 0.2s var(--ease);
   }
   .post:hover .post-title {
-    color: var(--accent);
+    color: var(--air);
   }
   .post :global(.post-arrow) {
     color: var(--muted);
@@ -105,7 +105,7 @@ const medium = socials.find((s) => s.label === 'Medium')!;
   }
   .post:hover :global(.post-arrow) {
     transform: translate(2px, -2px);
-    color: var(--accent);
+    color: var(--air);
   }
   @media (max-width: 560px) {
     .post {

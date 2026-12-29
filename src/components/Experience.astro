@@ -4,21 +4,33 @@ import SectionHead from './SectionHead.astro';
 import { experience as allJobs, site } from '../data/content';
 
 const experience = allJobs.filter((job) => !job.hidden);
+// Oldest book first, newest roles first inside each book.
+const books = [
+  { name: 'Bangalore', label: 'Book One', place: 'India', years: '2020 – 2023', el: 'earth' },
+  { name: 'Boston', label: 'Book Two', place: 'United States', years: '2023 – now', el: 'water' },
+].map((b) => ({ ...b, jobs: experience.filter((j) => j.book === b.name) }))
+  .filter((b) => b.jobs.length);
 ---
 <section class="section" id="experience" aria-labelledby="experience-title">
   <div class="container">
-    <SectionHead num="02" label="Experience" id="experience">
-      <Fragment slot="title">Six years, <em>two continents.</em></Fragment>
+    <SectionHead num="03" label="The journey" id="experience" el="earth">
+      <Fragment slot="title">Two books, <em>one path.</em></Fragment>
       <p class="lede">
-        Messaging platforms in Bangalore, a startup on the side, and now reliability tooling in Boston. Open a role
-        for the details.
+        Messaging platforms in Bangalore, then reliability tooling in Boston. Open a chapter for the details.
       </p>
     </SectionHead>
 
+    {books.map((book) => (
+    <div class={`book el-${book.el}`}>
+      <div class="book-head" data-reveal>
+        <span class="book-label mono">{book.label}</span>
+        <h3 class="book-name">{book.name}</h3>
+        <span class="book-meta mono">{book.place} · {book.years}</span>
+      </div>
     <ol class="jobs">
-      {experience.map((job, i) => (
+      {book.jobs.map((job, i) => (
         <li data-reveal style={`--delay: ${i * 50}ms`}>
-          <details class="job" open={i === 0}>
+          <details class="job" open={book.name === 'Boston' && i === 0}>
             <summary>
               <span class="period mono">{job.period}</span>
               <span class="head">
@@ -44,6 +56,8 @@ const experience = allJobs.filter((job) => !job.hidden);
         </li>
       ))}
     </ol>
+    </div>
+    ))}
 
     <div class="resume" data-reveal>
       <p>Prefer a single page?</p>
@@ -55,8 +69,45 @@ const experience = allJobs.filter((job) => !job.hidden);
 </section>
 
 <style>
+  .book + .book {
+    margin-top: clamp(40px, 5vw, 64px);
+  }
+  .book-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 18px;
+    margin-bottom: 14px;
+  }
+  .book-label {
+    color: var(--el);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 12px;
+  }
+  .book-name {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(36px, 4.4vw, 52px);
+    line-height: 1;
+  }
+  .book-meta {
+    color: var(--muted);
+    margin-left: auto;
+  }
   .jobs {
     border-top: 1px solid var(--line);
+    position: relative;
+  }
+  .jobs::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -1px;
+    width: 120px;
+    height: 1px;
+    background: var(--el);
+    box-shadow: 0 0 calc(var(--glow) * 12px) var(--el);
   }
   .job {
     border-bottom: 1px solid var(--line);
@@ -98,7 +149,7 @@ const experience = allJobs.filter((job) => !job.hidden);
     transition: color 0.2s var(--ease);
   }
   summary:hover .role {
-    color: var(--accent);
+    color: var(--el);
   }
   .company {
     display: inline-flex;
@@ -166,7 +217,7 @@ const experience = allJobs.filter((job) => !job.hidden);
     top: 0.72em;
     width: 8px;
     height: 1px;
-    background: var(--accent);
+    background: var(--el);
   }
   .detail-foot {
     display: flex;

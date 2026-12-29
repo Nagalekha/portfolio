@@ -8,6 +8,61 @@
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
 
+  --radius: 16px;
+  --radius-sm: 8px;
+  --max: 1160px;
+  --gutter: clamp(20px, 5vw, 40px);
+  --header-h: 68px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Night (default): deep ink with glowing elements */
+:root,
+:root[data-mode='night'] {
+  --bg: #0b0a09;
+  --bg-elev: #13110f;
+  --bg-sunken: #080706;
+  --fg: #f1ebe0;
+  --fg-2: #c3bbad;
+  --muted: #8b8376;
+  --line: #24211d;
+  --line-strong: #3a3530;
+  --water: #5cc4f0;
+  --earth: #a6cf62;
+  --fire: #ff6b3d;
+  --air: #ecd9a0;
+  --accent: var(--fire);
+  --ok: #7bd88f;
+  --glow: 1;
+  --grain: 0.06;
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 20px 50px -24px rgb(0 0 0 / 0.8);
+  color-scheme: dark;
+}
+
+/* Day: rice paper and ink */
+:root[data-mode='day'] {
+  --bg: #f4efe4;
+  --bg-elev: #faf7f0;
+  --bg-sunken: #ebe4d4;
+  --fg: #1f1c18;
+  --fg-2: #4d473e;
+  --muted: #857c6e;
+  --line: #ddd4c2;
+  --line-strong: #c9bea8;
+  --water: #2a6f97;
+  --earth: #5f7a2e;
+  --fire: #c8431b;
+  --air: #8a7550;
+  --accent: var(--fire);
+  --ok: #2f9e44;
+  --glow: 0.45;
+  --grain: 0.16;
+  --shadow: 0 1px 0 rgb(0 0 0 / 0.02), 0 14px 34px -18px rgb(60 40 10 / 0.25);
+  color-scheme: light;
+}
+
+/* Plain: the quiet, no-theme version */
+:root[data-mode='plain'] {
   --bg: #f7f5f0;
   --bg-elev: #fdfcfa;
   --bg-sunken: #efece5;
@@ -17,35 +72,31 @@
   --line: #e3dfd6;
   --line-strong: #cfcac0;
   --accent: #d9480f;
-  --accent-soft: color-mix(in oklab, var(--accent) 12%, transparent);
+  --water: var(--accent);
+  --earth: var(--accent);
+  --fire: var(--accent);
+  --air: var(--accent);
   --ok: #2b8a3e;
-  --selection: color-mix(in oklab, var(--accent) 22%, transparent);
+  --glow: 0;
+  --grain: 0;
   --shadow: 0 1px 0 rgb(0 0 0 / 0.02), 0 8px 24px -12px rgb(40 30 10 / 0.18);
-
-  --radius: 14px;
-  --radius-sm: 8px;
-  --max: 1120px;
-  --gutter: clamp(20px, 5vw, 40px);
-  --header-h: 64px;
-
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-
   color-scheme: light;
 }
 
-:root[data-theme='dark'] {
-  --bg: #0e0e0d;
-  --bg-elev: #161614;
-  --bg-sunken: #0a0a09;
-  --fg: #eceae4;
-  --fg-2: #bdb9b0;
-  --muted: #8b877e;
-  --line: #24231f;
-  --line-strong: #36342f;
-  --accent: #ff8a4c;
-  --ok: #69db7c;
-  --shadow: 0 1px 0 rgb(255 255 255 / 0.02), 0 12px 32px -16px rgb(0 0 0 / 0.7);
-  color-scheme: dark;
+:root {
+  --accent-soft: color-mix(in oklab, var(--accent) 14%, transparent);
+  --selection: color-mix(in oklab, var(--accent) 30%, transparent);
+}
+
+/* Element colour helpers: set --el on any element, or use these classes. */
+.el-water { --el: var(--water); }
+.el-earth { --el: var(--earth); }
+.el-fire { --el: var(--fire); }
+.el-air { --el: var(--air); }
+
+/* Decorations that only exist in the themed modes */
+:root[data-mode='plain'] .themed-only {
+  display: none !important;
 }
 
 /* ------------------------------------------------------------------
@@ -172,8 +223,12 @@ button {
 }
 
 .section {
-  padding-block: clamp(72px, 11vw, 136px);
+  position: relative;
+  padding-block: clamp(36px, 4vw, 56px) clamp(64px, 8vw, 104px);
+}
+:root[data-mode='plain'] .section {
   border-top: 1px solid var(--line);
+  padding-block: clamp(72px, 11vw, 136px);
 }
 
 .section-head {
@@ -201,7 +256,15 @@ button {
   color: var(--muted);
 }
 .eyebrow .num {
-  color: var(--accent);
+  color: var(--el, var(--accent));
+}
+.eb-icon {
+  display: inline-grid;
+  color: var(--el);
+  filter: drop-shadow(0 0 calc(var(--glow) * 6px) var(--el));
+}
+.brush-wrap {
+  margin: 0 0 clamp(40px, 5vw, 64px);
 }
 
 .section-title {
@@ -407,4 +470,110 @@ kbd {
     opacity: 1;
     transform: none;
   }
+}
+
+/* ------------------------------------------------------------------
+   Elemental flourishes
+------------------------------------------------------------------- */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: var(--grain);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .42  0 0 0 0 .3  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.elemental-text {
+  background: linear-gradient(100deg, var(--water) 0%, var(--earth) 32%, var(--fire) 64%, var(--air) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 9s ease-in-out infinite alternate;
+}
+:root[data-mode='plain'] .elemental-text {
+  background: none;
+  color: var(--accent);
+  animation: none;
+}
+@keyframes shimmer {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+/* Hand-drawn brush divider that paints itself in */
+.brush {
+  display: block;
+  width: 100%;
+  height: 22px;
+  color: var(--line-strong);
+  overflow: visible;
+}
+.brush path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.js .brush[data-reveal] path {
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.8s var(--ease) 0.1s;
+}
+.js .brush[data-reveal].is-visible path {
+  stroke-dashoffset: 0;
+}
+.js .brush[data-reveal] {
+  transform: none;
+}
+
+/* Cards with a soft element-coloured light that follows the cursor */
+.glow-card {
+  position: relative;
+  isolation: isolate;
+}
+.glow-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in oklab, var(--el, var(--accent)) calc(var(--glow) * 18%), transparent),
+    transparent 60%
+  );
+  transition: opacity 0.4s var(--ease);
+}
+.glow-card:hover::after {
+  opacity: 1;
+}
+.glow-card:hover {
+  border-color: color-mix(in oklab, var(--el, var(--accent)) calc(var(--glow) * 45% + 10%), var(--line));
+}
+
+.el-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px 0 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--el);
+  background: color-mix(in oklab, var(--el) 10%, transparent);
+  border: 1px solid color-mix(in oklab, var(--el) 40%, transparent);
+}
+
+.btn-glow {
+  box-shadow: 0 0 0 0 transparent;
+}
+:root[data-mode='night'] .btn-glow {
+  box-shadow: 0 10px 40px -12px color-mix(in oklab, var(--fire) 70%, transparent);
+}
+:root[data-mode='night'] .btn-primary:hover {
+  box-shadow: 0 12px 44px -10px var(--fire);
 }

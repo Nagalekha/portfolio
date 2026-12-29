@@ -4,7 +4,7 @@ import { about } from '../data/content';
 ---
 <section class="section" id="about" aria-labelledby="about-title">
   <div class="container">
-    <SectionHead num="06" label="About" id="about">
+    <SectionHead num="07" label="About" id="about" el="earth">
       <Fragment slot="title">Why I do this, <em>and how.</em></Fragment>
     </SectionHead>
 
@@ -44,17 +44,14 @@ import { about } from '../data/content';
       </div>
 
       <div data-reveal style="--delay: 80ms">
-        <h3 class="sub mono">Toolbox</h3>
-        <dl class="skills">
-          {about.skills.map((s) => (
-            <div>
-              <dt>{s.group}</dt>
-              <dd>
-                <ul class="chips">{s.items.map((it) => <li class="chip">{it}</li>)}</ul>
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <h3 class="sub mono">Beyond the code</h3>
+        <ul class="beyond">
+          <li><span class="mono">Origin</span><span>Bangalore, India. Now building in Boston.</span></li>
+          <li><span class="mono">Research</span><span>IEEE CONECCT 2021, ensemble learning for cardiovascular mortality.</span></li>
+          <li><span class="mono">Teaching</span><span>TA for Web Design & UX at Northeastern, 200+ students.</span></li>
+          <li><span class="mono">Hackathons</span><span>Best Technical Innovation (SHEHack ’25), Best Design (CivicHacks ’25).</span></li>
+          <li><span class="mono">Off-screen</span><span>Dance and art have been part of my life as long as code has.</span></li>
+        </ul>
       </div>
     </div>
   </div>
@@ -97,7 +94,7 @@ import { about } from '../data/content';
     border-bottom: 1px solid var(--line);
   }
   .p-num {
-    color: var(--accent);
+    color: var(--earth);
     padding-top: 3px;
   }
   .principles h3 {
@@ -153,8 +150,21 @@ import { about } from '../data/content';
     font-size: 13.5px;
     color: var(--muted);
   }
-  .skills {
-    margin: 0;
+  .beyond li {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 16px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+    font-size: 15px;
+    color: var(--fg-2);
+  }
+  .beyond .mono {
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 11.5px;
+    padding-top: 3px;
   }
   .skills > div {
     display: grid;

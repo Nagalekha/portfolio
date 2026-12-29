@@ -1,41 +1,71 @@
 ---
 import Icon from './Icon.astro';
-import { hero, metrics, site, socials } from '../data/content';
+import ElementIcon from './ElementIcon.astro';
+import { elements, hero, metrics, site, socials } from '../data/content';
 
 const linkedin = socials.find((s) => s.label === 'LinkedIn')!;
 const github = socials.find((s) => s.label === 'GitHub')!;
 
-const now = [
-  { k: 'Working', v: 'SRE at SS&C Technologies, building AI tools for incident response' },
-  { k: 'Building', v: 'Ticketdude: live, in production, running engineering' },
-  { k: 'Writing', v: 'A post a day on Substack: AI, React, JS, Python, Node' },
-  { k: 'Contributing', v: 'Qiskit, NiceGUI, Hover Zoom+' },
+// Orbs sit on the ring at 12, 3, 6 and 9 o'clock.
+const placement: Record<string, string> = {
+  water: 'pos-top',
+  fire: 'pos-right',
+  earth: 'pos-bottom',
+  air: 'pos-left',
+};
+const order = ['water', 'fire', 'earth', 'air'];
+const wheel = order.map((k) => elements.find((e) => e.key === k)!);
+
+// Compass ticks around the outer ring.
+const ticks = Array.from({ length: 96 }, (_, i) => {
+  const a = (i / 96) * Math.PI * 2;
+  const long = i % 8 === 0;
+  const r1 = long ? 214 : 219;
+  const r2 = 226;
+  return {
+    x1: 240 + Math.cos(a) * r1,
+    y1: 240 + Math.sin(a) * r1,
+    x2: 240 + Math.cos(a) * r2,
+    y2: 240 + Math.sin(a) * r2,
+    long,
+  };
+});
+// Quarter arcs of the inner ring, one per element (clockwise from top).
+const arcs = [
+  { el: 'water', d: 'M240 90 A150 150 0 0 1 390 240' },
+  { el: 'fire', d: 'M390 240 A150 150 0 0 1 240 390' },
+  { el: 'earth', d: 'M240 390 A150 150 0 0 1 90 240' },
+  { el: 'air', d: 'M90 240 A150 150 0 0 1 240 90' },
 ];
 ---
 <section class="hero" id="top" aria-labelledby="hero-title">
-  <div class="backdrop" aria-hidden="true"></div>
+  <canvas class="embers themed-only" data-embers aria-hidden="true"></canvas>
+  <div class="aurora themed-only" aria-hidden="true">
+    <span class="a a-water"></span><span class="a a-fire"></span><span class="a a-earth"></span><span class="a a-air"></span>
+  </div>
+
   <div class="container hero-grid">
     <div class="intro">
       <p class="status" data-reveal>
         <span class="dot" aria-hidden="true"></span>
         <span>{hero.status}</span>
         <span class="sep" aria-hidden="true">·</span>
-        <span class="muted">{site.location}</span>
+        <span class="muted loc">{site.location}</span>
       </p>
 
-      <h1 id="hero-title" class="headline" data-reveal style="--delay: 60ms">
+      <h1 id="hero-title" class="headline" data-reveal style="--delay: 80ms">
         <span class="sr-only">{site.name}, software engineer. </span>
-        {hero.headline[0]}<br />
-        <em>{hero.headline[1]}</em>
+        <span class="line">{hero.headline[0]}</span>
+        <em class="line elemental-text">{hero.headline[1]}</em>
       </h1>
 
-      <div class="copy" data-reveal style="--delay: 120ms">
+      <div class="copy" data-reveal style="--delay: 160ms">
         {hero.intro.map((p) => <p set:html={p} />)}
       </div>
 
-      <div class="ctas" data-reveal style="--delay: 180ms">
-        <a class="btn btn-primary" href={`mailto:${site.email}`}>
-          <Icon name="mail" /> Get in touch
+      <div class="ctas" data-reveal style="--delay: 240ms">
+        <a class="btn btn-primary btn-glow" href={`mailto:${site.email}`}>
+          <Icon name="mail" /> Send a message
         </a>
         <a class="btn" href={site.resume} target="_blank" rel="noopener">
           <Icon name="download" /> Résumé
@@ -49,23 +79,68 @@ const now = [
       </div>
     </div>
 
-    <aside class="now" aria-label="What I’m doing now" data-reveal style="--delay: 240ms">
-      <p class="eyebrow">Now</p>
-      <dl>
-        {now.map((row) => (
-          <div class="row">
-            <dt class="mono">{row.k}</dt>
-            <dd>{row.v}</dd>
+    <div class="wheel-wrap" data-reveal style="--delay: 200ms">
+      <div class="wheel" data-wheel>
+        <svg class="wheel-svg" viewBox="0 0 480 480" aria-hidden="true">
+          <defs>
+            <radialGradient id="core" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="var(--fg)" stop-opacity="0.07" />
+              <stop offset="100%" stop-color="var(--fg)" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <g class="ticks">
+            {ticks.map((t) => (
+              <line x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} class:list={[t.long && 'long']} />
+            ))}
+          </g>
+          <circle class="ring-dash" cx="240" cy="240" r="190" />
+          <circle cx="240" cy="240" r="96" fill="url(#core)" class="core" />
+          <circle class="ring-inner" cx="240" cy="240" r="96" />
+          {arcs.map((a, i) => (
+            <path class={`arc arc-${a.el}`} d={a.d} pathLength="1" style={`--i:${i}`} data-arc={a.el} />
+          ))}
+        </svg>
+
+        <div class="center" data-wheel-center aria-live="polite">
+          <div class="c-default">
+            <span class="c-n">N</span>
+            <span class="c-sub mono">in balance</span>
           </div>
+          {wheel.map((e) => (
+            <div class={`c-el el-${e.key}`} data-center-for={e.key} hidden>
+              <span class="c-name">{e.name}</span>
+              <span class="c-disc mono">{e.discipline}</span>
+              <span class="c-tools">{e.tools.slice(0, 3).join(' · ')}</span>
+            </div>
+          ))}
+        </div>
+
+        {wheel.map((e, i) => (
+          <a
+            href="#elements"
+            class={`orb el-${e.key} ${placement[e.key]}`}
+            data-orb={e.key}
+            style={`--i:${i}`}
+            aria-label={`${e.name}: ${e.discipline}`}
+          >
+            <span class="orb-core">
+              <ElementIcon el={e.key} size={34} />
+            </span>
+            <span class="orb-label">
+              <b>{e.name}</b>
+              <small>{e.discipline}</small>
+            </span>
+          </a>
         ))}
-      </dl>
-    </aside>
+      </div>
+    </div>
   </div>
 
   <div class="container">
     <ul class="metrics" aria-label="Highlights">
       {metrics.map((m, i) => (
-        <li data-reveal style={`--delay: ${300 + i * 60}ms`}>
+        <li class={`el-${m.element}`} data-reveal style={`--delay: ${320 + i * 70}ms`}>
+          <span class="m-icon themed-only"><ElementIcon el={m.element} size={18} /></span>
           <span class="m-value">{m.value}</span>
           <span class="m-label">{m.label}</span>
         </li>
@@ -77,31 +152,52 @@ const now = [
 <style>
   .hero {
     position: relative;
-    padding-top: clamp(56px, 10vw, 120px);
+    padding-top: clamp(40px, 7vw, 88px);
     padding-bottom: clamp(56px, 8vw, 96px);
     overflow: hidden;
   }
-  .backdrop {
+  .embers {
     position: absolute;
-    inset: -1px 0 auto 0;
-    height: 720px;
-    background-image: radial-gradient(var(--line-strong) 1px, transparent 1px);
-    background-size: 22px 22px;
-    mask-image: radial-gradient(ellipse 70% 60% at 30% 0%, #000 20%, transparent 75%);
-    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 30% 0%, #000 20%, transparent 75%);
-    opacity: 0.55;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
+    opacity: calc(0.35 + var(--glow) * 0.65);
   }
+  .aurora {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    filter: blur(90px);
+    opacity: calc(var(--glow) * 0.55);
+  }
+  .a {
+    position: absolute;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    animation: drift 22s ease-in-out infinite alternate;
+  }
+  .a-water { background: var(--water); right: 18%; top: -120px; opacity: 0.35; }
+  .a-fire { background: var(--fire); right: -80px; top: 180px; opacity: 0.32; animation-delay: -6s; }
+  .a-earth { background: var(--earth); right: 26%; top: 360px; opacity: 0.22; animation-delay: -11s; }
+  .a-air { background: var(--air); left: -160px; top: -60px; opacity: 0.14; animation-delay: -3s; }
+  @keyframes drift {
+    to {
+      transform: translate(40px, 30px) scale(1.12);
+    }
+  }
+
   .hero-grid {
     position: relative;
     display: grid;
-    gap: 48px;
+    gap: 56px;
+    align-items: center;
   }
-  @media (min-width: 1000px) {
+  @media (min-width: 1040px) {
     .hero-grid {
-      grid-template-columns: minmax(0, 1fr) 320px;
-      align-items: end;
-      gap: 64px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 500px);
+      gap: 40px;
     }
   }
 
@@ -113,17 +209,17 @@ const now = [
     padding: 6px 14px 6px 12px;
     border: 1px solid var(--line);
     border-radius: 999px;
-    background: var(--bg-elev);
+    background: color-mix(in oklab, var(--bg-elev) 80%, transparent);
+    backdrop-filter: blur(8px);
     font-size: 13.5px;
     color: var(--fg-2);
-    box-shadow: var(--shadow);
   }
   .sep {
     color: var(--line-strong);
   }
   @media (max-width: 560px) {
     .status .sep,
-    .status .muted {
+    .status .loc {
       display: none;
     }
   }
@@ -132,21 +228,24 @@ const now = [
     margin-top: 28px;
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(48px, 9.4vw, 112px);
-    line-height: 0.95;
-    letter-spacing: -0.025em;
+    font-size: clamp(56px, 9.6vw, 124px);
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+  }
+  .headline .line {
+    display: block;
   }
   .headline em {
     font-style: italic;
-    color: var(--accent);
+    padding-right: 0.06em;
   }
 
   .copy {
-    margin-top: 28px;
-    max-width: 58ch;
+    margin-top: 30px;
+    max-width: 54ch;
     display: grid;
     gap: 14px;
-    font-size: clamp(17px, 1.6vw, 19px);
+    font-size: clamp(17px, 1.5vw, 19px);
     line-height: 1.6;
     color: var(--fg-2);
   }
@@ -166,72 +265,289 @@ const now = [
     padding: 0;
   }
 
-  .now {
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--bg-elev);
-    padding: 20px 22px 8px;
-    box-shadow: var(--shadow);
-  }
-  .now dl {
-    margin: 12px 0 0;
-  }
-  .row {
+  /* ---------------- Wheel ---------------- */
+  .wheel-wrap {
     display: grid;
-    gap: 2px;
-    padding: 12px 0;
-    border-top: 1px dashed var(--line);
+    place-items: center;
   }
-  .row dt {
-    color: var(--muted);
-    font-size: 11.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+  .wheel {
+    --size: min(500px, 88vw);
+    position: relative;
+    width: var(--size);
+    aspect-ratio: 1;
   }
-  .row dd {
-    margin: 0;
-    font-size: 14.5px;
-    line-height: 1.45;
+  .wheel-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .ticks {
+    transform-origin: 240px 240px;
+    animation: spin 120s linear infinite;
+  }
+  .ticks line {
+    stroke: var(--line-strong);
+    stroke-width: 1;
+  }
+  .ticks line.long {
+    stroke: var(--muted);
+    stroke-width: 1.4;
+  }
+  .ring-dash {
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-width: 1;
+    stroke-dasharray: 2 7;
+    transform-origin: 240px 240px;
+    animation: spin 80s linear infinite reverse;
+  }
+  .ring-inner {
+    fill: none;
+    stroke: var(--line);
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .arc {
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 1.4s var(--ease) forwards;
+    animation-delay: calc(0.5s + var(--i) * 0.28s);
+    transition: stroke-width 0.4s var(--ease), opacity 0.4s var(--ease);
+  }
+  .arc-water { stroke: var(--water); filter: drop-shadow(0 0 calc(var(--glow) * 6px) var(--water)); }
+  .arc-fire { stroke: var(--fire); filter: drop-shadow(0 0 calc(var(--glow) * 6px) var(--fire)); }
+  .arc-earth { stroke: var(--earth); filter: drop-shadow(0 0 calc(var(--glow) * 6px) var(--earth)); }
+  .arc-air { stroke: var(--air); filter: drop-shadow(0 0 calc(var(--glow) * 6px) var(--air)); }
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .wheel.has-active .arc {
+    opacity: 0.25;
+  }
+  .wheel.has-active .arc.is-active {
+    opacity: 1;
+    stroke-width: 5;
   }
 
+  .center {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 38%;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    text-align: center;
+  }
+  .center > div {
+    grid-area: 1 / 1;
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    animation: fadeUp 0.45s var(--ease);
+  }
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  .c-n {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(56px, 8vw, 76px);
+    line-height: 1;
+  }
+  .c-sub {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+  }
+  .c-name {
+    font-family: var(--font-display);
+    font-size: clamp(34px, 5vw, 44px);
+    line-height: 1;
+    color: var(--el);
+  }
+  .c-disc {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--fg-2);
+  }
+  .c-tools {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .orb {
+    position: absolute;
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    width: 150px;
+    transform: translate(-50%, -50%);
+    color: var(--el);
+    animation: float 6s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -1.5s);
+  }
+  .pos-top { left: 50%; top: 18.75%; }
+  .pos-right { left: 81.25%; top: 50%; }
+  .pos-bottom { left: 50%; top: 81.25%; }
+  .pos-left { left: 18.75%; top: 50%; }
+  @keyframes float {
+    50% {
+      translate: 0 -6px;
+    }
+  }
+  .orb-core {
+    display: grid;
+    place-items: center;
+    width: clamp(64px, 13vw, 86px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--el) 22%, var(--bg-elev)), var(--bg-elev) 70%);
+    border: 1.5px solid color-mix(in oklab, var(--el) 70%, transparent);
+    box-shadow:
+      0 0 0 6px color-mix(in oklab, var(--el) calc(var(--glow) * 8%), transparent),
+      0 0 calc(var(--glow) * 44px) color-mix(in oklab, var(--el) calc(var(--glow) * 45%), transparent);
+    transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
+  }
+  .orb:hover .orb-core,
+  .orb:focus-visible .orb-core,
+  .orb.is-active .orb-core {
+    transform: scale(1.1);
+    box-shadow:
+      0 0 0 10px color-mix(in oklab, var(--el) calc(var(--glow) * 12% + 4%), transparent),
+      0 0 calc(var(--glow) * 70px + 10px) color-mix(in oklab, var(--el) calc(var(--glow) * 60% + 10%), transparent);
+  }
+  .wheel.has-active .orb:not(.is-active) {
+    opacity: 0.45;
+  }
+  .orb {
+    transition: opacity 0.3s var(--ease);
+  }
+  .orb-label {
+    display: grid;
+    justify-items: center;
+    line-height: 1.2;
+    pointer-events: none;
+  }
+  .orb-label b {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 22px;
+    color: var(--fg);
+  }
+  .orb-label small {
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  /* Labels sit outside the orb so the orb itself stays centred on the ring */
+  .orb-label {
+    position: absolute;
+    top: 100%;
+    margin-top: 8px;
+    padding: 3px 10px 4px;
+    border-radius: 10px;
+    background: color-mix(in oklab, var(--bg) 78%, transparent);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .pos-top .orb-label {
+    top: auto;
+    bottom: 100%;
+    margin: 0 0 8px;
+  }
+  /* Element-specific idle motion */
+  .orb :global(.el-icon-fire) { animation: flicker 2.6s ease-in-out infinite; transform-origin: 50% 90%; }
+  .orb :global(.el-icon-water) { animation: wave 3.2s ease-in-out infinite; }
+  .orb :global(.el-icon-air) { animation: breeze 4s ease-in-out infinite; }
+  .orb :global(.el-icon-earth) { animation: settle 5s ease-in-out infinite; }
+  @keyframes flicker { 50% { transform: scale(1.06, 1.1) rotate(-2deg); } }
+  @keyframes wave { 50% { transform: translateX(3px); } }
+  @keyframes breeze { 50% { transform: translateX(4px) skewX(-6deg); } }
+  @keyframes settle { 50% { transform: translateY(1.5px); } }
+
+  @media (max-width: 520px) {
+    .orb-label small {
+      display: none;
+    }
+    .orb-label b {
+      font-size: 18px;
+    }
+    .c-tools {
+      display: none;
+    }
+  }
+
+  /* ---------------- Metrics ---------------- */
   .metrics {
+    position: relative;
     margin-top: clamp(56px, 8vw, 96px);
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    border-top: 1px solid var(--line);
+    gap: 12px;
   }
-  @media (min-width: 760px) {
+  @media (min-width: 820px) {
     .metrics {
       grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
     }
   }
   .metrics li {
+    position: relative;
     display: grid;
     gap: 6px;
-    padding: 22px 20px 4px 0;
+    padding: 22px 20px 20px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: color-mix(in oklab, var(--bg-elev) 85%, transparent);
+    backdrop-filter: blur(6px);
+    overflow: hidden;
   }
-  .metrics li + li {
-    padding-left: 20px;
-    border-left: 1px solid var(--line);
+  .metrics li::before {
+    content: '';
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--el), transparent);
+    opacity: calc(0.25 + var(--glow) * 0.6);
   }
-  @media (max-width: 759px) {
-    .metrics li + li:nth-child(3) {
-      border-left: 0;
-      padding-left: 0;
-    }
-    .metrics li:nth-child(n + 3) {
-      border-top: 1px solid var(--line);
-    }
+  .m-icon {
+    color: var(--el);
+    filter: drop-shadow(0 0 calc(var(--glow) * 6px) var(--el));
   }
   .m-value {
     font-family: var(--font-display);
-    font-size: clamp(38px, 4.6vw, 56px);
+    font-size: clamp(40px, 4.6vw, 58px);
     line-height: 1;
     letter-spacing: -0.02em;
   }
   .m-label {
     font-size: 13.5px;
     color: var(--muted);
-    max-width: 22ch;
+    max-width: 24ch;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .arc {
+      stroke-dashoffset: 0;
+    }
   }
 </style>

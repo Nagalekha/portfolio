@@ -1,0 +1,17 @@
+---
+/** A hand-drawn ink stroke used as a section divider. */
+const variants = [
+  'M2 12C140 5 300 16 470 9s330 7 528 1',
+  'M2 10C180 15 330 4 520 11s300-6 476 2',
+  'M2 13C120 8 290 6 460 12s360 2 536-4',
+];
+interface Props {
+  variant?: number;
+}
+const { variant = 0 } = Astro.props;
+const d = variants[variant % variants.length];
+---
+<svg class="brush" viewBox="0 0 1000 22" preserveAspectRatio="none" aria-hidden="true" data-reveal>
+  <path d={d} pathLength="1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+  <path d="M60 16C260 12 470 18 690 14s230 2 270 0" pathLength="1" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity=".5" />
+</svg>

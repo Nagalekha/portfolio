@@ -36,18 +36,67 @@ export const socials = [
 export const hero = {
   status: 'Site Reliability Engineer at SS&C Technologies',
   // The headline is split so the accent phrase can be styled.
-  headline: ['I build software', 'people actually lean on.'],
+  headline: ['Master of all', 'four elements.'],
   intro: [
-    'I’m a software engineer in Boston. Right now I build AI tools for the on-call engineers at <strong>SS&C Technologies</strong>, and I run engineering at <strong>Ticketdude</strong>, the ticketing startup I co-founded.',
-    'What I like best is the stretch between “this is annoying” and “this is fixed.”',
+    'Frontend, backend, AI, and the cloud that holds it all together. I build AI tools for the on-call engineers at <strong>SS&C Technologies</strong>, and I run engineering at <strong>Ticketdude</strong>, the ticketing startup I co-founded.',
+    'My job is keeping every system in balance.',
   ],
 };
 
-export const metrics = [
-  { value: '100K+', label: 'tickets sold on Ticketdude' },
-  { value: '6-fig', label: 'ARR at the startup I co-founded' },
-  { value: '30%', label: 'less time to resolve incidents at SS&C' },
-  { value: '200+', label: 'students mentored as a TA' },
+/** The four disciplines. Keys are used to tag projects below. */
+export type ElementKey = 'water' | 'earth' | 'fire' | 'air';
+
+export const elements: {
+  key: ElementKey;
+  name: string;
+  discipline: string;
+  line: string;
+  description: string;
+  tools: string[];
+}[] = [
+  {
+    key: 'water',
+    name: 'Water',
+    discipline: 'Frontend & mobile',
+    line: 'Fluid interfaces that adapt to any screen and any user.',
+    description:
+      'React component libraries adopted across teams, real-time dashboards, and cross-platform check-in apps that run at a crowded registration desk.',
+    tools: ['React', 'Next.js', 'TypeScript', 'Angular', 'Flutter', 'React Native'],
+  },
+  {
+    key: 'earth',
+    name: 'Earth',
+    discipline: 'Backend & data',
+    line: 'Solid foundations that hold 100K+ ticket transactions.',
+    description:
+      'APIs, payments, queues and databases: Django and Celery at Ticketdude, Node and Go microservices at Gupshup, Spring Boot and Kafka at DotGo.',
+    tools: ['Python', 'Django', 'Node.js', 'Go', 'PostgreSQL', 'Redis', 'Kafka'],
+  },
+  {
+    key: 'fire',
+    name: 'Fire',
+    discipline: 'AI & LLMs',
+    line: 'Transformative power, grounded so it never burns you.',
+    description:
+      'Retrieval-augmented assistants that cite real data instead of guessing: incident analysis at SS&C, a 24/7 advising bot at Northeastern.',
+    tools: ['LangChain', 'Amazon Bedrock', 'RAG', 'Chroma', 'Hugging Face', 'PyTorch'],
+  },
+  {
+    key: 'air',
+    name: 'Air',
+    discipline: 'Cloud & reliability',
+    line: 'Everywhere at once, watching every system stay up.',
+    description:
+      'Kubernetes, CI/CD and observability. Alerting pipelines, root-cause analysis and automation that turns a 60-second query into a 1-millisecond one.',
+    tools: ['AWS', 'Kubernetes', 'Docker', 'Terraform', 'GitHub Actions', 'Splunk', 'Dynatrace'],
+  },
+];
+
+export const metrics: { value: string; label: string; element: ElementKey }[] = [
+  { value: '100K+', label: 'tickets sold on Ticketdude', element: 'earth' },
+  { value: '6-fig', label: 'ARR at the startup I co-founded', element: 'water' },
+  { value: '30%', label: 'less time to resolve incidents at SS&C', element: 'fire' },
+  { value: '200+', label: 'students mentored as a TA', element: 'air' },
 ];
 
 export type CaseStudy = {
@@ -63,11 +112,14 @@ export type CaseStudy = {
   stack: string[];
   links: { label: string; href: string }[];
   tag?: string;
+  /** Which of the four elements the project drew on. */
+  elements: ElementKey[];
 };
 
 export const caseStudies: CaseStudy[] = [
   {
     slug: 'ticketdude',
+    elements: ['water', 'earth', 'fire', 'air'],
     title: 'Ticketdude',
     kicker: 'Co-founder & tech lead',
     period: '2022 – now',
@@ -90,6 +142,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'incident-assistant',
+    elements: ['fire', 'air'],
     title: 'Incident analysis assistant',
     kicker: 'SS&C Technologies',
     period: '2025',
@@ -112,6 +165,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'coe-advising-bot',
+    elements: ['fire', 'water', 'earth'],
     title: 'COE Advising Bot',
     kicker: 'Northeastern Graduate School of Engineering',
     period: '2024 – now',
@@ -133,6 +187,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'sre-automation',
+    elements: ['air', 'earth'],
     title: 'SRE automation suite',
     kicker: 'SS&C Technologies',
     period: '2025',
@@ -157,6 +212,7 @@ export const caseStudies: CaseStudy[] = [
 export const awards = [
   {
     title: 'EnergX',
+    elements: ['fire', 'water'] as ElementKey[],
     award: 'Best Technical Innovation',
     event: 'SHEHack ’25',
     description:
@@ -169,6 +225,7 @@ export const awards = [
   },
   {
     title: 'AnimaGo',
+    elements: ['fire', 'water'] as ElementKey[],
     award: 'Best Design',
     event: 'CivicHacks ’25',
     description:
@@ -193,6 +250,8 @@ export type Job = {
   current?: boolean;
   /** Set to true to keep the role in this file but leave it off the site. */
   hidden?: boolean;
+  /** Groups roles into chapters of the journey. */
+  book: 'Bangalore' | 'Boston';
   summary: string;
   highlights: string[];
   stack: string[];
@@ -203,6 +262,7 @@ export const experience: Job[] = [
     role: 'Site Reliability Engineer',
     company: 'SS&C Technologies',
     location: 'Waltham, MA',
+    book: 'Boston',
     period: 'Feb 2025 – Aug 2025 · Feb 2026 – now',
     current: true,
     summary: 'AI and automation for incident response on the Intralinks platform.',
@@ -219,6 +279,7 @@ export const experience: Job[] = [
     role: 'Co-founder & Tech Lead',
     company: 'Ticketdude',
     location: 'Remote',
+    book: 'Boston',
     period: 'Nov 2022 – now',
     current: true,
     hidden: true,
@@ -235,6 +296,7 @@ export const experience: Job[] = [
     role: 'Advising Assistant & Teaching Assistant',
     company: 'Northeastern University',
     location: 'Boston, MA',
+    book: 'Boston',
     period: 'Jul 2024 – Jul 2025',
     hidden: true,
     summary: 'Graduate School of Engineering, and TA for Web Design & UX Engineering.',
@@ -249,6 +311,7 @@ export const experience: Job[] = [
     role: 'Software Engineer',
     company: 'Gupshup',
     location: 'Bangalore, India',
+    book: 'Bangalore',
     period: 'Dec 2021 – Aug 2023',
     summary: 'Conversational AI and messaging platforms.',
     highlights: [
@@ -264,6 +327,7 @@ export const experience: Job[] = [
     role: 'Associate Software Engineer',
     company: 'DotGo',
     location: 'Bangalore, India',
+    book: 'Bangalore',
     period: 'Sep 2020 – Dec 2021',
     summary: 'Billing, mobile and admin products on cloud-native infrastructure.',
     highlights: [
@@ -471,10 +535,11 @@ export const about = {
 };
 
 export const nav = [
-  { id: 'work', label: 'Work' },
-  { id: 'experience', label: 'Experience' },
+  { id: 'elements', label: 'Elements' },
+  { id: 'work', label: 'Feats' },
+  { id: 'experience', label: 'Journey' },
   { id: 'open-source', label: 'Open source' },
-  { id: 'writing', label: 'Writing' },
+  { id: 'writing', label: 'Scrolls' },
   { id: 'about', label: 'About' },
   { id: 'contact', label: 'Contact' },
 ];
