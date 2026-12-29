@@ -18,8 +18,7 @@
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Light (default): warm cream with candy colours */
-:root,
+/* Light: warm cream with candy colours */
 :root[data-mode='day'] {
   --bg: #fff8ef;
   --bg-elev: #ffffff;
@@ -44,7 +43,8 @@
   color-scheme: light;
 }
 
-/* Dark: deep plum with neon candy */
+/* Dark (default): deep plum with neon candy */
+:root,
 :root[data-mode='night'] {
   --bg: #100c1c;
   --bg-elev: #1a1430;

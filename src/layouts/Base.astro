@@ -42,7 +42,7 @@ const jsonLd = {
     <meta name="author" content={site.name} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
-    <meta name="theme-color" content="#fff8ef" />
+    <meta name="theme-color" content="#100c1c" />
 
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
@@ -63,7 +63,7 @@ const jsonLd = {
         d.classList.add('js');
         var m = null;
         try { m = localStorage.getItem('theme'); } catch (e) {}
-        if (m !== 'night' && m !== 'plain') m = 'day';
+        if (m !== 'day' && m !== 'plain') m = 'night';
         d.dataset.mode = m;
         try {
           if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('fx-pending');

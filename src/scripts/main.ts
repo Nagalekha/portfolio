@@ -12,7 +12,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 if (!isMac) $$('[data-mod]').forEach((el) => (el.textContent = 'Ctrl'));
 
-/* Mode: day (default, "Light"), night ("Dark"), plain */
+/* Mode: night (default, "Dark"), day ("Light"), plain */
 type Mode = 'night' | 'day' | 'plain';
 const modeButtons = $$<HTMLButtonElement>('[data-mode-set]');
 const pill = $('.mode-pill');
