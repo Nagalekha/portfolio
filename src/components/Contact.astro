@@ -20,7 +20,7 @@ const year = new Date().getFullYear();
       </span>
       <span class="num">08</span><span>Send a message</span>
     </p>
-    <h2 class="big" id="contact-title" data-reveal style="--delay: 60ms">
+    <h2 class="big" id="contact-title" data-split>
       Building something in AI tooling, reliability, or anything <em class="elemental-text">0 → 1?</em>
     </h2>
     <p class="lede" data-reveal style="--delay: 120ms">
@@ -28,6 +28,10 @@ const year = new Date().getFullYear();
     </p>
 
     <div class="mail-row" data-reveal style="--delay: 180ms">
+      <a class="mail-orb" href={`mailto:${site.email}`} data-magnetic>
+        <span class="mail-orb-fill" aria-hidden="true"></span>
+        <span data-magnetic-inner>Get in<br />touch</span>
+      </a>
       <a class="mail" href={`mailto:${site.email}`}>{site.email}</a>
       <button class="btn copy" type="button" data-copy={site.email} aria-label="Copy email address">
         <Icon name="copy" class="i-copy" />
@@ -49,8 +53,14 @@ const year = new Date().getFullYear();
     </ul>
   </div>
 
+  <div class="wordmark" aria-hidden="true" data-wordmark>
+    <span>Nagalekha</span>
+  </div>
+
   <footer class="container footer">
     <p>© {year} {site.name}. Designed and built in Boston.</p>
+    <p class="mono">Boston <span data-clock>--:--</span></p>
+    <a class="mono top-link" href="#top">Back to top ↑</a>
     <p class="mono">
       Press <kbd data-mod>⌘</kbd> <kbd>K</kbd> to get around
     </p>
@@ -105,13 +115,75 @@ const year = new Date().getFullYear();
     filter: drop-shadow(0 0 calc(var(--glow) * 6px) var(--el));
   }
   .big {
-    margin-top: 20px;
+    margin-top: 24px;
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(40px, 7vw, 88px);
-    line-height: 1;
-    letter-spacing: -0.02em;
-    max-width: 18ch;
+    font-size: clamp(48px, 8.2vw, 132px);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    max-width: 16ch;
+  }
+  .mail-orb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 132px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--fg);
+    color: var(--bg);
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1.15;
+    text-align: center;
+    overflow: hidden;
+    isolation: isolate;
+    margin-right: 12px;
+    transition: color 0.3s var(--ease);
+  }
+  .mail-orb-fill {
+    position: absolute;
+    inset: -10%;
+    z-index: -1;
+    border-radius: 50%;
+    background: conic-gradient(from 90deg, var(--water), var(--earth), var(--fire), var(--air), var(--water));
+    transform: translateY(101%) scale(0.9);
+    transition: transform 0.6s var(--ease);
+  }
+  .mail-orb:hover .mail-orb-fill {
+    transform: none;
+  }
+  .mail-orb:hover {
+    color: #120e0a;
+  }
+  :root[data-mode='plain'] .mail-orb:hover {
+    color: #fff;
+  }
+  .wordmark {
+    margin-top: clamp(64px, 10vw, 140px);
+    overflow: hidden;
+    line-height: 0.78;
+    text-align: center;
+    user-select: none;
+  }
+  .wordmark span {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 23.5vw;
+    letter-spacing: -0.05em;
+    color: transparent;
+    -webkit-text-stroke: 1px color-mix(in oklab, var(--fg) 22%, transparent);
+    background: linear-gradient(100deg, var(--water), var(--earth) 35%, var(--fire) 65%, var(--air));
+    -webkit-background-clip: text;
+    background-clip: text;
+    opacity: calc(0.35 + var(--glow) * 0.4);
+  }
+  :root[data-mode='plain'] .wordmark span {
+    background: none;
+    -webkit-text-stroke-color: var(--line-strong);
+  }
+  .top-link:hover {
+    color: var(--fg);
   }
   .contact .lede {
     margin-top: 24px;
@@ -199,8 +271,9 @@ const year = new Date().getFullYear();
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 12px;
-    padding-top: 80px;
+    padding-top: 28px;
     padding-bottom: 40px;
+    border-top: 1px solid var(--line);
     font-size: 13.5px;
     color: var(--muted);
   }

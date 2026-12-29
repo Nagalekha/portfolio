@@ -1,0 +1,175 @@
+---
+import ElementIcon from './ElementIcon.astro';
+import { elements, metrics } from '../data/content';
+// Doubled so the loop is seamless.
+const loop = [...elements, ...elements];
+
+// Split "100K+" into a countable number and the rest.
+const parsed = metrics.map((m) => {
+  const match = m.value.match(/^(\d+)(.*)$/);
+  return { ...m, n: match ? Number(match[1]) : null, rest: match ? match[2] : '' };
+});
+---
+<section class="interlude" aria-label="Highlights">
+  <div class="band" aria-hidden="true">
+    <div class="track" data-marquee>
+      {[0, 1].map(() => (
+        <div class="group">
+          {loop.map((e, i) => (
+            <span class={`item el-${e.key}`}>
+              <span class:list={['word', i % 2 === 1 && 'outline']}>{e.name}</span>
+              <span class="disc">{e.discipline}</span>
+              <span class="g themed-only"><ElementIcon el={e.key} size={36} /></span>
+              <span class="star">✦</span>
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="container">
+    <ul class="numbers">
+      {parsed.map((m, i) => (
+        <li class={`el-${m.element}`} data-reveal style={`--delay:${i * 90}ms`}>
+          <span class="n-top mono">
+            <span class="n-i">{String(i + 1).padStart(2, '0')}</span>
+            <span class="n-g themed-only"><ElementIcon el={m.element} size={16} /></span>
+          </span>
+          <span class="n-value">
+            {m.n !== null ? (
+              <>
+                <span data-count={m.n}>{m.n}</span>{m.rest}
+              </>
+            ) : (
+              m.value
+            )}
+          </span>
+          <span class="n-label">{m.label}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .interlude {
+    position: relative;
+    padding-block: clamp(24px, 4vw, 48px) clamp(64px, 8vw, 112px);
+  }
+  .band {
+    overflow: hidden;
+    padding-block: clamp(18px, 2.4vw, 30px);
+    border-block: 1px solid var(--line);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .track {
+    display: flex;
+    width: max-content;
+    animation: marquee 48s linear infinite;
+  }
+  :global(.has-fx) .track {
+    animation: none;
+  }
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+  .group {
+    display: flex;
+    flex: none;
+  }
+  .item {
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(14px, 1.6vw, 24px);
+    padding-right: clamp(14px, 1.6vw, 24px);
+    white-space: nowrap;
+  }
+  .word {
+    font-family: var(--font-display);
+    font-size: clamp(56px, 8vw, 128px);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--fg);
+  }
+  .word.outline {
+    font-style: italic;
+    color: transparent;
+    -webkit-text-stroke: 1px color-mix(in oklab, var(--el) 80%, var(--fg));
+  }
+  .disc {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--el);
+    max-width: 9ch;
+    white-space: normal;
+    line-height: 1.3;
+  }
+  .g {
+    color: var(--el);
+    display: grid;
+    filter: drop-shadow(0 0 calc(var(--glow) * 12px) var(--el));
+  }
+  .star {
+    color: var(--muted);
+    font-size: clamp(20px, 2vw, 28px);
+  }
+
+  .numbers {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    margin-top: clamp(48px, 7vw, 96px);
+  }
+  @media (min-width: 900px) {
+    .numbers {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .numbers li {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    padding: 22px clamp(12px, 2vw, 28px) 8px;
+    border-left: 1px solid var(--line);
+  }
+  .numbers li::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 0;
+    width: 1px;
+    height: 46px;
+    background: var(--el);
+    box-shadow: 0 0 calc(var(--glow) * 12px) var(--el);
+  }
+  .n-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+  }
+  .n-g {
+    color: var(--el);
+    display: grid;
+  }
+  .n-value {
+    font-family: var(--font-display);
+    font-size: clamp(56px, 7vw, 104px);
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .n-label {
+    color: var(--fg-2);
+    font-size: 14.5px;
+    max-width: 22ch;
+  }
+  @media (max-width: 899px) {
+    .numbers li:nth-child(n + 3) {
+      margin-top: 28px;
+    }
+  }
+</style>

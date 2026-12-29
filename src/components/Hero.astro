@@ -1,553 +1,401 @@
 ---
 import Icon from './Icon.astro';
 import ElementIcon from './ElementIcon.astro';
-import { elements, hero, metrics, site, socials } from '../data/content';
+import { hero, site, socials } from '../data/content';
 
 const linkedin = socials.find((s) => s.label === 'LinkedIn')!;
 const github = socials.find((s) => s.label === 'GitHub')!;
-
-// Orbs sit on the ring at 12, 3, 6 and 9 o'clock.
-const placement: Record<string, string> = {
-  water: 'pos-top',
-  fire: 'pos-right',
-  earth: 'pos-bottom',
-  air: 'pos-left',
-};
-const order = ['water', 'fire', 'earth', 'air'];
-const wheel = order.map((k) => elements.find((e) => e.key === k)!);
-
-// Compass ticks around the outer ring.
-const ticks = Array.from({ length: 96 }, (_, i) => {
-  const a = (i / 96) * Math.PI * 2;
-  const long = i % 8 === 0;
-  const r1 = long ? 214 : 219;
-  const r2 = 226;
-  return {
-    x1: 240 + Math.cos(a) * r1,
-    y1: 240 + Math.sin(a) * r1,
-    x2: 240 + Math.cos(a) * r2,
-    y2: 240 + Math.sin(a) * r2,
-    long,
-  };
-});
-// Quarter arcs of the inner ring, one per element (clockwise from top).
-const arcs = [
-  { el: 'water', d: 'M240 90 A150 150 0 0 1 390 240' },
-  { el: 'fire', d: 'M390 240 A150 150 0 0 1 240 390' },
-  { el: 'earth', d: 'M240 390 A150 150 0 0 1 90 240' },
-  { el: 'air', d: 'M90 240 A150 150 0 0 1 240 90' },
-];
+const year = new Date().getFullYear();
 ---
-<section class="hero" id="top" aria-labelledby="hero-title">
-  <canvas class="embers themed-only" data-embers aria-hidden="true"></canvas>
-  <div class="aurora themed-only" aria-hidden="true">
-    <span class="a a-water"></span><span class="a a-fire"></span><span class="a a-earth"></span><span class="a a-air"></span>
+<section class="hero" id="top" aria-labelledby="hero-title" data-hero>
+  <!-- Live elemental fluid (WebGL). A static gradient stands in when it can't run. -->
+  <div class="fluid-wrap themed-only" aria-hidden="true">
+    <div class="fluid-fallback"></div>
+    <canvas class="fluid" data-fluid></canvas>
+    <div class="fluid-fade"></div>
   </div>
 
-  <div class="container hero-grid">
-    <div class="intro">
-      <p class="status" data-reveal>
+  <div class="container hero-inner" data-hero-inner>
+    <div class="hero-top" data-hero-fade>
+      <p class="status">
         <span class="dot" aria-hidden="true"></span>
         <span>{hero.status}</span>
-        <span class="sep" aria-hidden="true">·</span>
-        <span class="muted loc">{site.location}</span>
       </p>
+      <p class="meta mono">
+        <span>{site.location}</span>
+        <span class="sep" aria-hidden="true">/</span>
+        <span data-clock>--:--</span>
+      </p>
+    </div>
 
-      <h1 id="hero-title" class="headline" data-reveal style="--delay: 80ms">
-        <span class="sr-only">{site.name}, software engineer. </span>
-        <span class="line">{hero.headline[0]}</span>
-        <em class="line elemental-text">{hero.headline[1]}</em>
-      </h1>
+    <h1 id="hero-title" class="mega">
+      <span class="sr-only">{site.name}, software engineer. {hero.headline.join(' ')}</span>
+      <span class="row r1" aria-hidden="true">
+        <span class="mask"><span class="word" data-hero-chars>Master</span></span>
+        <span class="glyph-run themed-only" data-hero-glyphs>
+          <span class="el-water"><ElementIcon el="water" size={30} /></span>
+          <span class="el-earth"><ElementIcon el="earth" size={30} /></span>
+          <span class="el-fire"><ElementIcon el="fire" size={30} /></span>
+          <span class="el-air"><ElementIcon el="air" size={30} /></span>
+        </span>
+        <span class="mask"><span class="word" data-hero-chars>of all</span></span>
+      </span>
+      <span class="row r2" aria-hidden="true">
+        <span class="mask mask-em"><em class="elemental-text" data-hero-line>four elements.</em></span>
+      </span>
+    </h1>
 
-      <div class="copy" data-reveal style="--delay: 160ms">
+    <div class="hero-bottom" data-hero-fade>
+      <div class="copy">
         {hero.intro.map((p) => <p set:html={p} />)}
       </div>
 
-      <div class="ctas" data-reveal style="--delay: 240ms">
-        <a class="btn btn-primary btn-glow" href={`mailto:${site.email}`}>
-          <Icon name="mail" /> Send a message
+      <div class="actions">
+        <a class="orb-btn" href={`mailto:${site.email}`} data-magnetic>
+          <span class="orb-btn-fill" aria-hidden="true"></span>
+          <span class="orb-btn-text" data-magnetic-inner>
+            <Icon name="mail" size={18} />
+            <span>Send a<br />message</span>
+          </span>
         </a>
-        <a class="btn" href={site.resume} target="_blank" rel="noopener">
-          <Icon name="download" /> Résumé
-        </a>
-        <a class="btn btn-icon" href={linkedin.href} target="_blank" rel="noopener me" aria-label="LinkedIn">
-          <Icon name="linkedin" />
-        </a>
-        <a class="btn btn-icon" href={github.href} target="_blank" rel="noopener me" aria-label="GitHub">
-          <Icon name="github" />
-        </a>
-      </div>
-    </div>
-
-    <div class="wheel-wrap" data-reveal style="--delay: 200ms">
-      <div class="wheel" data-wheel>
-        <svg class="wheel-svg" viewBox="0 0 480 480" aria-hidden="true">
-          <defs>
-            <radialGradient id="core" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="var(--fg)" stop-opacity="0.07" />
-              <stop offset="100%" stop-color="var(--fg)" stop-opacity="0" />
-            </radialGradient>
-          </defs>
-          <g class="ticks">
-            {ticks.map((t) => (
-              <line x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} class:list={[t.long && 'long']} />
-            ))}
-          </g>
-          <circle class="ring-dash" cx="240" cy="240" r="190" />
-          <circle cx="240" cy="240" r="96" fill="url(#core)" class="core" />
-          <circle class="ring-inner" cx="240" cy="240" r="96" />
-          {arcs.map((a, i) => (
-            <path class={`arc arc-${a.el}`} d={a.d} pathLength="1" style={`--i:${i}`} data-arc={a.el} />
-          ))}
-        </svg>
-
-        <div class="center" data-wheel-center aria-live="polite">
-          <div class="c-default">
-            <span class="c-n">N</span>
-            <span class="c-sub mono">in balance</span>
-          </div>
-          {wheel.map((e) => (
-            <div class={`c-el el-${e.key}`} data-center-for={e.key} hidden>
-              <span class="c-name">{e.name}</span>
-              <span class="c-disc mono">{e.discipline}</span>
-              <span class="c-tools">{e.tools.slice(0, 3).join(' · ')}</span>
-            </div>
-          ))}
-        </div>
-
-        {wheel.map((e, i) => (
-          <a
-            href="#elements"
-            class={`orb el-${e.key} ${placement[e.key]}`}
-            data-orb={e.key}
-            style={`--i:${i}`}
-            aria-label={`${e.name}: ${e.discipline}`}
-          >
-            <span class="orb-core">
-              <ElementIcon el={e.key} size={34} />
-            </span>
-            <span class="orb-label">
-              <b>{e.name}</b>
-              <small>{e.discipline}</small>
-            </span>
+        <div class="side-links">
+          <a class="pill-link" href={site.resume} target="_blank" rel="noopener" data-magnetic>
+            <Icon name="download" size={15} /> Résumé
           </a>
-        ))}
+          <a class="pill-link" href={linkedin.href} target="_blank" rel="noopener me" data-magnetic>
+            <Icon name="linkedin" size={15} /> LinkedIn
+          </a>
+          <a class="pill-link" href={github.href} target="_blank" rel="noopener me" data-magnetic>
+            <Icon name="github" size={15} /> GitHub
+          </a>
+        </div>
       </div>
     </div>
-  </div>
 
-  <div class="container">
-    <ul class="metrics" aria-label="Highlights">
-      {metrics.map((m, i) => (
-        <li class={`el-${m.element}`} data-reveal style={`--delay: ${320 + i * 70}ms`}>
-          <span class="m-icon themed-only"><ElementIcon el={m.element} size={18} /></span>
-          <span class="m-value">{m.value}</span>
-          <span class="m-label">{m.label}</span>
-        </li>
-      ))}
-    </ul>
+    <div class="hero-foot mono" data-hero-fade>
+      <span>Portfolio ©{year}</span>
+      <a href="#elements" class="scroll-cue">
+        <span class="cue-line" aria-hidden="true"><span></span></span>
+        Scroll to begin
+      </a>
+      <span class="hide-sm">Frontend · Backend · AI · Cloud</span>
+    </div>
   </div>
 </section>
 
 <style>
   .hero {
     position: relative;
-    padding-top: clamp(40px, 7vw, 88px);
-    padding-bottom: clamp(56px, 8vw, 96px);
+    min-height: 100svh;
+    display: flex;
     overflow: hidden;
+    isolation: isolate;
+    margin-top: calc(var(--header-h) * -1);
   }
-  .embers {
+
+  /* --- Fluid background --- */
+  .fluid-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .fluid,
+  .fluid-fallback {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    pointer-events: none;
-    opacity: calc(0.35 + var(--glow) * 0.65);
   }
-  .aurora {
+  .fluid {
+    opacity: 0;
+    transition: opacity 1.6s var(--ease);
+  }
+  .fluid:global(.is-ready) {
+    opacity: 1;
+  }
+  .fluid-fallback {
+    background:
+      radial-gradient(40% 50% at 78% 30%, color-mix(in oklab, var(--water) 30%, transparent), transparent 70%),
+      radial-gradient(35% 45% at 90% 75%, color-mix(in oklab, var(--fire) 28%, transparent), transparent 70%),
+      radial-gradient(40% 40% at 55% 85%, color-mix(in oklab, var(--earth) 18%, transparent), transparent 70%),
+      radial-gradient(30% 40% at 15% 10%, color-mix(in oklab, var(--air) 12%, transparent), transparent 70%);
+    opacity: calc(var(--glow) * 0.8 + 0.2);
+  }
+  .fluid-fade {
     position: absolute;
-    inset: 0;
-    pointer-events: none;
-    filter: blur(90px);
-    opacity: calc(var(--glow) * 0.55);
-  }
-  .a {
-    position: absolute;
-    width: 420px;
-    height: 420px;
-    border-radius: 50%;
-    animation: drift 22s ease-in-out infinite alternate;
-  }
-  .a-water { background: var(--water); right: 18%; top: -120px; opacity: 0.35; }
-  .a-fire { background: var(--fire); right: -80px; top: 180px; opacity: 0.32; animation-delay: -6s; }
-  .a-earth { background: var(--earth); right: 26%; top: 360px; opacity: 0.22; animation-delay: -11s; }
-  .a-air { background: var(--air); left: -160px; top: -60px; opacity: 0.14; animation-delay: -3s; }
-  @keyframes drift {
-    to {
-      transform: translate(40px, 30px) scale(1.12);
-    }
+    inset: auto 0 0 0;
+    height: 28%;
+    background: linear-gradient(to bottom, transparent, var(--bg));
   }
 
-  .hero-grid {
+  /* --- Layout --- */
+  .hero-inner {
     position: relative;
-    display: grid;
-    gap: 56px;
-    align-items: center;
-  }
-  @media (min-width: 1040px) {
-    .hero-grid {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 500px);
-      gap: 40px;
-    }
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: clamp(28px, 4vh, 48px);
+    padding-top: calc(var(--header-h) + clamp(20px, 4vh, 40px));
+    padding-bottom: clamp(20px, 3vh, 32px);
+    min-height: 100svh;
+    max-width: 1480px;
   }
 
+  .hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
   .status {
     display: inline-flex;
     align-items: center;
-    flex-wrap: wrap;
     gap: 10px;
-    padding: 6px 14px 6px 12px;
-    border: 1px solid var(--line);
+    padding: 7px 14px 7px 12px;
     border-radius: 999px;
-    background: color-mix(in oklab, var(--bg-elev) 80%, transparent);
-    backdrop-filter: blur(8px);
+    border: 1px solid color-mix(in oklab, var(--fg) 14%, transparent);
+    background: color-mix(in oklab, var(--bg) 40%, transparent);
+    backdrop-filter: blur(12px);
     font-size: 13.5px;
     color: var(--fg-2);
   }
-  .sep {
-    color: var(--line-strong);
+  .meta {
+    display: flex;
+    gap: 10px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in oklab, var(--fg) 14%, transparent);
+    background: color-mix(in oklab, var(--bg) 40%, transparent);
+    backdrop-filter: blur(12px);
+    color: var(--fg-2);
+    text-transform: uppercase;
   }
-  @media (max-width: 560px) {
-    .status .sep,
-    .status .loc {
-      display: none;
-    }
+  .sep {
+    opacity: 0.5;
   }
 
-  .headline {
-    margin-top: 28px;
+  /* --- Giant headline --- */
+  .mega {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(56px, 9.6vw, 124px);
-    line-height: 0.92;
+    font-size: clamp(64px, 12.4vw, 212px);
+    line-height: 0.88;
+    letter-spacing: -0.035em;
+    margin-block: auto;
+    text-wrap: initial;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    column-gap: 0.16em;
+  }
+  .r2 {
+    justify-content: flex-end;
+    margin-top: 0.02em;
+  }
+  .mask {
+    display: inline-block;
+    overflow: hidden;
+    padding: 0.04em 0.04em 0.14em;
+    margin: -0.04em -0.04em -0.14em;
+  }
+  .mask-em {
+    padding-right: 0.12em;
+  }
+  .word {
+    display: inline-block;
+    white-space: pre;
+  }
+  .word :global(.ch) {
+    display: inline-block;
+  }
+  .mega em {
+    display: inline-block;
+    font-style: italic;
     letter-spacing: -0.03em;
   }
-  .headline .line {
-    display: block;
+  .glyph-run {
+    display: inline-flex;
+    gap: 10px;
+    align-self: center;
+    margin-inline: 0.04em;
   }
-  .headline em {
-    font-style: italic;
-    padding-right: 0.06em;
+  .glyph-run > span {
+    display: grid;
+    place-items: center;
+    width: clamp(36px, 4.4vw, 64px);
+    height: clamp(36px, 4.4vw, 64px);
+    border-radius: 50%;
+    color: var(--el);
+    border: 1px solid color-mix(in oklab, var(--el) 40%, transparent);
+    background: color-mix(in oklab, var(--el) 8%, color-mix(in oklab, var(--bg) 60%, transparent));
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 calc(var(--glow) * 30px) color-mix(in oklab, var(--el) calc(var(--glow) * 40%), transparent);
+  }
+  .glyph-run :global(svg) {
+    width: 50%;
+    height: 50%;
   }
 
-  .copy {
-    margin-top: 30px;
-    max-width: 54ch;
+  /* --- Bottom row --- */
+  .hero-bottom {
     display: grid;
-    gap: 14px;
-    font-size: clamp(17px, 1.5vw, 19px);
-    line-height: 1.6;
+    gap: 28px;
+    align-items: end;
+  }
+  @media (min-width: 960px) {
+    .hero-bottom {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 48px;
+    }
+  }
+  .copy {
+    display: grid;
+    gap: 12px;
+    max-width: 50ch;
+    font-size: clamp(16px, 1.25vw, 19px);
+    line-height: 1.55;
     color: var(--fg-2);
   }
   .copy :global(strong) {
     color: var(--fg);
-    font-weight: 550;
+    font-weight: 600;
   }
-
-  .ctas {
-    margin-top: 36px;
+  .actions {
     display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+    align-items: center;
+    gap: 22px;
   }
-  .btn-icon {
-    width: 44px;
-    padding: 0;
-  }
-
-  /* ---------------- Wheel ---------------- */
-  .wheel-wrap {
-    display: grid;
-    place-items: center;
-  }
-  .wheel {
-    --size: min(500px, 88vw);
+  .orb-btn {
     position: relative;
-    width: var(--size);
-    aspect-ratio: 1;
-  }
-  .wheel-svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-  }
-  .ticks {
-    transform-origin: 240px 240px;
-    animation: spin 120s linear infinite;
-  }
-  .ticks line {
-    stroke: var(--line-strong);
-    stroke-width: 1;
-  }
-  .ticks line.long {
-    stroke: var(--muted);
-    stroke-width: 1.4;
-  }
-  .ring-dash {
-    fill: none;
-    stroke: var(--line-strong);
-    stroke-width: 1;
-    stroke-dasharray: 2 7;
-    transform-origin: 240px 240px;
-    animation: spin 80s linear infinite reverse;
-  }
-  .ring-inner {
-    fill: none;
-    stroke: var(--line);
-  }
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  .arc {
-    fill: none;
-    stroke-width: 3;
-    stroke-linecap: round;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation: draw 1.4s var(--ease) forwards;
-    animation-delay: calc(0.5s + var(--i) * 0.28s);
-    transition: stroke-width 0.4s var(--ease), opacity 0.4s var(--ease);
-  }
-  .arc-water { stroke: var(--water); filter: drop-shadow(0 0 calc(var(--glow) * 6px) var(--water)); }
-  .arc-fire { stroke: var(--fire); filter: drop-shadow(0 0 calc(var(--glow) * 6px) var(--fire)); }
-  .arc-earth { stroke: var(--earth); filter: drop-shadow(0 0 calc(var(--glow) * 6px) var(--earth)); }
-  .arc-air { stroke: var(--air); filter: drop-shadow(0 0 calc(var(--glow) * 6px) var(--air)); }
-  @keyframes draw {
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-  .wheel.has-active .arc {
-    opacity: 0.25;
-  }
-  .wheel.has-active .arc.is-active {
-    opacity: 1;
-    stroke-width: 5;
-  }
-
-  .center {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 38%;
-    transform: translate(-50%, -50%);
+    flex: none;
     display: grid;
     place-items: center;
-    text-align: center;
-  }
-  .center > div {
-    grid-area: 1 / 1;
-    display: grid;
-    justify-items: center;
-    gap: 4px;
-    animation: fadeUp 0.45s var(--ease);
-  }
-  @keyframes fadeUp {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-  }
-  .c-n {
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: clamp(56px, 8vw, 76px);
-    line-height: 1;
-  }
-  .c-sub {
-    font-size: 10.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--muted);
-  }
-  .c-name {
-    font-family: var(--font-display);
-    font-size: clamp(34px, 5vw, 44px);
-    line-height: 1;
-    color: var(--el);
-  }
-  .c-disc {
-    font-size: 10.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--fg-2);
-  }
-  .c-tools {
-    margin-top: 4px;
-    font-size: 12px;
-    color: var(--muted);
-  }
-
-  .orb {
-    position: absolute;
-    display: grid;
-    justify-items: center;
-    gap: 8px;
-    width: 150px;
-    transform: translate(-50%, -50%);
-    color: var(--el);
-    animation: float 6s ease-in-out infinite;
-    animation-delay: calc(var(--i) * -1.5s);
-  }
-  .pos-top { left: 50%; top: 18.75%; }
-  .pos-right { left: 81.25%; top: 50%; }
-  .pos-bottom { left: 50%; top: 81.25%; }
-  .pos-left { left: 18.75%; top: 50%; }
-  @keyframes float {
-    50% {
-      translate: 0 -6px;
-    }
-  }
-  .orb-core {
-    display: grid;
-    place-items: center;
-    width: clamp(64px, 13vw, 86px);
+    width: clamp(120px, 10vw, 150px);
     aspect-ratio: 1;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--el) 22%, var(--bg-elev)), var(--bg-elev) 70%);
-    border: 1.5px solid color-mix(in oklab, var(--el) 70%, transparent);
-    box-shadow:
-      0 0 0 6px color-mix(in oklab, var(--el) calc(var(--glow) * 8%), transparent),
-      0 0 calc(var(--glow) * 44px) color-mix(in oklab, var(--el) calc(var(--glow) * 45%), transparent);
-    transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
+    background: var(--fg);
+    color: var(--bg);
+    overflow: hidden;
+    isolation: isolate;
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1.15;
+    text-align: center;
+    transition: color 0.3s var(--ease);
   }
-  .orb:hover .orb-core,
-  .orb:focus-visible .orb-core,
-  .orb.is-active .orb-core {
-    transform: scale(1.1);
-    box-shadow:
-      0 0 0 10px color-mix(in oklab, var(--el) calc(var(--glow) * 12% + 4%), transparent),
-      0 0 calc(var(--glow) * 70px + 10px) color-mix(in oklab, var(--el) calc(var(--glow) * 60% + 10%), transparent);
+  :root[data-mode='night'] .orb-btn {
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 20px 60px -16px color-mix(in oklab, var(--fire) 70%, transparent);
   }
-  .wheel.has-active .orb:not(.is-active) {
-    opacity: 0.45;
+  .orb-btn-fill {
+    position: absolute;
+    inset: -10%;
+    z-index: -1;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, var(--water), var(--earth), var(--fire), var(--air), var(--water));
+    transform: translateY(101%) scale(0.9);
+    transition: transform 0.6s var(--ease);
   }
-  .orb {
-    transition: opacity 0.3s var(--ease);
+  :root[data-mode='plain'] .orb-btn-fill {
+    background: var(--accent);
   }
-  .orb-label {
+  .orb-btn:hover .orb-btn-fill,
+  .orb-btn:focus-visible .orb-btn-fill {
+    transform: none;
+  }
+  .orb-btn-text {
     display: grid;
     justify-items: center;
-    line-height: 1.2;
-    pointer-events: none;
-  }
-  .orb-label b {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: 22px;
-    color: var(--fg);
-  }
-  .orb-label small {
-    font-size: 11.5px;
-    color: var(--muted);
-    white-space: nowrap;
-  }
-  /* Labels sit outside the orb so the orb itself stays centred on the ring */
-  .orb-label {
-    position: absolute;
-    top: 100%;
-    margin-top: 8px;
-    padding: 3px 10px 4px;
-    border-radius: 10px;
-    background: color-mix(in oklab, var(--bg) 78%, transparent);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-  }
-  .pos-top .orb-label {
-    top: auto;
-    bottom: 100%;
-    margin: 0 0 8px;
-  }
-  /* Element-specific idle motion */
-  .orb :global(.el-icon-fire) { animation: flicker 2.6s ease-in-out infinite; transform-origin: 50% 90%; }
-  .orb :global(.el-icon-water) { animation: wave 3.2s ease-in-out infinite; }
-  .orb :global(.el-icon-air) { animation: breeze 4s ease-in-out infinite; }
-  .orb :global(.el-icon-earth) { animation: settle 5s ease-in-out infinite; }
-  @keyframes flicker { 50% { transform: scale(1.06, 1.1) rotate(-2deg); } }
-  @keyframes wave { 50% { transform: translateX(3px); } }
-  @keyframes breeze { 50% { transform: translateX(4px) skewX(-6deg); } }
-  @keyframes settle { 50% { transform: translateY(1.5px); } }
-
-  @media (max-width: 520px) {
-    .orb-label small {
-      display: none;
-    }
-    .orb-label b {
-      font-size: 18px;
-    }
-    .c-tools {
-      display: none;
-    }
-  }
-
-  /* ---------------- Metrics ---------------- */
-  .metrics {
-    position: relative;
-    margin-top: clamp(56px, 8vw, 96px);
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-  }
-  @media (min-width: 820px) {
-    .metrics {
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-    }
-  }
-  .metrics li {
-    position: relative;
-    display: grid;
     gap: 6px;
-    padding: 22px 20px 20px;
-    border-radius: var(--radius);
-    border: 1px solid var(--line);
-    background: color-mix(in oklab, var(--bg-elev) 85%, transparent);
-    backdrop-filter: blur(6px);
+  }
+  .orb-btn:hover {
+    color: #120e0a;
+  }
+  :root[data-mode='plain'] .orb-btn:hover {
+    color: #fff;
+  }
+
+  .side-links {
+    display: grid;
+    gap: 8px;
+  }
+  .pill-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    border: 1px solid color-mix(in oklab, var(--fg) 16%, transparent);
+    background: color-mix(in oklab, var(--bg) 40%, transparent);
+    backdrop-filter: blur(10px);
+    transition: background-color 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease);
+  }
+  .pill-link:hover {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+
+  .hero-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-top: 18px;
+    border-top: 1px solid color-mix(in oklab, var(--fg) 12%, transparent);
+    color: var(--muted);
+    text-transform: uppercase;
+    font-size: 11.5px;
+  }
+  .scroll-cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--fg-2);
+  }
+  .cue-line {
+    position: relative;
+    display: block;
+    width: 1px;
+    height: 28px;
+    background: color-mix(in oklab, var(--fg) 18%, transparent);
     overflow: hidden;
   }
-  .metrics li::before {
-    content: '';
+  .cue-line span {
     position: absolute;
-    left: 20px;
-    right: 20px;
-    top: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--el), transparent);
-    opacity: calc(0.25 + var(--glow) * 0.6);
+    inset: 0;
+    background: var(--fg);
+    animation: cue 2.2s var(--ease) infinite;
   }
-  .m-icon {
-    color: var(--el);
-    filter: drop-shadow(0 0 calc(var(--glow) * 6px) var(--el));
+  @keyframes cue {
+    0% { transform: translateY(-100%); }
+    60%, 100% { transform: translateY(100%); }
   }
-  .m-value {
-    font-family: var(--font-display);
-    font-size: clamp(40px, 4.6vw, 58px);
-    line-height: 1;
-    letter-spacing: -0.02em;
-  }
-  .m-label {
-    font-size: 13.5px;
-    color: var(--muted);
-    max-width: 24ch;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .arc {
-      stroke-dashoffset: 0;
+  @media (max-width: 720px) {
+    .hide-sm {
+      display: none;
+    }
+    .actions {
+      gap: 16px;
+    }
+    .glyph-run {
+      order: 3;
+      width: 100%;
+      gap: 6px;
+      margin: 0.14em 0 0.16em;
+    }
+    .glyph-run > span {
+      width: 36px;
+      height: 36px;
+    }
+    .r2 {
+      justify-content: flex-start;
     }
   }
 </style>

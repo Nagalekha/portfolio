@@ -577,3 +577,31 @@ body::before {
 :root[data-mode='night'] .btn-primary:hover {
   box-shadow: 0 12px 44px -10px var(--fire);
 }
+
+/* ------------------------------------------------------------------
+   Motion layer helpers
+------------------------------------------------------------------- */
+html.lenis {
+  scroll-behavior: auto;
+}
+.sw {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0 0.06em 0.12em 0;
+  margin: 0 -0.06em -0.12em 0;
+}
+.swi {
+  display: inline-block;
+}
+/* Hide the hero until the intro takes over (with a failsafe if scripts never run). */
+.fx-pending .mega,
+.fx-pending [data-hero-fade] {
+  opacity: 0;
+  animation: fx-failsafe 0.01s linear 3s forwards;
+}
+@keyframes fx-failsafe {
+  to {
+    opacity: 1;
+  }
+}

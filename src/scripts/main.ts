@@ -79,10 +79,10 @@ $$<HTMLButtonElement>('[data-copy]').forEach((btn) =>
 );
 
 /* Local time in Boston */
-const clock = $('[data-clock]');
-if (clock) {
+const clocks = $$('[data-clock]');
+if (clocks.length) {
   const fmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
-  const tick = () => (clock.textContent = fmt.format(new Date()));
+  const tick = () => clocks.forEach((c) => (c.textContent = fmt.format(new Date())));
   tick();
   setInterval(tick, 30_000);
 }
@@ -90,8 +90,16 @@ if (clock) {
 /* Header border on scroll */
 const navLinks = $$<HTMLAnchorElement>('[data-nav]');
 const header = $('[data-header]');
+const progress = $('[data-progress]');
+let lastY = window.scrollY;
 const onScroll = () => {
-  header?.classList.toggle('is-scrolled', window.scrollY > 8);
+  const y = window.scrollY;
+  header?.classList.toggle('is-scrolled', y > 8);
+  // Tuck the header away while reading down; bring it back on any scroll up.
+  header?.classList.toggle('is-hidden', y > lastY && y > 600 && !document.querySelector('dialog[open]'));
+  lastY = y;
+  const max = document.documentElement.scrollHeight - innerHeight;
+  progress?.style.setProperty('--progress', String(max > 0 ? y / max : 0));
   if (window.scrollY <= 200) navLinks.forEach((a) => a.classList.remove('is-active'));
 };
 onScroll();
@@ -189,7 +197,9 @@ if (palette) {
     palette.close();
     if (action === 'goto' && value) {
       const target = document.getElementById(value);
-      target?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      const lenis = (window as any).__lenis;
+      if (target && lenis) lenis.scrollTo(target, { offset: -72 });
+      else target?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
       history.replaceState(null, '', `#${value}`);
     } else if (action === 'open' && value) {
       window.open(value, '_blank', 'noopener');
@@ -249,137 +259,13 @@ if (matchMedia('(hover: hover)').matches) {
   });
 }
 
-/* Element wheel: hovering or focusing an orb lights up its arc and fills the centre */
-const wheelEl = $('[data-wheel]');
-if (wheelEl) {
-  const orbs = $$<HTMLAnchorElement>('[data-orb]', wheelEl);
-  const arcs = $$<SVGPathElement>('[data-arc]', wheelEl);
-  const centreDefault = $('.c-default', wheelEl);
-  const centres = $$('[data-center-for]', wheelEl);
-  let cycle: number | undefined;
-  const activate = (key: string | null) => {
-    wheelEl.classList.toggle('has-active', !!key);
-    orbs.forEach((o) => o.classList.toggle('is-active', o.dataset.orb === key));
-    arcs.forEach((a) => a.classList.toggle('is-active', a.dataset.arc === key));
-    centres.forEach((c) => (c.hidden = c.dataset.centerFor !== key));
-    if (centreDefault) centreDefault.hidden = !!key;
-  };
-  orbs.forEach((o) => {
-    const on = () => {
-      clearInterval(cycle);
-      activate(o.dataset.orb!);
-    };
-    o.addEventListener('pointerenter', on);
-    o.addEventListener('focus', on);
-    o.addEventListener('pointerleave', () => activate(null));
-    o.addEventListener('blur', () => activate(null));
-  });
-  // On touch devices, gently cycle through the elements so the wheel still tells its story.
-  if (!reduceMotion && !matchMedia('(hover: hover)').matches) {
-    const keys = orbs.map((o) => o.dataset.orb!);
-    let i = -1;
-    setTimeout(() => {
-      cycle = window.setInterval(() => {
-        i = (i + 1) % (keys.length + 1);
-        activate(i === keys.length ? null : keys[i]);
-      }, 2200);
-    }, 2400);
-  }
-}
+/* Elemental fluid behind the hero (WebGL) */
+const fluid = $<HTMLCanvasElement>('[data-fluid]');
+if (fluid) import('./fluid').then((m) => m.startFluid(fluid, reduceMotion)).catch(() => {});
 
-/* Embers: drifting motes in the four element colours behind the hero */
-const canvas = $<HTMLCanvasElement>('[data-embers]');
-if (canvas && !reduceMotion) {
-  const ctx = canvas.getContext('2d')!;
-  type P = { x: number; y: number; r: number; vx: number; vy: number; life: number; max: number; c: number; sway: number };
-  let w = 0;
-  let h = 0;
-  let parts: P[] = [];
-  let sprites: HTMLCanvasElement[] = [];
-  let running = false;
-  let visible = true;
-  let raf = 0;
-
-  const makeSprites = () => {
-    const cs = getComputedStyle(root);
-    sprites = ['--fire', '--water', '--earth', '--air', '--fire'].map((v) => {
-      const col = cs.getPropertyValue(v).trim() || '#ff6b3d';
-      const sc = document.createElement('canvas');
-      sc.width = sc.height = 64;
-      const g = sc.getContext('2d')!;
-      const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-      grad.addColorStop(0, col);
-      grad.addColorStop(0.25, col);
-      grad.addColorStop(1, 'transparent');
-      g.fillStyle = grad;
-      g.fillRect(0, 0, 64, 64);
-      return sc;
-    });
-  };
-  const spawn = (initial = false): P => {
-    const max = 380 + Math.random() * 520;
-    return {
-      x: Math.random() * w,
-      y: initial ? Math.random() * h : h + 10,
-      r: 1 + Math.random() * 2.4,
-      vx: (Math.random() - 0.5) * 0.15,
-      vy: -(0.18 + Math.random() * 0.5),
-      life: initial ? Math.random() * max : 0,
-      max,
-      c: Math.floor(Math.random() * 5),
-      sway: Math.random() * Math.PI * 2,
-    };
-  };
-  const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = canvas.clientWidth;
-    h = canvas.clientHeight;
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round(Math.min(90, (w * h) / 16000));
-    parts = Array.from({ length: n }, () => spawn(true));
-  };
-  const tick = () => {
-    ctx.clearRect(0, 0, w, h);
-    ctx.globalCompositeOperation = root.dataset.mode === 'day' ? 'source-over' : 'lighter';
-    for (const p of parts) {
-      p.life++;
-      p.sway += 0.012;
-      p.x += p.vx + Math.sin(p.sway) * 0.25;
-      p.y += p.vy;
-      const t = p.life / p.max;
-      if (t >= 1 || p.y < -20) Object.assign(p, spawn());
-      const size = p.r * 6;
-      ctx.globalAlpha = Math.sin(Math.min(t, 1) * Math.PI) * 0.85;
-      ctx.drawImage(sprites[p.c], p.x - size / 2, p.y - size / 2, size, size);
-    }
-    ctx.globalAlpha = 1;
-    raf = requestAnimationFrame(tick);
-  };
-  const start = () => {
-    if (running || root.dataset.mode === 'plain' || !visible || document.hidden) return;
-    running = true;
-    raf = requestAnimationFrame(tick);
-  };
-  const stop = () => {
-    running = false;
-    cancelAnimationFrame(raf);
-  };
-  makeSprites();
-  resize();
-  start();
-  addEventListener('resize', resize);
-  new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting;
-    if (visible) start();
-    else stop();
-  }).observe(canvas);
-  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
-  document.addEventListener('modechange', () => {
-    makeSprites();
-    stop();
-    if (root.dataset.mode === 'plain') ctx.clearRect(0, 0, w, h);
-    start();
-  });
+/* Motion layer: smooth scroll, intro, pinned story, cursor... */
+if (!reduceMotion) {
+  import('./fx')
+    .then((m) => m.initFx())
+    .catch(() => root.classList.remove('fx-pending', 'pl-on'));
 }

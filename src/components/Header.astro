@@ -51,6 +51,7 @@ const modes = [
       </div>
     </div>
   </div>
+  <span class="progress" data-progress aria-hidden="true"></span>
 </header>
 
 <style>
@@ -59,16 +60,45 @@ const modes = [
     top: 0;
     z-index: 50;
     height: var(--header-h);
-    background: color-mix(in oklab, var(--bg) 70%, transparent);
-    backdrop-filter: saturate(1.5) blur(16px);
-    -webkit-backdrop-filter: saturate(1.5) blur(16px);
+    background: transparent;
     border-bottom: 1px solid transparent;
-    transition: border-color 0.3s var(--ease), background-color 0.3s var(--ease);
+    transition: border-color 0.3s var(--ease), background-color 0.3s var(--ease), transform 0.5s var(--ease),
+      backdrop-filter 0.3s var(--ease);
   }
   .site-header.is-scrolled {
+    background: color-mix(in oklab, var(--bg) 72%, transparent);
+    backdrop-filter: saturate(1.5) blur(16px);
+    -webkit-backdrop-filter: saturate(1.5) blur(16px);
     border-bottom-color: var(--line);
   }
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -24px;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(to bottom, color-mix(in oklab, var(--bg) 75%, transparent), transparent);
+    transition: opacity 0.3s var(--ease);
+  }
+  .site-header.is-scrolled::before {
+    opacity: 0;
+  }
+  .site-header.is-hidden {
+    transform: translateY(-100%);
+  }
+  .progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    transform-origin: left;
+    transform: scaleX(var(--progress, 0));
+    background: linear-gradient(90deg, var(--water), var(--earth), var(--fire), var(--air));
+    box-shadow: 0 0 calc(var(--glow) * 10px) var(--fire);
+  }
   .bar {
+    max-width: calc(1480px + var(--gutter) * 2);
     height: 100%;
     display: flex;
     align-items: center;

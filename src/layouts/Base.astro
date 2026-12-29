@@ -64,6 +64,14 @@ const jsonLd = {
         try { m = localStorage.getItem('mode'); } catch (e) {}
         if (m !== 'day' && m !== 'plain') m = 'night';
         d.dataset.mode = m;
+        try {
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('fx-pending');
+        } catch (e) {}
+        // Intro animation: first visit per session, themed modes, motion allowed.
+        try {
+          if (m !== 'plain' && !sessionStorage.getItem('seen') &&
+              !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('pl-on');
+        } catch (e) {}
       })();
     </script>
   </head>

@@ -15,9 +15,9 @@ const elName = Object.fromEntries(elements.map((e) => [e.key, e.name]));
       </p>
     </SectionHead>
 
-    <ol class="cases">
+    <ol class="cases" data-stack>
       {caseStudies.map((c, i) => (
-        <li class={`case glow-card el-${c.elements[0]}`} id={c.slug} data-reveal data-glow>
+        <li class={`case glow-card el-${c.elements[0]}`} id={c.slug} data-glow data-stack-card style={`--i:${i}`}>
           <div class="visual" aria-hidden="true" style={c.elements.map((e, j) => `--e${j}: var(--${e});`).join('')}>
             <span class="v-aura themed-only"></span>
             <span class="v-index mono">Feat {String(i + 1).padStart(2, '0')}</span>
@@ -137,6 +137,18 @@ const elName = Object.fromEntries(elements.map((e) => [e.key, e.name]));
     background: var(--bg-elev);
     overflow: hidden;
     transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+  }
+  @media (min-width: 900px) and (min-height: 760px) {
+    .cases {
+      gap: 40px;
+      padding-bottom: 40px;
+    }
+    .case {
+      position: sticky;
+      top: calc(var(--header-h) + 24px + var(--i) * 16px);
+      transform-origin: 50% 0;
+      box-shadow: 0 -20px 60px -30px rgb(0 0 0 / 0.5);
+    }
   }
   .case:hover {
     box-shadow: 0 30px 80px -40px color-mix(in oklab, var(--el) calc(var(--glow) * 60%), transparent);

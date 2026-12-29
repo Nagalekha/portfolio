@@ -17,8 +17,8 @@ const variant = parseInt(num, 10) || 0;
     <span class="eb-icon themed-only"><ElementIcon el={el} size={16} /></span>
     <span class="num">{num}</span><span>{label}</span>
   </p>
-  <div data-reveal style="--delay: 80ms">
-    <h2 class="section-title" id={`${id}-title`}><slot name="title" /></h2>
-    <slot />
+  <div>
+    <h2 class="section-title" id={`${id}-title`} data-split><slot name="title" /></h2>
+    <div data-reveal style="--delay: 200ms"><slot /></div>
   </div>
 </header>
