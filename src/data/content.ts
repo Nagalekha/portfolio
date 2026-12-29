@@ -191,6 +191,8 @@ export type Job = {
   location: string;
   period: string;
   current?: boolean;
+  /** Set to true to keep the role in this file but leave it off the site. */
+  hidden?: boolean;
   summary: string;
   highlights: string[];
   stack: string[];
@@ -219,6 +221,7 @@ export const experience: Job[] = [
     location: 'Remote',
     period: 'Nov 2022 – now',
     current: true,
+    hidden: true,
     summary: 'Running engineering for a ticketing platform with six-figure ARR.',
     highlights: [
       'Built cross-platform check-in (Flutter, React PWA) with real-time ticket validation.',
@@ -233,6 +236,7 @@ export const experience: Job[] = [
     company: 'Northeastern University',
     location: 'Boston, MA',
     period: 'Jul 2024 – Jul 2025',
+    hidden: true,
     summary: 'Graduate School of Engineering, and TA for Web Design & UX Engineering.',
     highlights: [
       'Led the in-house AI advising chatbot, now embedded in the graduate advising website.',

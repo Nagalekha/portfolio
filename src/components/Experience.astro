@@ -1,7 +1,9 @@
 ---
 import Icon from './Icon.astro';
 import SectionHead from './SectionHead.astro';
-import { experience, site } from '../data/content';
+import { experience as allJobs, site } from '../data/content';
+
+const experience = allJobs.filter((job) => !job.hidden);
 ---
 <section class="section" id="experience" aria-labelledby="experience-title">
   <div class="container">
