@@ -4,7 +4,7 @@ import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
-import { site, socials } from '../data/content';
+import { site, socials, withBase } from '../data/content';
 
 interface Props {
   title?: string;
@@ -12,14 +12,15 @@ interface Props {
 }
 const { title = site.title, description = site.description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL('/og.png', Astro.site);
+const ogImage = new URL(withBase('/og.png'), Astro.site);
+const home = new URL(withBase('/'), Astro.site).toString();
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: site.name,
   jobTitle: site.role,
-  url: Astro.site?.toString(),
+  url: home,
   email: `mailto:${site.email}`,
   address: { '@type': 'PostalAddress', addressLocality: 'Boston', addressRegion: 'MA', addressCountry: 'US' },
   alumniOf: [
@@ -39,7 +40,7 @@ const jsonLd = {
     <meta name="description" content={description} />
     <meta name="author" content={site.name} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
     <meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0e0e0d" media="(prefers-color-scheme: dark)" />
 

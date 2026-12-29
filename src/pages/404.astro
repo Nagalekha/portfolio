@@ -1,11 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
+import { withBase } from '../data/content';
 ---
 <Base title="Page not found · Nagalekha Ramesh">
   <main id="main" class="nf container">
     <p class="eyebrow"><span class="num">404</span><span>Not found</span></p>
     <h1>This page wandered off.</h1>
-    <a class="btn btn-primary" href="/">Back to the homepage</a>
+    <a class="btn btn-primary" href={withBase('/')}>Back to the homepage</a>
   </main>
 </Base>
 <style>

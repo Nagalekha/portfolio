@@ -6,6 +6,11 @@ import lindsay from '../assets/people/lindsay-werner.png';
 import rekha from '../assets/people/rekha-venkatapur.png';
 import jayasudha from '../assets/people/jayasudha-bsk.png';
 
+/** Base path the site is served from ('' at a domain root, '/portfolio' on GitHub Pages). */
+export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+/** Prefix a root-relative path with the base path. */
+export const withBase = (path: string) => `${base}${path}`;
+
 export const site = {
   name: 'Nagalekha Ramesh',
   shortName: 'Nagalekha',
@@ -14,7 +19,7 @@ export const site = {
   location: 'Boston, MA',
   timezone: 'America/New_York',
   email: 'nagalekha2009@gmail.com',
-  resume: '/Nagalekha_Ramesh_Resume.pdf',
+  resume: withBase('/Nagalekha_Ramesh_Resume.pdf'),
   title: 'Nagalekha Ramesh: Software Engineer',
   description:
     'Software engineer in Boston. Site Reliability Engineer at SS&C building AI tools for incident response, co-founder of Ticketdude (100K+ tickets sold), MS Software Engineering at Northeastern.',

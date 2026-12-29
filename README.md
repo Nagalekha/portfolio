@@ -37,9 +37,10 @@ The redesign borrows the habits that the most-referenced developer portfolios sh
 
 ## Deploying
 
-The output in `dist/` is plain static files, so it runs on any static host:
+The site deploys to **GitHub Pages** automatically on every push to `main`, via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). It's live at <https://nagalekha.github.io/portfolio/>.
 
-- **Vercel / Netlify / Cloudflare Pages:** framework preset "Astro", build command `npm run build`, output directory `dist`.
-- **GitHub Pages:** use the official [`withastro/action`](https://github.com/withastro/action).
+One-time setup: in the repo go to **Settings → Pages → Source** and choose **GitHub Actions**.
 
-If you deploy to a custom domain, update `site` in `astro.config.mjs` so canonical URLs and the share image resolve correctly.
+Because it's served from `/portfolio/`, `astro.config.mjs` sets `base: '/portfolio'`. Paths to files in `public/` go through `withBase()` from `src/data/content.ts`.
+
+**Moving to a custom domain or Vercel/Netlify:** set `site` to the new URL and remove `base` in `astro.config.mjs`. Nothing else needs to change. On Vercel, import the repo and keep the defaults (framework preset "Astro", output `dist`).
