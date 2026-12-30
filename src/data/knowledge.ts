@@ -66,7 +66,7 @@ function build(): Chunk[] {
   for (const c of caseStudies) {
     const href = `#${c.slug}`;
     add({ kind: 'project', title: c.title, href, text: `${c.title} (${c.kicker}, ${c.period}): ${c.summary} ${c.problem}` });
-    add({ kind: 'project', title: c.title, href, text: `${c.title}, in her words: ${c.approach}` });
+    add({ kind: 'project', title: c.title, href, text: `${c.title}: ${c.approach}` });
     add({
       kind: 'project',
       title: c.title,

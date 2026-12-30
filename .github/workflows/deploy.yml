@@ -25,9 +25,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-        env:
-          # Optional: URL of the "Ask my AI" worker (repo Settings → Variables). Empty = offline answers.
-          PUBLIC_ASK_ENDPOINT: ${{ vars.PUBLIC_ASK_ENDPOINT }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

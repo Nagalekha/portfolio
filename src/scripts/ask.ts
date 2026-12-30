@@ -1,17 +1,13 @@
 /**
  * "Ask my AI": answers questions about me from the site's own content, with sources.
- * Offline mode (default): BM25 retrieval plus sentence extraction, all in the browser.
- * AI mode: if PUBLIC_ASK_ENDPOINT is set at build time, questions go to the
- * Cloudflare Worker in /worker, which asks Claude to answer from the same knowledge base.
+ * Runs entirely in the browser and costs nothing: BM25 retrieval over the
+ * knowledge base, then the best-matching sentences, each with its source.
  */
 import { Index, tokenize, esc } from './retrieve';
 import { unlock } from './play';
 
 type Chunk = { id: number; title: string; href: string; text: string; kind: string };
 type Source = { n: number; title: string; href: string };
-type Turn = { role: 'user' | 'assistant'; content: string };
-
-const ENDPOINT = (import.meta.env.PUBLIC_ASK_ENDPOINT as string | undefined) || '';
 
 export function initAsk(root: HTMLElement) {
   const chunks = JSON.parse(root.dataset.askData!) as Chunk[];
@@ -21,11 +17,8 @@ export function initAsk(root: HTMLElement) {
   const log = root.querySelector<HTMLElement>('[data-ask-log]')!;
   const form = root.querySelector<HTMLFormElement>('[data-ask-form]')!;
   const input = root.querySelector<HTMLInputElement>('[data-ask-input]')!;
-  const mode = root.querySelector<HTMLElement>('[data-ask-mode]')!;
-  const history: Turn[] = [];
   let busy = false;
 
-  mode.textContent = ENDPOINT ? 'AI · answers cite this site' : 'Answers from this site, with sources';
 
   const open = (q?: string) => {
     panel.hidden = false;
@@ -96,27 +89,10 @@ export function initAsk(root: HTMLElement) {
     root.querySelector('[data-ask-suggest]')?.remove();
     bubble('user', esc(q));
     const wait = bubble('bot', '<span class="typing" aria-label="Thinking"><i></i><i></i><i></i></span>');
-    let answer = '';
-    let sources: Source[] = [];
-    try {
-      if (ENDPOINT) {
-        const res = await fetch(ENDPOINT, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ question: q, history: history.slice(-6) }),
-        });
-        if (!res.ok) throw new Error(String(res.status));
-        const data = (await res.json()) as { answer: string; sources: Source[] };
-        answer = data.answer;
-        sources = data.sources || [];
-      } else throw new Error('offline');
-    } catch {
-      ({ answer, sources } = local(q));
-      await new Promise((r) => setTimeout(r, 450));
-    }
+    const { answer, sources } = local(q);
+    await new Promise((r) => setTimeout(r, 450));
     wait.innerHTML = renderAnswer(answer, sources);
     log.scrollTop = log.scrollHeight;
-    history.push({ role: 'user', content: q }, { role: 'assistant', content: answer });
     busy = false;
     unlock('ask');
   }
