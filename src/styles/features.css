@@ -1074,3 +1074,43 @@ button.chip:hover {
     display: none !important;
   }
 }
+
+/* Hero greeting for tailored links (?for=…&role=…) */
+.for-note {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--red);
+  background: var(--bg-elev);
+  max-width: 560px;
+}
+.for-note[hidden] {
+  display: none;
+}
+.fn-k {
+  display: block;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+.fn-k b {
+  color: var(--fg);
+  font-weight: 600;
+}
+.fn-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--red) 25%, transparent);
+  display: inline-block;
+  margin-right: 9px;
+  vertical-align: 1px;
+}
+.fn-pitch {
+  margin-top: 6px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--fg);
+}

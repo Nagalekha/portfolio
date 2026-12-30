@@ -20,7 +20,7 @@ const layout = ['wide', 'narrow', 'narrow', 'wide'];
 
     <ol class="panels">
       {elements.map((e, i) => (
-        <li class:list={['panel', layout[i]]} data-reveal style={`--delay: ${i * 80}ms`}>
+        <li class:list={['panel', layout[i]]} data-key={e.key} data-reveal style={`--delay: ${i * 80}ms`}>
           <span class="ghost" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
           <p class="p-tag mono">Power {String(i + 1).padStart(2, '0')}</p>
           <h3 class="p-title">{e.discipline}</h3>

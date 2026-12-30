@@ -1,0 +1,131 @@
+---
+/**
+ * Private helper (not linked from the site): build a tailored link for an application.
+ * Open /portfolio/links, type the company and pick the role, then copy the link.
+ */
+import Base from '../layouts/Base.astro';
+import { roles, withBase } from '../data/content';
+---
+<Base title="Tailored link builder" noindex>
+  <main class="lb container">
+    <p class="mono k">Private tool · not linked from the site</p>
+    <h1>Tailored link builder</h1>
+    <p class="muted">
+      Make a link for one application. The portfolio greets that company, leads with the work that fits the role and, if you paste the job post, opens with the fit report already filled in.
+    </p>
+    <form data-lb>
+      <label>Company <input name="for" placeholder="e.g. Stripe" maxlength="40" /></label>
+      <label>Role
+        <select name="role">
+          <option value="">Any (no reordering)</option>
+          {Object.entries(roles).map(([k, r]) => <option value={k}>{r.label}</option>)}
+        </select>
+      </label>
+      <label>Job description (optional) <textarea name="jd" rows="7" placeholder="Paste the job post to include a fit report"></textarea></label>
+    </form>
+    <div class="out">
+      <code data-lb-out></code>
+      <div class="row">
+        <button class="btn btn-primary" type="button" data-lb-copy>Copy link</button>
+        <a class="btn" data-lb-open target="_blank" rel="noopener">Preview</a>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .lb {
+    max-width: 720px;
+    padding-top: 64px;
+    padding-bottom: 96px;
+    display: grid;
+    gap: 18px;
+  }
+  .k {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 56px;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  form {
+    display: grid;
+    gap: 14px;
+  }
+  label {
+    display: grid;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--fg-2);
+  }
+  input,
+  select,
+  textarea {
+    padding: 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg-elev);
+    color: var(--fg);
+    font: 15px var(--font-sans);
+  }
+  textarea {
+    font: 13px/1.5 var(--font-mono);
+  }
+  .out {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+    border: 1px dashed var(--line-strong);
+    background: var(--bg-sunken);
+  }
+  code {
+    word-break: break-all;
+    font-size: 13px;
+  }
+  .row {
+    display: flex;
+    gap: 10px;
+  }
+</style>
+
+<script define:vars={{ home: withBase('/') }}>
+  // Plain script (define:vars): mirrors encodeJD in src/scripts/tailor.ts.
+  const form = document.querySelector('[data-lb]');
+  const out = document.querySelector('[data-lb-out]');
+  const open = document.querySelector('[data-lb-open]');
+  const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  async function encode(text) {
+    const raw = new TextEncoder().encode(text.slice(0, 6000));
+    if (typeof CompressionStream === 'undefined') return 'u' + b64url(raw);
+    const s = new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    return 'z' + b64url(new Uint8Array(await new Response(s).arrayBuffer()));
+  }
+  async function build() {
+    const f = new FormData(form);
+    const u = new URL(home, location.origin);
+    const company = String(f.get('for') || '').trim();
+    const role = String(f.get('role') || '');
+    const jd = String(f.get('jd') || '').trim();
+    if (company) u.searchParams.set('for', company);
+    if (role) u.searchParams.set('role', role);
+    if (jd) {
+      u.searchParams.set('fit', await encode(jd));
+      u.hash = 'fit';
+    }
+    out.textContent = u.toString();
+    open.href = u.toString();
+  }
+  form.addEventListener('input', build);
+  build();
+  document.querySelector('[data-lb-copy]').addEventListener('click', async (e) => {
+    await navigator.clipboard.writeText(out.textContent);
+    e.currentTarget.textContent = 'Copied ✓';
+    setTimeout(() => (e.currentTarget.textContent = 'Copy link'), 1800);
+  });
+</script>

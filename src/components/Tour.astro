@@ -1,0 +1,155 @@
+---
+// The 60-second guided tour. Each step spotlights part of the page.
+const steps = [
+  { sel: '.hero .facts', title: 'The essentials', text: 'Current role, location, experience and education. Everything a recruiter checks first, on the first screen.' },
+  { sel: '#experience .section-head', title: 'Service record', text: 'Every role, newest first. Open any row for what I shipped there and the stack I used.' },
+  { sel: '#work .file', title: 'Case files', text: 'Four projects, each with the problem, what I built and the number that moved. Two of them you can play, and each has a “how it works” diagram.' },
+  { sel: '#fit .fit', title: 'Hiring? Run the fit check', text: 'Paste a job description for an honest fit report: skills with proof, gaps, and a one-page PDF you can share.' },
+  { sel: '#answers .deck', title: 'Interview answers', text: 'Common screening questions, answered ahead of time with real projects, in Situation, Task, Action, Result form.' },
+  { sel: '#play .arcade', title: 'Take a break', text: 'An arcade game. Every intel file you collect is a true fact about me.' },
+  { sel: '#contact .grid', title: 'Let’s talk', text: 'Email me, grab the résumé, or ask the chat in the corner anything about my work. Thanks for touring!' },
+];
+---
+<div class="tour" data-tour data-steps={JSON.stringify(steps)} hidden>
+  <div class="tour-spot" data-tour-spot aria-hidden="true"></div>
+  <div class="tour-card" role="dialog" aria-modal="false" aria-labelledby="tour-title" data-tour-card>
+    <div class="tour-bar"><i data-tour-progress></i></div>
+    <p class="tour-k mono"><span data-tour-n>1</span> / {steps.length} · 60-second tour</p>
+    <h2 id="tour-title" data-tour-title></h2>
+    <p class="tour-text" data-tour-text></p>
+    <div class="tour-ctl">
+      <button type="button" class="tour-btn ghost" data-tour-voice aria-pressed="false" title="Read each step aloud">Narrate: off</button>
+      <span class="tour-sp"></span>
+      <button type="button" class="tour-btn ghost" data-tour-back>Back</button>
+      <button type="button" class="tour-btn" data-tour-next>Next</button>
+      <button type="button" class="tour-x" data-tour-exit aria-label="End tour">×</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .tour {
+    position: fixed;
+    inset: 0;
+    z-index: 250;
+    pointer-events: none;
+  }
+  .tour[hidden] {
+    display: none;
+  }
+  .tour-spot {
+    position: fixed;
+    border-radius: 6px;
+    box-shadow: 0 0 0 9999px rgb(3 5 10 / 0.72);
+    outline: 2px solid var(--holo);
+    outline-offset: 4px;
+    /* Positioned every frame in tour.ts, so no transition (it would trail the scroll). */
+    pointer-events: none;
+  }
+  :global(:root[data-mode='day']) .tour-spot,
+  :global(:root[data-mode='plain']) .tour-spot {
+    box-shadow: 0 0 0 9999px rgb(18 20 28 / 0.55);
+    outline-color: var(--red);
+  }
+  .tour-card {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    width: min(460px, calc(100vw - 24px));
+    transform: translateX(-50%);
+    padding: 18px 20px 14px;
+    border: 1px solid var(--line-strong);
+    border-top: 3px solid var(--red);
+    border-radius: var(--radius-sm);
+    background: var(--bg-elev);
+    color: var(--fg);
+    box-shadow: 0 30px 70px -20px rgb(0 0 0 / 0.8);
+    pointer-events: auto;
+    overflow: hidden;
+  }
+  :global(:root[data-mode='day']) .tour-card {
+    border: 2px solid var(--ink);
+    border-top: 5px solid var(--red);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .tour-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+  }
+  .tour-bar i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--gold);
+  }
+  .tour-k {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .tour-card h2 {
+    margin-top: 4px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 32px;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .tour-text {
+    margin-top: 8px;
+    color: var(--fg-2);
+    line-height: 1.55;
+  }
+  .tour-ctl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .tour-sp {
+    flex: 1;
+  }
+  .tour-btn {
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 3px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .tour-btn.ghost {
+    background: transparent;
+    color: var(--fg-2);
+    border: 1px solid var(--line-strong);
+    font-weight: 500;
+  }
+  .tour-btn:hover {
+    border-color: var(--red);
+  }
+  [data-tour-voice] {
+    font-size: 12px;
+  }
+  .tour-x {
+    width: 36px;
+    height: 36px;
+    border-radius: 3px;
+    border: 1px solid var(--line-strong);
+    font-size: 20px;
+    line-height: 1;
+    color: var(--muted);
+  }
+  .tour-x:hover {
+    color: var(--fg);
+  }
+</style>
+
+<script>
+  import { initTour } from '../scripts/tour';
+  const el = document.querySelector<HTMLElement>('[data-tour]');
+  if (el) initTour(el);
+</script>

@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import SectionHead from './SectionHead.astro';
-import { caseStudies, sideProjects } from '../data/content';
+import { caseStudies, sideProjects, architectures } from '../data/content';
 
 // Case files with a playable demo (see CaseDemos.astro).
 const demos: Record<string, { id: string; label: string; note: string }> = {
@@ -64,6 +64,30 @@ const demos: Record<string, { id: string; label: string; note: string }> = {
               </div>
             </dl>
           </div>
+
+          {architectures[c.slug] && (
+            <div class="arch" data-arch>
+              <div class="arch-head">
+                <p class="mono arch-k">How it works</p>
+                <button class="arch-play mono" type="button" data-arch-play>
+                  <span class="tri" aria-hidden="true"></span><span data-arch-label>Play the flow</span>
+                </button>
+              </div>
+              <ol class="arch-steps">
+                {architectures[c.slug].map((s, j) => (
+                  <li>
+                    <button class="node" type="button" data-arch-step={j} aria-pressed={j === 0 ? 'true' : 'false'}>
+                      <span class="node-n mono">{String(j + 1).padStart(2, '0')}</span>
+                      <span class="node-l">{s.label}</span>
+                      <span class="node-s mono">{s.sub}</span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+              <p class="arch-note" aria-live="polite" data-arch-note>{architectures[c.slug][0].note}</p>
+              <script type="application/json" data-arch-notes set:html={JSON.stringify(architectures[c.slug].map((s) => s.note))} />
+            </div>
+          )}
 
           <div class="f-foot">
             <ul class="stack mono" aria-label="Stack">
@@ -291,6 +315,143 @@ const demos: Record<string, { id: string; label: string; note: string }> = {
     color: var(--red);
   }
 
+  /* How it works */
+  .arch {
+    margin: 0 clamp(20px, 3vw, 32px) clamp(20px, 3vw, 28px);
+    padding: 18px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 2px;
+    background: var(--bg-sunken);
+  }
+  .arch-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .arch-k {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--holo);
+  }
+  :global(:root[data-mode='day']) .arch-k,
+  :global(:root[data-mode='plain']) .arch-k {
+    color: var(--red);
+  }
+  .arch-play {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg);
+  }
+  .arch-play:hover {
+    border-color: var(--red);
+  }
+  .tri {
+    width: 0;
+    height: 0;
+    border-left: 8px solid var(--red);
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+  }
+  .arch-play.playing .tri {
+    width: 8px;
+    height: 10px;
+    border: 0;
+    border-left: 3px solid var(--red);
+    border-right: 3px solid var(--red);
+  }
+  .arch-steps {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+    position: relative;
+  }
+  .arch-steps li {
+    position: relative;
+  }
+  .arch-steps li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -14px;
+    width: 14px;
+    height: 2px;
+    background: var(--line-strong);
+  }
+  .arch-steps li.passed:not(:last-child)::after {
+    background: var(--holo);
+    box-shadow: 0 0 8px var(--holo);
+  }
+  .node {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    padding: 12px;
+    text-align: left;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    background: var(--bg-elev);
+    transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease), transform 0.25s var(--ease);
+  }
+  .node:hover {
+    border-color: var(--fg-2);
+  }
+  .node[aria-pressed='true'] {
+    border-color: var(--holo);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--holo) 25%, transparent), 0 0 24px -6px var(--holo);
+    transform: translateY(-2px);
+  }
+  :global(:root[data-mode='day']) .node[aria-pressed='true'] {
+    border-color: var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .node-n {
+    font-size: 10.5px;
+    color: var(--red);
+  }
+  .node-l {
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .node-s {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+  .arch-note {
+    margin-top: 14px;
+    min-height: 3em;
+    color: var(--fg-2);
+    line-height: 1.55;
+  }
+  @media (max-width: 760px) {
+    .arch-steps {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .arch-steps li:not(:last-child)::after {
+      top: auto;
+      bottom: -10px;
+      right: auto;
+      left: 22px;
+      width: 2px;
+      height: 10px;
+    }
+  }
+
   .f-foot {
     display: flex;
     flex-wrap: wrap;
@@ -406,3 +567,46 @@ const demos: Record<string, { id: string; label: string; note: string }> = {
     }
   }
 </style>
+
+<script>
+  // "How it works": click a step, or play the whole flow.
+  document.querySelectorAll<HTMLElement>('[data-arch]').forEach((arch) => {
+    const nodes = Array.from(arch.querySelectorAll<HTMLButtonElement>('[data-arch-step]'));
+    const notes = JSON.parse(arch.querySelector('[data-arch-notes]')!.textContent || '[]') as string[];
+    const note = arch.querySelector('[data-arch-note]')!;
+    const play = arch.querySelector<HTMLButtonElement>('[data-arch-play]')!;
+    const label = arch.querySelector('[data-arch-label]')!;
+    let timer = 0;
+    const show = (i: number) => {
+      nodes.forEach((n, j) => {
+        n.setAttribute('aria-pressed', String(i === j));
+        n.parentElement!.classList.toggle('passed', j < i);
+      });
+      note.textContent = notes[i];
+    };
+    const stop = () => {
+      clearInterval(timer);
+      timer = 0;
+      play.classList.remove('playing');
+      label.textContent = 'Play the flow';
+    };
+    nodes.forEach((n, i) =>
+      n.addEventListener('click', () => {
+        stop();
+        show(i);
+      }),
+    );
+    play.addEventListener('click', () => {
+      if (timer) return stop();
+      let i = 0;
+      show(0);
+      play.classList.add('playing');
+      label.textContent = 'Pause';
+      timer = window.setInterval(() => {
+        i++;
+        if (i >= nodes.length) return stop();
+        show(i);
+      }, 2200);
+    });
+  });
+</script>

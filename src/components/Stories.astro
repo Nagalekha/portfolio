@@ -1,0 +1,258 @@
+---
+import SectionHead from './SectionHead.astro';
+import Icon from './Icon.astro';
+import { stories } from '../data/content';
+const steps = [
+  ['situation', 'Situation'],
+  ['task', 'Task'],
+  ['action', 'Action'],
+  ['result', 'Result'],
+] as const;
+---
+<section class="section" id="answers" aria-labelledby="answers-title">
+  <div class="container">
+    <SectionHead num="06" label="Interview answers" id="answers">
+      <Fragment slot="title">Ask me a <em>behavioral question.</em></Fragment>
+      <p class="lede">
+        The screening questions, answered ahead of time in Situation, Task, Action, Result form. Every answer is a real project you can read about on this page.
+      </p>
+    </SectionHead>
+
+    <div class="deck" data-deck>
+      <div class="qs" role="tablist" aria-label="Questions" aria-orientation="vertical">
+        {stories.map((s, i) => (
+          <button
+            class="q"
+            role="tab"
+            id={`q-${i}`}
+            aria-controls={`a-${i}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+            type="button">
+            <span class="q-n mono">Q{i + 1}</span>
+            <span class="q-t">{s.q}</span>
+          </button>
+        ))}
+      </div>
+
+      {stories.map((s, i) => (
+        <article class="a" role="tabpanel" id={`a-${i}`} aria-labelledby={`q-${i}`} hidden={i !== 0} data-story={i}>
+          <header class="a-head">
+            <p class="mono a-k">Answer {i + 1} of {stories.length}</p>
+            <h3>{s.q}</h3>
+            <ul class="a-tags mono">{s.tags.map((t) => <li>{t}</li>)}</ul>
+          </header>
+          <ol class="star">
+            {steps.map(([k, label]) => (
+              <li class={`st st-${k}`}>
+                <span class="st-l"><b>{label[0]}</b>{label.slice(1)}</span>
+                <p>{s[k]}</p>
+              </li>
+            ))}
+          </ol>
+          <footer class="a-foot">
+            <a class="arrow-link" href={s.link}>Read the case file <Icon name="arrow-right" /></a>
+            <button class="arrow-link" type="button" data-story-copy>Copy this answer</button>
+          </footer>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .deck {
+    display: grid;
+    gap: 18px;
+  }
+  @media (min-width: 960px) {
+    .deck {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: start;
+    }
+  }
+  .qs {
+    display: grid;
+    border-top: 2px solid var(--fg);
+  }
+  .q {
+    display: flex;
+    gap: 14px;
+    align-items: baseline;
+    padding: 16px 6px;
+    border-bottom: 1px solid var(--line-strong);
+    text-align: left;
+    color: var(--fg-2);
+    font-size: 16px;
+    line-height: 1.4;
+    transition: color 0.2s var(--ease), background-color 0.2s var(--ease), padding 0.25s var(--ease);
+  }
+  .q:hover {
+    color: var(--fg);
+  }
+  .q[aria-selected='true'] {
+    color: var(--fg);
+    font-weight: 600;
+    padding-left: 14px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--red) 14%, transparent), transparent);
+    box-shadow: inset 3px 0 0 var(--red);
+  }
+  .q-n {
+    flex: none;
+    font-size: 11.5px;
+    color: var(--red);
+  }
+  .a {
+    padding: clamp(20px, 3vw, 32px);
+    background: var(--bg-elev);
+    border: 1px solid var(--line-strong);
+    border-top: 3px solid var(--red);
+    border-radius: var(--radius-sm);
+  }
+  :global(:root[data-mode='day']) .a {
+    border: 2px solid var(--ink);
+    border-top: 5px solid var(--red);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .a:not([hidden]) {
+    animation: a-in 0.4s var(--ease);
+  }
+  @keyframes a-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  .a-k {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .a-head h3 {
+    margin-top: 6px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(30px, 3.2vw, 42px);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .a-tags {
+    list-style: none;
+    padding: 0;
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11px;
+  }
+  .a-tags li {
+    padding: 4px 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    color: var(--fg-2);
+  }
+  .star {
+    list-style: none;
+    padding: 0;
+    margin-top: 22px;
+    display: grid;
+    gap: 0;
+  }
+  .st {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 16px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  .a:not([hidden]) .st {
+    animation: a-in 0.45s var(--ease) both;
+  }
+  .a:not([hidden]) .st:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .a:not([hidden]) .st:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  .a:not([hidden]) .st:nth-child(4) {
+    animation-delay: 0.24s;
+  }
+  .st-l {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-top: 3px;
+  }
+  .st-l b {
+    color: var(--red);
+    font-size: 15px;
+  }
+  .st p {
+    color: var(--fg-2);
+    line-height: 1.6;
+  }
+  .st-result p {
+    color: var(--fg);
+    font-weight: 500;
+  }
+  @media (max-width: 560px) {
+    .st {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+  }
+  .a-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    margin-top: 10px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+</style>
+
+<script>
+  const deck = document.querySelector<HTMLElement>('[data-deck]');
+  if (deck) {
+    const tabs = Array.from(deck.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panels = Array.from(deck.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+    const select = (i: number, focus = false) => {
+      tabs.forEach((t, j) => {
+        t.setAttribute('aria-selected', String(i === j));
+        t.tabIndex = i === j ? 0 : -1;
+      });
+      panels.forEach((p, j) => (p.hidden = i !== j));
+      if (focus) tabs[i].focus();
+      if (innerWidth < 960) panels[i].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        const k = e.key;
+        if (k === 'ArrowDown' || k === 'ArrowRight') select((i + 1) % tabs.length, true);
+        else if (k === 'ArrowUp' || k === 'ArrowLeft') select((i - 1 + tabs.length) % tabs.length, true);
+        else return;
+        e.preventDefault();
+      });
+    });
+    panels.forEach((p) =>
+      p.querySelector('[data-story-copy]')?.addEventListener('click', async (e) => {
+        const btn = e.currentTarget as HTMLButtonElement;
+        const q = p.querySelector('h3')!.textContent;
+        const body = Array.from(p.querySelectorAll('.st'))
+          .map((st) => `${st.querySelector('.st-l')!.textContent}: ${st.querySelector('p')!.textContent}`)
+          .join('\n');
+        try {
+          await navigator.clipboard.writeText(`${q}\n\n${body}\n\n— Nagalekha Ramesh, ${location.origin}${location.pathname}`);
+          btn.textContent = 'Copied ✓';
+        } catch {
+          btn.textContent = 'Copy failed';
+        }
+        setTimeout(() => (btn.textContent = 'Copy this answer'), 2000);
+      }),
+    );
+  }
+</script>

@@ -1,12 +1,12 @@
 ---
 import Icon from './Icon.astro';
-import { hero, site, socials } from '../data/content';
+import { hero, site, socials, roles } from '../data/content';
 
 const linkedin = socials.find((s) => s.label === 'LinkedIn')!;
 const github = socials.find((s) => s.label === 'GitHub')!;
 const [first, last] = site.name.split(' ');
 ---
-<section class="hero" id="top" aria-labelledby="hero-title">
+<section class="hero" id="top" aria-labelledby="hero-title" data-roles={JSON.stringify(roles)}>
   <div class="hero-fx themed-only" aria-hidden="true">
     <span class="glow g1"></span><span class="glow g2"></span>
     <span class="flare"></span>
@@ -43,6 +43,10 @@ const [first, last] = site.name.split(' ');
       </div>
 
       <div class="brief" data-hero-in>
+        <div class="for-note" data-for-note hidden>
+          <p class="mono fn-k"><span class="fn-dot" aria-hidden="true"></span>Prepared for <b data-for-company></b><span data-for-role></span></p>
+          <p class="fn-pitch" data-for-pitch hidden></p>
+        </div>
         <p class="alias">{hero.alias}</p>
         <p class="intro" set:html={hero.intro} />
         <div class="ctas">
@@ -63,6 +67,7 @@ const [first, last] = site.name.split(' ');
           <span>Hiring?</span>
           <a href="#fit">Run the fit check <Icon name="arrow-right" /></a>
           <button type="button" data-ask-open>Ask about me <Icon name="arrow-right" /></button>
+          <button type="button" data-tour-start>60-second tour <Icon name="arrow-right" /></button>
         </p>
       </div>
     </div>

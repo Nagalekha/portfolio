@@ -1,0 +1,143 @@
+---
+import { live } from '../data/live';
+const items = [
+  live.push && { k: 'Last shipped', t: `${live.push.repo.split('/')[1]}: ${live.push.message}`, href: live.push.url, at: live.push.at },
+  live.pr && { k: 'Latest merged PR', t: `${live.pr.title} (${live.pr.repo.split('/')[1]})`, href: live.pr.url, at: live.pr.at },
+  live.post && { k: 'Latest post', t: live.post.title, href: live.post.url, at: live.post.at },
+].filter(Boolean) as { k: string; t: string; href: string; at: string }[];
+---
+{items.length > 0 && (
+  <aside class="live-strip" aria-label="Recent activity">
+    <div class="container ls-inner">
+      <span class="ls-badge mono"><span class="ls-dot" aria-hidden="true"></span>Live</span>
+      <ul class="ls-items">
+        {items.map((it) => (
+          <li>
+            <span class="ls-k mono">{it.k}</span>
+            <a href={it.href} target="_blank" rel="noopener">{it.t}</a>
+            {it.at && <time class="ls-at mono" datetime={it.at} data-ago>{it.at.slice(0, 10)}</time>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </aside>
+)}
+
+<style>
+  .live-strip {
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-sunken);
+  }
+  :global(:root[data-mode='day']) .live-strip {
+    border-top: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+  }
+  .ls-inner {
+    display: flex;
+    align-items: center;
+    gap: 14px 22px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  .ls-badge {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 9px;
+    border: 1px solid var(--ok);
+    color: var(--ok);
+    border-radius: 2px;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .ls-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ok);
+    animation: ls-pulse 1.8s infinite;
+  }
+  @keyframes ls-pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 70%, transparent);
+    }
+    70% {
+      box-shadow: 0 0 0 8px transparent;
+    }
+  }
+  .ls-items {
+    list-style: none;
+    padding: 0;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    gap: 8px 28px;
+  }
+  .ls-items li {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 440px;
+    font-size: 13.5px;
+  }
+  .ls-k {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    flex: none;
+  }
+  .ls-items a {
+    color: var(--fg);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ls-items a:hover {
+    color: var(--red);
+  }
+  .ls-at {
+    flex: none;
+    font-size: 11px;
+    color: var(--gold);
+  }
+  :global(:root[data-mode='day']) .ls-at,
+  :global(:root[data-mode='plain']) .ls-at {
+    color: var(--red);
+  }
+  @media (max-width: 760px) {
+    .ls-inner {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+    .ls-items {
+      flex-direction: column;
+      width: 100%;
+    }
+    .ls-items li {
+      max-width: 100%;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .ls-items a {
+      white-space: normal;
+    }
+  }
+</style>
+
+<script>
+  // Relative times, computed in the browser so they stay right between daily builds.
+  const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+  document.querySelectorAll<HTMLTimeElement>('[data-ago]').forEach((el) => {
+    const s = (Date.now() - new Date(el.dateTime).getTime()) / 1000;
+    if (!isFinite(s)) return;
+    const [v, u]: [number, Intl.RelativeTimeFormatUnit] =
+      s < 3600 ? [Math.round(s / 60), 'minute'] : s < 86400 ? [Math.round(s / 3600), 'hour'] : s < 2592000 ? [Math.round(s / 86400), 'day'] : [Math.round(s / 2592000), 'month'];
+    el.textContent = rtf.format(-Math.max(1, v), u);
+  });
+</script>

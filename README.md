@@ -39,9 +39,22 @@ The redesign borrows the habits that the most-referenced developer portfolios sh
    - **Fit check:** a recruiter pastes a job description and gets a fit score, skills backed by links to real work, honest gaps, the most relevant experience and a summary to copy. It runs entirely in the browser (`src/data/skills.ts`, `src/scripts/fitcheck.ts`).
    - **Playable case studies:** the Ticketdude check-in race (spreadsheet vs. scanner, timed) and the incident war room, a grounded-answer demo on sample incidents (`src/scripts/demos.ts`).
    - **Ask about me:** a chat panel that answers from the site's own content with numbered sources. It runs entirely in the browser (BM25 retrieval over a knowledge base built from `content.ts`), so it's free: no API, no server, no keys.
+   - **One-page PDF:** the fit report turns into a print-ready one-pager (skills this role asks for, most relevant work, experience, education). The report can also be shared as a link: the job description travels compressed in `?fit=`.
+   - **Interview answers:** five behavioral questions answered in STAR form, each tied to a real case file (`stories` in `content.ts`).
+   - **How it works:** step-through architecture diagrams on three case files, with a "Play the flow" button (`architectures` in `content.ts`).
+   - **60-second tour:** a guided spotlight through the page, with optional narration from the browser's built-in voice.
+   - **Live proof:** a strip under the hero with the latest GitHub push, merged PR and Substack post. It's fetched at build time (`src/data/live.ts`), and the workflow rebuilds daily to keep it fresh. If nothing loads, the strip hides. (GitHub pauses scheduled workflows after 60 days without a push; re-enable it in the Actions tab.)
+
+### Tailored links
+
+Add `?for=Company&role=sre` to the URL and the page greets that company, adds a one-line pitch, and reorders the case files and skill panels for the role. Roles are `sre`, `ai`, `fullstack`, `frontend` and `backend` (`roles` in `content.ts`). Build links at **`/portfolio/links/`**: a private, unlisted page (noindex) where you type the company, pick the role and optionally paste the job post to pre-fill the fit report.
+
+### Booking
+
+Set `site.booking` in `content.ts` to a free Cal.com (or Calendly) link and a "Book a 15-minute chat" button appears in Contact, opening the scheduler in a dialog. Leave it empty to hide it. Visitors outside Boston also see your local time converted to theirs.
 
 To add a profile photo, save it as `src/assets/profile.jpg` (or .png/.webp) and it appears on the hero ID card in About.
-8. **Fast and accessible by default.** Static HTML that paints instantly (the 3D scene and motion load afterwards), a skip link, visible focus rings, semantic landmarks, native `<details>` and `<dialog>`, and respect for `prefers-reduced-motion`. The page works fully without JavaScript.
+9. **Fast and accessible by default.** Static HTML that paints instantly (the 3D scene and motion load afterwards), a skip link, visible focus rings, semantic landmarks, native `<details>` and `<dialog>`, and respect for `prefers-reduced-motion`. The page works fully without JavaScript.
 
 ## Deploying
 

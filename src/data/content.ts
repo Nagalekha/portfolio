@@ -20,6 +20,10 @@ export const site = {
   timezone: 'America/New_York',
   email: 'nagalekha2009@gmail.com',
   resume: withBase('/Nagalekha_Ramesh_Resume.pdf'),
+  /** Cal.com (free) booking link, e.g. 'https://cal.com/your-name/15min'. Leave empty to hide the button. */
+  booking: '',
+  github: 'Nagalekha',
+  substackFeed: 'https://nagalekharamesh.substack.com/feed',
   title: 'Nagalekha Ramesh: Software Engineer',
   description:
     'Software engineer in Boston. Site Reliability Engineer at SS&C building AI tools for incident response, co-founder of Ticketdude (100K+ tickets sold), MS Software Engineering at Northeastern.',
@@ -567,6 +571,7 @@ export const nav = [
   { id: 'work', label: 'Projects' },
   { id: 'play', label: 'Play' },
   { id: 'fit', label: 'Fit check' },
+  { id: 'answers', label: 'Answers' },
   { id: 'open-source', label: 'Open source' },
   { id: 'writing', label: 'Writing' },
   { id: 'about', label: 'About' },
@@ -647,3 +652,120 @@ export const intel = [
   { tag: 'Open source', title: 'Fixes people use', text: 'I send small, well-tested PRs to projects like Hover Zoom+, Qiskit and NiceGUI. Five are merged so far.' },
   { tag: 'Off duty', title: 'Writer, dancer, artist', text: 'I publish a tech post on Substack every day, co-authored research at IEEE CONECCT 2021, and dance and make art when I’m not coding.' },
 ];
+
+/**
+ * Tailored links: add ?for=Company&role=sre to the URL you send with an application.
+ * The hero greets that company and the page leads with the most relevant work.
+ */
+export const roles: Record<
+  string,
+  { label: string; pitch: string; work: string[]; skills: ElementKey[] }
+> = {
+  sre: {
+    label: 'Site reliability',
+    pitch: 'I’m an SRE at SS&C: I automate toil away and built the AI assistant our engineers use in live war rooms.',
+    work: ['sre-automation', 'incident-assistant', 'ticketdude', 'coe-advising-bot'],
+    skills: ['air', 'fire', 'earth', 'water'],
+  },
+  ai: {
+    label: 'AI engineering',
+    pitch: 'I ship grounded AI tools to production: a RAG assistant used in live incidents and a 24/7 advising bot for 6K+ students.',
+    work: ['incident-assistant', 'coe-advising-bot', 'ticketdude', 'sre-automation'],
+    skills: ['fire', 'earth', 'air', 'water'],
+  },
+  fullstack: {
+    label: 'Full-stack',
+    pitch: 'I co-founded and built Ticketdude end to end, from payments to check-in apps, and it has sold 100K+ tickets.',
+    work: ['ticketdude', 'coe-advising-bot', 'incident-assistant', 'sre-automation'],
+    skills: ['water', 'earth', 'fire', 'air'],
+  },
+  frontend: {
+    label: 'Frontend',
+    pitch: 'I build interfaces people use under pressure: check-in apps at a crowded door and a React library adopted by every team at Gupshup.',
+    work: ['ticketdude', 'coe-advising-bot', 'incident-assistant', 'sre-automation'],
+    skills: ['water', 'earth', 'fire', 'air'],
+  },
+  backend: {
+    label: 'Backend',
+    pitch: 'I build the systems underneath: 100K+ ticket transactions at Ticketdude and APIs that went from 60 seconds to 1 millisecond.',
+    work: ['ticketdude', 'sre-automation', 'incident-assistant', 'coe-advising-bot'],
+    skills: ['earth', 'air', 'fire', 'water'],
+  },
+};
+
+/**
+ * Behavioral interview answers in STAR form. Facts only: every line comes from the
+ * case files and experience above. Add your own stories here (failure, conflict, ...).
+ */
+export const stories = [
+  {
+    q: 'Tell me about something you built from zero.',
+    tags: ['Ownership', 'Product'],
+    situation: 'Event organizers were checking in 2,000 people with spreadsheets, printouts and manual lookups. It took five hours.',
+    task: 'As co-founder and tech lead of Ticketdude, I owned the platform: sales, check-in and reporting.',
+    action: 'I stood at the registration desk and watched where people got stuck. Then we built cross-platform check-in (Flutter and a React PWA) with real-time ticket validation, on Django, Celery and Redis, with secure payments and live notifications.',
+    result: 'Check-in for a 2,000-person event went from 5 hours to 30 minutes. The platform has sold 100K+ tickets, reached six-figure ARR, and is used at Duke and Northeastern.',
+    link: '#ticketdude',
+  },
+  {
+    q: 'Tell me about a time you reduced a risk nobody had asked you to fix.',
+    tags: ['AI', 'Security', 'Judgment'],
+    situation: 'During incidents at SS&C, engineers dug through ServiceNow by hand to find similar past issues, and some were pasting sensitive infrastructure details into public chatbots.',
+    task: 'Give the team a fast, safe way to ask “have we seen this before?” without data leaving the company.',
+    action: 'I built a RAG assistant over 10K+ ServiceNow incidents with LangChain, Amazon Bedrock (Claude) and Chroma, and constrained answers to retrieved context only, so it cites real incidents instead of guessing.',
+    result: '15+ engineers adopted it in live war rooms. Mean time to resolution dropped 30%, and it replaced insecure ChatGPT use.',
+    link: '#incident-assistant',
+  },
+  {
+    q: 'Describe a build-versus-buy decision you made.',
+    tags: ['Architecture', 'Decision making'],
+    situation: 'Northeastern’s graduate advisors kept answering the same questions, and the vendor chatbots we evaluated fell short on scalability, data handling and workflow customization.',
+    task: 'Find a way to answer routine questions around the clock without giving up control of student data and workflows.',
+    action: 'After the vendor evaluation, I led the architecture of a custom in-house bot: guided conversational flows on top of the internal knowledge base and student-services workflows, built with Flask, JavaScript and an LLM.',
+    result: 'It’s embedded in the advising website and answers a large share of questions on its own, 24/7, for 6K+ graduate students, so advisors can focus on the hard ones.',
+    link: '#coe-advising-bot',
+  },
+  {
+    q: 'Tell me about a time you automated repetitive work.',
+    tags: ['Reliability', 'Automation'],
+    situation: 'At SS&C, every Akamai cache purge needed a manual change request, which was slow and error-prone.',
+    task: 'Take this operations work off the SRE team’s plate without losing the change-management trail.',
+    action: 'I built a full-stack Flask app with async workers that purges the cache and files the ServiceNow change request automatically.',
+    result: 'About 95% less manual SRE effort across the Intralinks platform.',
+    link: '#sre-automation',
+  },
+  {
+    q: 'Walk me through a performance problem you solved.',
+    tags: ['Performance', 'Backend'],
+    situation: 'Capacity-planning queries at SS&C took about a minute to return, which kept the metrics locked inside one team.',
+    task: 'Make the data fast enough that other teams could use it.',
+    action: 'I designed a cron-based aggregation layer that precomputes the numbers, and served them through cached wrapper APIs.',
+    result: 'Queries went from about 60 seconds to about 1 millisecond, and other teams now use the metrics for their own planning.',
+    link: '#sre-automation',
+  },
+];
+
+/** "How it works" diagrams on the case files: one step per stage of the system. */
+export const architectures: Record<string, { label: string; sub: string; note: string }[]> = {
+  'incident-assistant': [
+    { label: 'Question', sub: 'Engineer in a war room', note: 'An engineer describes the incident in plain words: symptoms, service, error.' },
+    { label: 'Search', sub: 'Chroma · 10K+ incidents', note: 'The question is matched by meaning against 10K+ past ServiceNow incidents in a Chroma vector store.' },
+    { label: 'Context', sub: 'Top matching tickets', note: 'Only the closest past incidents are passed on. Nothing else reaches the model.' },
+    { label: 'Answer', sub: 'Bedrock (Claude) · LangChain', note: 'Claude on Amazon Bedrock answers from that context only, so it doesn’t guess, and the data stays inside the company.' },
+    { label: 'Citations', sub: 'Flask UI', note: 'The answer links the real incidents it came from, so engineers can check before acting.' },
+  ],
+  ticketdude: [
+    { label: 'Buy', sub: 'Secure payments', note: 'Attendees buy tickets online with secure payments.' },
+    { label: 'Backend', sub: 'Django · Celery · Redis', note: 'Django handles orders and auth; Celery and Redis run background jobs and real-time notifications.' },
+    { label: 'Check-in', sub: 'Flutter · React PWA', note: 'At the door, staff use the cross-platform check-in app on any phone or laptop.' },
+    { label: 'Validate', sub: 'Real time', note: 'Tickets are validated in real time as guests arrive.' },
+    { label: 'Report', sub: 'Live dashboards', note: 'Organizers watch arrivals live and get reports after the event, with ~95% less manual tracking.' },
+  ],
+  'sre-automation': [
+    { label: 'Request', sub: 'Self-serve UI', note: 'An engineer asks for a cache purge in a simple web app instead of filing paperwork.' },
+    { label: 'Flask app', sub: 'Async workers', note: 'The Flask backend hands the job to async workers so nobody waits on a page.' },
+    { label: 'Purge', sub: 'Akamai', note: 'The worker purges the Akamai cache.' },
+    { label: 'Change record', sub: 'ServiceNow API', note: 'It files the ServiceNow change request automatically, so the audit trail stays complete.' },
+    { label: 'Done', sub: '95% less toil', note: 'What used to be a manual chore takes no SRE time at all.' },
+  ],
+};

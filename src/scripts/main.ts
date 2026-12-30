@@ -1,6 +1,8 @@
 /**
  * Small, dependency-free enhancements. The page is fully usable without them.
  */
+import { initTailor } from './tailor';
+
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
 const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) =>
   Array.from(root.querySelectorAll<T>(sel));
@@ -229,6 +231,8 @@ if (palette) {
       document.dispatchEvent(new CustomEvent('fun:confetti'));
     } else if (action === 'demo' && value) {
       setTimeout(() => document.querySelector<HTMLButtonElement>(`[data-demo-open="${value}"]`)?.click(), 50);
+    } else if (action === 'tour') {
+      setTimeout(() => document.dispatchEvent(new CustomEvent('tour:open')), 50);
     } else if (action === 'ask') {
       setTimeout(() => document.dispatchEvent(new CustomEvent('ask:open')), 50);
     } else if (action === 'achievements') {
@@ -284,6 +288,9 @@ if (matchMedia('(hover: hover)').matches) {
     });
   });
 }
+
+/* Tailored links (?for=Company&role=sre) */
+initTailor();
 
 /* Fun layer: achievements, confetti, fun facts, easter eggs */
 const fun = import('./play');

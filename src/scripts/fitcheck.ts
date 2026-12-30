@@ -4,11 +4,20 @@
  */
 import { Index, esc } from './retrieve';
 import { unlock, pow } from './play';
+import { encodeJD, decodeJD, linkWith } from './tailor';
 
 type Ev = { t: string; h: string; s: string };
 type Skill = { n: string; g: string; f: string; near: string[]; ev: Ev[] };
 type Doc = { t: string; h: string; s: string };
-type Data = { skills: Skill[]; docs: Doc[]; email: string; name: string };
+type CV = {
+  role: string;
+  location: string;
+  intro: string;
+  jobs: { role: string; company: string; period: string; summary: string }[];
+  edu: { degree: string; school: string; period: string; detail: string }[];
+  links: { label: string; href: string }[];
+};
+type Data = { skills: Skill[]; docs: Doc[]; email: string; name: string; cv: CV };
 
 const START = new Date(2020, 8, 1); // first engineering job, Sep 2020
 
@@ -37,7 +46,19 @@ export function initFit(root: HTMLElement) {
     run();
   });
 
-  function run() {
+  // Shared report: ?fit=<compressed job description>
+  const shared = new URLSearchParams(location.search).get('fit');
+  if (shared) {
+    decodeJD(shared).then((text) => {
+      if (!text) return;
+      jd.value = text;
+      count.textContent = `${words()} words`;
+      run(true);
+      setTimeout(() => root.closest('section')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 900);
+    });
+  }
+
+  function run(fromLink = false) {
     const text = jd.value.trim();
     if (words() < 8) {
       jd.focus();
@@ -96,7 +117,7 @@ export function initFit(root: HTMLElement) {
 
     const top = index.search(text, 5);
 
-    const title = (text.split('\n').find((l) => l.trim().length > 3) || 'this role').trim().slice(0, 80);
+    const title = roleTitle(text);
     const summary = [
       `${data.name}: fit check for "${title}"`,
       `Fit: ${score}% (${verdict.toLowerCase()}) · ${matched.length} of ${found.size} listed skills backed by shipped work`,
@@ -105,7 +126,7 @@ export function initFit(root: HTMLElement) {
         ? `Gaps: ${gaps.map((g) => g.s.n + (g.near.length ? ` (transferable: ${g.near.map((x) => x.n).join(', ')})` : '')).join('; ')}`
         : 'Gaps: none of the listed skills',
       `Experience: ${years}+ years (SRE at SS&C Technologies; co-founder of Ticketdude; Gupshup; DotGo). MS Software Engineering, Northeastern.`,
-      top.length ? `Most relevant: ${top.slice(0, 3).map((h) => h.doc.s.replace(/^At [^:]+: /, '')).join(' | ')}` : '',
+      top.length ? `Most relevant: ${top.slice(0, 3).map((h) => tidy(h.doc.s)).join(' | ')}` : '',
       `Portfolio: ${location.origin}${location.pathname} · Email: ${data.email}`,
     ]
       .filter(Boolean)
@@ -172,6 +193,8 @@ export function initFit(root: HTMLElement) {
 
       <div class="fr-actions">
         <button class="btn btn-primary" type="button" data-fit-copy>Copy summary</button>
+        <button class="btn" type="button" data-fit-share>Share this report</button>
+        <button class="btn" type="button" data-fit-pdf>Download one-pager (PDF)</button>
         <a class="btn" href="mailto:${esc(data.email)}?subject=${encodeURIComponent(`Role: ${title}`)}&body=${encodeURIComponent(`Hi Nagalekha,\n\nI ran your fit check for this role and would like to talk.\n\n${summary}\n`)}">Email Nagalekha about this role</a>
       </div>
       <p class="fr-note muted">Skill matching is keyword based, so read it as a quick first pass. Every “proof” links to the work it comes from.</p>
@@ -204,7 +227,119 @@ export function initFit(root: HTMLElement) {
       setTimeout(() => (btn.textContent = 'Copy summary'), 2200);
     });
 
-    if (innerWidth < 1000) report.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    report.querySelector('[data-fit-share]')!.addEventListener('click', async (e) => {
+      const btn = e.currentTarget as HTMLButtonElement;
+      const url = linkWith({ fit: await encodeJD(text) }) + '#fit';
+      try {
+        if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: `Fit report: ${data.name}`, url });
+        else {
+          await navigator.clipboard.writeText(url);
+          btn.textContent = 'Link copied ✓';
+          setTimeout(() => (btn.textContent = 'Share this report'), 2200);
+        }
+      } catch {}
+    });
+
+    report.querySelector('[data-fit-pdf]')!.addEventListener('click', () =>
+      onePager({ title, score, verdict, matched, gaps, top: top.map((h) => h.doc), years }),
+    );
+
+    if (innerWidth < 1000 && !fromLink) report.scrollIntoView({ behavior: 'smooth', block: 'start' });
     unlock('fit');
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* One-page PDF: a print-ready page tailored to this job               */
+/* ------------------------------------------------------------------ */
+type OnePagerInput = {
+  title: string;
+  score: number;
+  verdict: string;
+  matched: Skill[];
+  gaps: { s: Skill; near: Skill[] }[];
+  top: Doc[];
+  years: number;
+};
+
+/** A search chunk as a résumé bullet: no "At X:" prefix, no stat or stack tails. */
+function tidy(s: string) {
+  return s
+    .replace(/^At [^:]+: /, '')
+    .replace(/^Result of ([^:]+): /, '$1: ')
+    .replace(/\s*(?:Key numbers|Stack): .*$/, '')
+    .trim();
+}
+
+/** "Acme · Site Reliability" from a tailored link, else the post's first line. */
+function roleTitle(text: string) {
+  const q = new URLSearchParams(location.search);
+  const company = (q.get('for') || '').replace(/[^\p{L}\p{N} &.'’-]/gu, '').trim().slice(0, 40);
+  const first = (text.split('\n').find((l) => l.trim().length > 3) || 'this role').trim();
+  const line = first.length > 60 ? first.slice(0, 60).replace(/[\s,.;:]+\S*$/, '') + '…' : first;
+  return company ? `${company} · ${line}` : line;
+}
+
+function onePager(this: void, r: OnePagerInput) {
+  const root = document.querySelector<HTMLElement>('[data-fit]')!;
+  const d = JSON.parse(root.dataset.fitData!) as Data;
+  const cv = d.cv;
+  const site = location.origin + location.pathname;
+  const proof = r.matched
+    .slice(0, 8)
+    .map((s) => `<li><b>${esc(s.n)}</b> · ${esc(s.ev[0]?.t || '')}</li>`)
+    .join('');
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>${esc(d.name)}: ${esc(r.title)}</title>
+<style>
+  @page { size: letter; margin: 0.55in; }
+  * { box-sizing: border-box; }
+  body { font: 10.5pt/1.45 -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif; color: #12141c; margin: 0; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #d91e2f; padding-bottom: 8px; }
+  h1 { font-size: 22pt; margin: 0; letter-spacing: .01em; }
+  .role { font-size: 11pt; color: #3c4254; margin: 2px 0 0; }
+  .contact { text-align: right; font-size: 9pt; color: #3c4254; }
+  .for { margin: 12px 0; padding: 8px 12px; background: #f5efe2; border-left: 3px solid #d91e2f; font-size: 10pt; }
+  h2 { font-size: 9pt; letter-spacing: .14em; text-transform: uppercase; color: #d91e2f; margin: 14px 0 6px; }
+  p { margin: 0 0 6px; }
+  ul { margin: 0; padding-left: 16px; }
+  li { margin: 0 0 4px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+  .job { display: flex; justify-content: space-between; gap: 12px; }
+  .muted { color: #6c7186; }
+  footer { margin-top: 14px; padding-top: 8px; border-top: 1px solid #ddd; font-size: 8.5pt; color: #6c7186; }
+</style></head><body>
+<header>
+  <div><h1>${esc(d.name)}</h1><p class="role">${esc(cv.role)} · ${esc(cv.location)}</p></div>
+  <div class="contact">${esc(d.email)}<br>${cv.links.map((l) => esc(l.href.replace(/^https?:\/\/(www\.)?/, ''))).join('<br>')}</div>
+</header>
+<div class="for"><b>Prepared for:</b> ${esc(r.title)} · ${r.matched.length} of ${r.matched.length + r.gaps.length} listed skills backed by shipped work · ${r.years}+ years of experience</div>
+<h2>Summary</h2>
+<p>${esc(cv.intro)}</p>
+<div class="cols">
+  <div><h2>Skills this role asks for</h2><ul>${proof}</ul></div>
+  <div><h2>Most relevant work</h2><ul>${r.top
+    .slice(0, 4)
+    .map((t) => `<li>${esc(tidy(t.s))}</li>`)
+    .join('')}</ul></div>
+</div>
+<h2>Experience</h2>
+${cv.jobs.map((j) => `<div class="job"><span><b>${esc(j.role)}</b>, ${esc(j.company)}: ${esc(j.summary)}</span><span class="muted">${esc(j.period)}</span></div>`).join('')}
+<h2>Education</h2>
+${cv.edu.map((e) => `<div class="job"><span><b>${esc(e.degree)}</b>, ${esc(e.school)} <span class="muted">· ${esc(e.detail)}</span></span><span class="muted">${esc(e.period)}</span></div>`).join('')}
+<footer>Full portfolio, case studies and recommendation letters: ${esc(site)}</footer>
+<script>window.onload = () => { window.print(); };<\/script>
+</body></html>`;
+  const w = window.open('', '_blank');
+  if (!w) {
+    // Pop-up blocked: download the page instead; it prints the same way.
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    a.download = `Nagalekha_Ramesh_${r.title.replace(/[^\w]+/g, '_').slice(0, 40)}.html`;
+    a.click();
+    return;
+  }
+  w.document.open();
+  w.document.write(html);
+  w.document.close();
 }

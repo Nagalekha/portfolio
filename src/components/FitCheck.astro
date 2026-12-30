@@ -3,7 +3,7 @@ import SectionHead from './SectionHead.astro';
 import Icon from './Icon.astro';
 import { knowledge } from '../data/knowledge';
 import { skillDefs } from '../data/skills';
-import { site } from '../data/content';
+import { site, experience, about, hero, socials } from '../data/content';
 
 // Evidence is worked out at build time: for each skill, the places on this site that prove it.
 const rank = { job: 0, role: 1, project: 1, side: 2, oss: 3, skills: 4, education: 5, writing: 6, profile: 7, quote: 8 } as const;
@@ -28,7 +28,16 @@ const skills = skillDefs.map((d) => {
 const docs = knowledge
   .filter((c) => c.kind === 'job' || c.kind === 'project' || c.kind === 'side')
   .map((c) => ({ t: c.title, h: c.href, s: c.text }));
-const data = JSON.stringify({ skills, docs, email: site.email, name: site.name });
+const cv = {
+  role: site.role,
+  location: site.location,
+  intro: hero.intro.replace(/<[^>]+>/g, ''),
+  // Includes Ticketdude: hidden from the Experience list, but it belongs on a résumé page.
+  jobs: experience.filter((j) => !j.hidden || j.founder).map((j) => ({ role: j.role, company: j.company, period: j.period, summary: j.summary })),
+  edu: about.education.map((e) => ({ degree: e.degree, school: e.school, period: e.period, detail: e.detail })),
+  links: socials.filter((s) => s.label === 'LinkedIn' || s.label === 'GitHub').map((s) => ({ label: s.label, href: s.href })),
+};
+const data = JSON.stringify({ skills, docs, email: site.email, name: site.name, cv });
 
 const samples = [
   {

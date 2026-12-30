@@ -7,6 +7,7 @@ const items: Item[] = [
   ...nav.map((n) => ({ group: 'Go to', label: n.label, action: 'goto', value: n.id, hint: 'Section' })),
   { group: 'Go to', label: 'Kind words', action: 'goto', value: 'kind-words', hint: 'Section', keywords: 'testimonials recommendations kind words' },
   ...caseStudies.map((c) => ({ group: 'Projects', label: c.title, action: 'goto', value: c.slug, hint: c.kicker })),
+  { group: 'Actions', label: 'Take the 60-second tour', action: 'tour', value: '1', hint: 'Guided', keywords: 'tour guide walkthrough intro' },
   { group: 'Actions', label: 'Ask about me', action: 'ask', value: '1', hint: 'Chat', keywords: 'chat ai question ask assistant' },
   { group: 'Actions', label: 'Play the check-in race', action: 'demo', value: 'race', hint: 'Ticketdude demo', keywords: 'game demo try ticketdude' },
   { group: 'Actions', label: 'Try the war-room copilot', action: 'demo', value: 'warroom', hint: 'Incident demo', keywords: 'demo try rag incident' },
