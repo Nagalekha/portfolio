@@ -18,8 +18,9 @@ Guardrails:
 - Questions are capped at 500 characters and 6 turns of history.
 - Answers are capped at 1,024 tokens.
 
-The model is `claude-opus-5-6`, which requires 30-day data retention on your
-Anthropic account.
+The model is `claude-haiku-5-5` (change `MODEL` in `src/index.ts` to use another).
+A typical question costs a small fraction of a cent. Set a monthly spend limit in
+your Anthropic Console account if you want a hard cap.
 
 ## Deploy
 
