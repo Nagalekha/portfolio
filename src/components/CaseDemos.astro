@@ -1,0 +1,61 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog class="demo" id="demo-race" aria-labelledby="demo-race-title">
+  <header class="demo-head">
+    <div>
+      <p class="mono demo-k">Field test · Ticketdude</p>
+      <h3 id="demo-race-title">The check-in race</h3>
+    </div>
+    <span class="demo-clock mono" data-race-clock aria-label="Timer">0.0s</span>
+    <button class="close" type="button" data-dialog-close aria-label="Close"><Icon name="plus" /></button>
+  </header>
+  <div class="demo-body" data-race-stage data-lenis-prevent></div>
+</dialog>
+
+<dialog class="demo demo-wide" id="demo-warroom" aria-labelledby="demo-warroom-title">
+  <header class="demo-head">
+    <div>
+      <p class="mono demo-k">Field test · SS&amp;C incident assistant</p>
+      <h3 id="demo-warroom-title">The war room</h3>
+    </div>
+    <span class="demo-tag mono">Sample data</span>
+    <button class="close" type="button" data-dialog-close aria-label="Close"><Icon name="plus" /></button>
+  </header>
+  <div class="demo-body" data-lenis-prevent>
+    <p class="wr-intro">
+      An alert fires. Describe it and the copilot finds similar past incidents, then answers <b>only</b> from what they say, citing each one. Flip to “Generic chatbot” to see what you get without grounding.
+    </p>
+    <form class="wr-form" data-wr-form>
+      <label class="sr-only" for="wr-q">Describe the alert</label>
+      <input id="wr-q" data-wr-input type="text" autocomplete="off" placeholder="e.g. users getting 502 on login" />
+      <button class="btn btn-primary" type="submit">Investigate</button>
+    </form>
+    <div class="wr-presets" data-wr-presets></div>
+    <div class="wr-out" data-wr-out aria-live="polite"></div>
+    <p class="wr-foot muted">
+      The incidents here are made up for this demo. The real assistant searches 10K+ internal ServiceNow incidents with LangChain, Amazon Bedrock (Claude) and Chroma, and is used by 15+ engineers in live war rooms.
+    </p>
+  </div>
+</dialog>
+
+<script>
+  import { initRace, initWarRoom } from '../scripts/demos';
+  const race = document.getElementById('demo-race') as HTMLDialogElement | null;
+  const war = document.getElementById('demo-warroom') as HTMLDialogElement | null;
+  if (race) initRace(race);
+  if (war) initWarRoom(war);
+  for (const dlg of [race, war]) {
+    if (!dlg) continue;
+    dlg.addEventListener('click', (e) => e.target === dlg && dlg.close());
+    dlg.querySelector('.demo-head [data-dialog-close]')?.addEventListener('click', () => dlg.close());
+  }
+  document.querySelectorAll<HTMLButtonElement>('[data-demo-open]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const dlg = document.getElementById(`demo-${b.dataset.demoOpen}`) as HTMLDialogElement | null;
+      if (!dlg) return;
+      dlg.showModal();
+      dlg.dispatchEvent(new CustomEvent('demo:open'));
+    }),
+  );
+</script>

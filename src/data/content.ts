@@ -309,6 +309,7 @@ export const experience: Job[] = [
     book: 'Boston',
     period: 'Founded Nov 2022',
     founder: true,
+    hidden: true,
     summary: 'Co-founded a ticketing platform and built its engineering from zero to six-figure ARR.',
     highlights: [
       'Built cross-platform check-in (Flutter, React PWA) with real-time ticket validation.',
@@ -565,6 +566,7 @@ export const nav = [
   { id: 'experience', label: 'Experience' },
   { id: 'work', label: 'Projects' },
   { id: 'play', label: 'Play' },
+  { id: 'fit', label: 'Fit check' },
   { id: 'open-source', label: 'Open source' },
   { id: 'writing', label: 'Writing' },
   { id: 'about', label: 'About' },
@@ -625,6 +627,9 @@ export const medals = [
   { id: 'secret', emoji: 'VIII', name: 'Secret identity', how: 'A classic code from the ’80s… or just type “hello”.' },
   { id: 'gamer', emoji: 'IX', name: 'First responder', how: 'Score 5,000 points in Incident Response.' },
   { id: 'intel', emoji: 'X', name: 'Full dossier', how: 'Collect all 12 intel files in the game.' },
+  { id: 'fit', emoji: 'XI', name: 'Background check', how: 'Run the job-fit check.' },
+  { id: 'demo', emoji: 'XII', name: 'Field test', how: 'Finish a playable case study.' },
+  { id: 'ask', emoji: 'XIII', name: 'Interrogation', how: 'Ask my AI twin a question.' },
 ];
 
 /** Intel files dropped in the game: one true fact about me each. */

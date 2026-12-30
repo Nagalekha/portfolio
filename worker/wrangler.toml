@@ -1,0 +1,13 @@
+name = "portfolio-ask"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Only this site may call the worker.
+ALLOWED_ORIGIN = "https://nagalekha.github.io"
+# The knowledge base the site publishes at build time.
+KNOWLEDGE_URL = "https://nagalekha.github.io/portfolio/knowledge.json"
+
+# The API key is a secret, never committed:
+#   npx wrangler secret put ANTHROPIC_API_KEY

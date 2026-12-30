@@ -1,0 +1,239 @@
+---
+import SectionHead from './SectionHead.astro';
+import Icon from './Icon.astro';
+import { knowledge } from '../data/knowledge';
+import { skillDefs } from '../data/skills';
+import { site } from '../data/content';
+
+// Evidence is worked out at build time: for each skill, the places on this site that prove it.
+const rank = { job: 0, role: 1, project: 1, side: 2, oss: 3, skills: 4, education: 5, writing: 6, profile: 7, quote: 8 } as const;
+function snippet(text: string, re: RegExp) {
+  const m = re.exec(text);
+  if (!m || text.length <= 170) return text;
+  let start = Math.max(0, m.index - 60);
+  if (start > 0) start = text.indexOf(' ', start) + 1 || start;
+  const s = text.slice(start, start + 170).replace(/\s+\S*$/, '');
+  return (start > 0 ? '…' : '') + s.trim() + (start + 170 < text.length ? '…' : '');
+}
+const skills = skillDefs.map((d) => {
+  const re = new RegExp(d.proof ?? d.find, 'i');
+  const ev = knowledge
+    .filter((c) => c.kind !== 'quote' && re.test(c.text))
+    .sort((a, b) => rank[a.kind] - rank[b.kind])
+    .filter((c, i, arr) => arr.findIndex((x) => x.title === c.title) === i)
+    .slice(0, 3)
+    .map((c) => ({ t: c.title, h: c.href, s: snippet(c.text, re) }));
+  return { n: d.name, g: d.group, f: d.find, near: d.near ?? [], ev };
+});
+const docs = knowledge
+  .filter((c) => c.kind === 'job' || c.kind === 'project' || c.kind === 'side')
+  .map((c) => ({ t: c.title, h: c.href, s: c.text }));
+const data = JSON.stringify({ skills, docs, email: site.email, name: site.name });
+
+const samples = [
+  {
+    label: 'AI engineer',
+    text: `Software Engineer, AI Platform
+We're looking for an engineer to build LLM-powered tools for our internal teams.
+Requirements:
+- 3+ years of professional software engineering experience
+- Strong Python and TypeScript
+- Experience building RAG systems, prompt engineering and evaluations
+- Vector databases (Pinecone, pgvector or similar)
+- REST APIs and microservices on AWS
+- Docker and Kubernetes
+Nice to have:
+- LangChain or LlamaIndex
+- React frontend experience
+- Experience in a fast-paced startup`,
+  },
+  {
+    label: 'Site reliability',
+    text: `Site Reliability Engineer
+Own the reliability of high-traffic services.
+Minimum qualifications:
+- 4+ years in SRE, DevOps or backend engineering
+- Kubernetes, Docker and Terraform
+- Observability: Prometheus, Grafana, Datadog
+- On-call and incident response, postmortems, SLOs
+- Python or Go scripting, Linux
+- CI/CD pipelines
+Preferred:
+- GCP or AWS
+- Automation of operational toil`,
+  },
+  {
+    label: 'Full-stack',
+    text: `Full-Stack Engineer
+Bachelor's degree in Computer Science or equivalent. 2+ years of experience.
+- React, Next.js and TypeScript on the frontend
+- Node.js and PostgreSQL on the backend, GraphQL APIs
+- Testing with Jest, CI/CD with GitHub Actions
+- Strong product sense and communication skills
+Bonus: Vue, Ruby on Rails, mobile experience`,
+  },
+];
+---
+<section class="section" id="fit" aria-labelledby="fit-title">
+  <div class="container">
+    <SectionHead num="05" label="Fit check" id="fit">
+      <Fragment slot="title">Hiring? <em>Run the fit check.</em></Fragment>
+      <p class="lede">
+        Paste a job description. You’ll see which skills I can back up with real work, the gaps (honestly), and my most relevant experience. It runs in your browser; nothing you paste leaves this page.
+      </p>
+    </SectionHead>
+
+    <div class="fit" data-fit data-fit-data={data}>
+      <form class="fit-in" data-fit-form>
+        <div class="fi-bar mono">
+          <span class="dot" aria-hidden="true"></span>
+          <label for="fit-jd">Job description</label>
+          <span class="fi-count" data-fit-count>0 words</span>
+        </div>
+        <textarea
+          id="fit-jd"
+          data-fit-jd
+          data-lenis-prevent
+          rows="12"
+          placeholder="Paste the job post here: title, requirements, nice-to-haves…"
+          spellcheck="false"></textarea>
+        <div class="fi-foot">
+          <div class="samples">
+            <span class="mono muted">Or try:</span>
+            {samples.map((s) => (
+              <button type="button" class="chip" data-fit-sample={s.text}>{s.label}</button>
+            ))}
+          </div>
+          <button class="btn btn-primary" type="submit">Check the fit <Icon name="arrow-right" /></button>
+        </div>
+      </form>
+
+      <div class="fit-out" data-fit-out aria-live="polite">
+        <div class="fo-empty" data-fit-empty>
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 7" />
+            <circle cx="60" cy="60" r="32" fill="none" stroke="currentColor" stroke-width="2" opacity=".5" />
+            <path d="M60 4v20M60 96v20M4 60h20M96 60h20" stroke="currentColor" stroke-width="2" />
+          </svg>
+          <p>Your report shows up here: a fit score, skills with proof, gaps, and a summary you can copy into your notes or ATS.</p>
+        </div>
+        <div class="fo-report" data-fit-report hidden></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .fit {
+    display: grid;
+    gap: 20px;
+  }
+  @media (min-width: 1000px) {
+    .fit {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: start;
+    }
+    .fit-in {
+      position: sticky;
+      top: calc(var(--header-h) + 20px);
+    }
+  }
+  .fit-in,
+  .fit-out {
+    background: var(--bg-elev);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+  }
+  :root[data-mode='day'] .fit-in,
+  :root[data-mode='day'] .fit-out {
+    border: 2px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .fi-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--line-strong);
+    font-size: 11.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fg-2);
+    background: var(--bg-sunken);
+  }
+  .fi-bar .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 10px var(--red);
+  }
+  .fi-count {
+    margin-left: auto;
+    color: var(--muted);
+  }
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: 260px;
+    padding: 16px 18px;
+    border: 0;
+    resize: vertical;
+    background: transparent;
+    color: var(--fg);
+    font: 14px/1.6 var(--font-mono);
+    outline: none;
+  }
+  textarea:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--holo);
+  }
+  .fi-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border-top: 1px solid var(--line);
+  }
+  .samples {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .fit-out {
+    min-height: 420px;
+  }
+  .fo-empty {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 18px;
+    min-height: 420px;
+    padding: 32px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .fo-empty svg {
+    width: 110px;
+    color: var(--line-strong);
+    animation: spin 18s linear infinite;
+  }
+  .fo-empty p {
+    max-width: 40ch;
+  }
+  @keyframes spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+</style>
+
+<script>
+  import { initFit } from '../scripts/fitcheck';
+  const el = document.querySelector<HTMLElement>('[data-fit]');
+  if (el) initFit(el);
+</script>

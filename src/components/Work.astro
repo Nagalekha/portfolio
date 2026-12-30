@@ -2,6 +2,12 @@
 import Icon from './Icon.astro';
 import SectionHead from './SectionHead.astro';
 import { caseStudies, sideProjects } from '../data/content';
+
+// Case files with a playable demo (see CaseDemos.astro).
+const demos: Record<string, { id: string; label: string; note: string }> = {
+  ticketdude: { id: 'race', label: 'Play the check-in race', note: 'Spreadsheet vs. scanner, timed. About 1 minute.' },
+  'incident-assistant': { id: 'warroom', label: 'Try the war-room copilot', note: 'Grounded answers with citations, on sample data.' },
+};
 ---
 <section class="section" id="work" aria-labelledby="work-title">
   <div class="container">
@@ -33,6 +39,14 @@ import { caseStudies, sideProjects } from '../data/content';
                   </li>
                 ))}
               </ul>
+              {demos[c.slug] && (
+                <div class="try">
+                  <button class="btn btn-primary btn-try" type="button" data-demo-open={demos[c.slug].id}>
+                    <span class="try-dot" aria-hidden="true"></span>{demos[c.slug].label}
+                  </button>
+                  <span class="try-note mono">{demos[c.slug].note}</span>
+                </div>
+              )}
             </div>
 
             <dl class="f-story">
@@ -213,6 +227,36 @@ import { caseStudies, sideProjects } from '../data/content';
     color: var(--red);
   }
 
+  .try {
+    margin-top: 26px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+  }
+  .btn-try {
+    gap: 10px;
+  }
+  .try-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 0 0 var(--red);
+    animation: live 1.8s infinite;
+  }
+  .btn-try:hover .try-dot {
+    background: #fff;
+  }
+  @keyframes live {
+    70% {
+      box-shadow: 0 0 0 8px transparent;
+    }
+  }
+  .try-note {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
   .f-story {
     margin: 0;
     display: grid;

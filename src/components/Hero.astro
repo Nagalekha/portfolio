@@ -59,6 +59,11 @@ const [first, last] = site.name.split(' ');
             <Icon name="github" />
           </a>
         </div>
+        <p class="quick mono">
+          <span>Hiring?</span>
+          <a href="#fit">Run the fit check <Icon name="arrow-right" /></a>
+          <button type="button" data-ask-open>Ask my AI <Icon name="arrow-right" /></button>
+        </p>
       </div>
     </div>
 
@@ -486,5 +491,35 @@ const [first, last] = site.name.split(' ');
     .fact:last-child {
       border-right: 0;
     }
+  }
+  .quick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+    margin-top: 18px;
+    font-size: 12.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .quick a,
+  .quick button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--fg);
+    border-bottom: 1px solid var(--red);
+    padding-bottom: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .quick a:hover,
+  .quick button:hover {
+    color: var(--red);
+  }
+  .quick :global(svg) {
+    width: 13px;
+    height: 13px;
   }
 </style>

@@ -227,6 +227,10 @@ if (palette) {
       setMode(value as Mode);
     } else if (action === 'confetti') {
       document.dispatchEvent(new CustomEvent('fun:confetti'));
+    } else if (action === 'demo' && value) {
+      setTimeout(() => document.querySelector<HTMLButtonElement>(`[data-demo-open="${value}"]`)?.click(), 50);
+    } else if (action === 'ask') {
+      setTimeout(() => document.dispatchEvent(new CustomEvent('ask:open')), 50);
     } else if (action === 'achievements') {
       document.dispatchEvent(new CustomEvent('fun:achievements'));
     }

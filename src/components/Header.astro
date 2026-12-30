@@ -153,9 +153,10 @@ const modes = [
   }
   .nav a {
     display: block;
-    padding: 6px 11px;
+    padding: 6px 9px;
+    white-space: nowrap;
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 11.5px;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--muted);
@@ -239,7 +240,14 @@ const modes = [
     transition: transform 0.4s var(--ease), width 0.4s var(--ease);
   }
 
-  @media (max-width: 1080px) {
+  /* Secondary sections drop out of the bar first (they stay in the ⌘K menu). */
+  @media (max-width: 1480px) {
+    .nav li:has([data-nav='open-source']),
+    .nav li:has([data-nav='writing']) {
+      display: none;
+    }
+  }
+  @media (max-width: 1180px) {
     .nav {
       display: none;
     }
