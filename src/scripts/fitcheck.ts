@@ -2,6 +2,7 @@
  * Job-fit check. Everything runs locally: skill spotting with a dictionary,
  * evidence prepared at build time, and BM25 to rank my most relevant experience.
  */
+import { track } from './track';
 import { Index, esc } from './retrieve';
 import { unlock, pow } from './play';
 import { encodeJD, decodeJD, linkWith } from './tailor';
@@ -218,6 +219,7 @@ export function initFit(root: HTMLElement) {
       const btn = e.currentTarget as HTMLButtonElement;
       try {
         await navigator.clipboard.writeText(summary);
+        track('fit-copy');
         btn.textContent = 'Copied ✓';
         const r = btn.getBoundingClientRect();
         pow(r.left + r.width / 2, r.top, 'COPIED!');
@@ -230,6 +232,7 @@ export function initFit(root: HTMLElement) {
     report.querySelector('[data-fit-share]')!.addEventListener('click', async (e) => {
       const btn = e.currentTarget as HTMLButtonElement;
       const url = linkWith({ fit: await encodeJD(text) }) + '#fit';
+      track('fit-share');
       try {
         if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: `Fit report: ${data.name}`, url });
         else {
@@ -240,11 +243,14 @@ export function initFit(root: HTMLElement) {
       } catch {}
     });
 
-    report.querySelector('[data-fit-pdf]')!.addEventListener('click', () =>
-      onePager({ title, score, verdict, matched, gaps, top: top.map((h) => h.doc), years }),
-    );
+    report.querySelector('[data-fit-pdf]')!.addEventListener('click', () => {
+      track('onepager', `${score}%`);
+      onePager({ title, score, verdict, matched, gaps, top: top.map((h) => h.doc), years });
+    });
 
     if (innerWidth < 1000 && !fromLink) report.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Only the result is recorded, never the job description itself.
+    track('fit', `${score}% ${verdict} · ${matched.length}/${found.size} skills`);
     unlock('fit');
   }
 }

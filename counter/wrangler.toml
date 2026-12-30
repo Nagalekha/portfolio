@@ -1,0 +1,9 @@
+name = "portfolio-counter"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Filled in by `node setup.mjs` (it creates the database and writes its id here).
+[[d1_databases]]
+binding = "DB"
+database_name = "portfolio-counter"
+database_id = "REPLACE_ME"

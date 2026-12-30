@@ -1,0 +1,161 @@
+---
+/**
+ * Public visitor board: top countries, from the counter in counter/.
+ * Stays hidden until there are MIN visitors (add ?visitors to the URL to preview it sooner).
+ */
+import { site } from '../data/content';
+const MIN = 300;
+---
+{
+  site.counter && (
+    <aside class="container visitors" data-visitors data-src={site.counter.replace(/\/$/, '') + '/stats'} data-min={MIN} hidden aria-labelledby="visitors-title">
+      <div class="v-head">
+        <p class="mono v-k">
+          <span class="v-dot" aria-hidden="true" />
+          Live
+        </p>
+        <h2 id="visitors-title">Visitors to HQ</h2>
+        <p class="mono v-total"><b data-v-total>0</b> visitors from <b data-v-countries>0</b> countries</p>
+      </div>
+      <ol class="v-grid" data-v-grid />
+    </aside>
+  )
+}
+
+<style>
+  .visitors {
+    margin-top: 72px;
+    padding-top: 28px;
+    padding-bottom: 28px;
+    border-top: 1px solid var(--line);
+  }
+  .v-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 18px;
+    margin-bottom: 18px;
+  }
+  .v-k {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ok);
+  }
+  .v-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ok);
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 34px;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+  .v-total {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .v-total b {
+    color: var(--fg);
+    font-weight: 600;
+  }
+  .v-grid {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .v-grid :global(li) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    background: var(--bg-elev);
+    font-variant-numeric: tabular-nums;
+  }
+  .v-grid :global(.v-flag) {
+    font-size: 22px;
+    line-height: 1;
+  }
+  .v-grid :global(.v-code) {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    padding: 2px 5px;
+    border: 1px solid var(--line-strong);
+    color: var(--fg-2);
+  }
+  .v-grid :global(.v-n) {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--fg);
+  }
+  @media (max-width: 900px) {
+    .v-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 560px) {
+    .v-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .v-total {
+      margin-left: 0;
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-visitors]');
+  if (box) {
+    const preview = new URLSearchParams(location.search).has('visitors');
+    // Windows has no flag emoji (it shows two letters), so it gets the code chip only.
+    const flags = !/Windows/.test(navigator.userAgent);
+    const flag = (c: string) => String.fromCodePoint(...[...c].map((ch) => 0x1f1a5 + ch.charCodeAt(0)));
+    let names: Intl.DisplayNames | null = null;
+    try {
+      names = new Intl.DisplayNames([navigator.language, 'en'], { type: 'region' });
+    } catch {}
+    const load = () =>
+      fetch(box.dataset.src!)
+        .then((r) => r.json())
+        .then((d: { total: number; countries: { c: string; n: number }[] }) => {
+          const list = d.countries.filter((x) => x.c !== 'XX');
+          if (!preview && d.total < +box.dataset.min!) return;
+          box.querySelector('[data-v-total]')!.textContent = d.total.toLocaleString();
+          box.querySelector('[data-v-countries]')!.textContent = String(list.length) + (list.length >= 15 ? '+' : '');
+          const grid = box.querySelector('[data-v-grid]')!;
+          grid.replaceChildren(
+            ...list.map((x) => {
+              const li = document.createElement('li');
+              const name = names?.of(x.c) || x.c;
+              li.title = name;
+              li.innerHTML = `${flags ? `<span class="v-flag" aria-hidden="true">${flag(x.c)}</span>` : ''}<span class="v-code">${x.c}</span><span class="sr-only">${name}</span><span class="v-n">${x.n.toLocaleString()}</span>`;
+              return li;
+            }),
+          );
+          box.hidden = false;
+        })
+        .catch(() => {});
+    // Load when it comes near the screen.
+    new IntersectionObserver((e, o) => {
+      if (e[0].isIntersecting) {
+        o.disconnect();
+        load();
+      }
+    }, { rootMargin: '600px' }).observe(box.parentElement || box);
+  }
+</script>

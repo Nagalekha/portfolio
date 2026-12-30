@@ -49,6 +49,10 @@ The redesign borrows the habits that the most-referenced developer portfolios sh
 
 Add `?for=Company&role=sre` to the URL and the page greets that company, adds a one-line pitch, and reorders the case files and skill panels for the role. Roles are `sre`, `ai`, `fullstack`, `frontend` and `backend` (`roles` in `content.ts`). Build links at **`/portfolio/links/`**: a private, unlisted page (noindex) where you type the company, pick the role and optionally paste the job post to pre-fill the fit report.
 
+### Visitors and lead stats
+
+`counter/` holds a small free Cloudflare Worker that powers a public "Visitors to HQ" country board (hidden until 300 visitors) and a private dashboard at **`/portfolio/hq/`**. The dashboard ranks visitors by interest and shows who they are (your tailored link's company, or their office network), where they are, how they found you, what they read and what they did (résumé, email, fit check, one-pager…). Setup is one command; see [`counter/README.md`](counter/README.md). Until `site.counter` is set, nothing is tracked.
+
 ### Booking
 
 Set `site.booking` in `content.ts` to a free Cal.com (or Calendly) link and a "Book a 15-minute chat" button appears in Contact, opening the scheduler in a dialog. Leave it empty to hide it. Visitors outside Boston also see your local time converted to theirs.

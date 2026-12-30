@@ -2,6 +2,7 @@
  * The fun layer: achievements, confetti, fun facts, the Boston sky card and
  * a couple of easter eggs. Works with or without the motion layer.
  */
+import { track } from './track';
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) =>
   Array.from(r.querySelectorAll<T>(s));
@@ -122,6 +123,7 @@ export function unlock(id: string) {
   const a = list.find((x) => x.id === id);
   if (!a) return;
   got.add(id);
+  track('medal', id);
   try {
     localStorage.setItem(KEY, JSON.stringify([...got]));
   } catch {}

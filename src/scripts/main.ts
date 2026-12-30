@@ -2,6 +2,7 @@
  * Small, dependency-free enhancements. The page is fully usable without them.
  */
 import { initTailor } from './tailor';
+import { initTrack } from './track';
 
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
 const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) =>
@@ -291,6 +292,7 @@ if (matchMedia('(hover: hover)').matches) {
 
 /* Tailored links (?for=Company&role=sre) */
 initTailor();
+initTrack();
 
 /* Fun layer: achievements, confetti, fun facts, easter eggs */
 const fun = import('./play');

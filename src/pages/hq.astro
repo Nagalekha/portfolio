@@ -1,0 +1,811 @@
+---
+/**
+ * Private lead dashboard. Unlisted (noindex) and useless without the key that `npm run setup`
+ * prints in counter/: the data lives in the counter worker and needs that key to read.
+ */
+import Base from '../layouts/Base.astro';
+import { site, nav } from '../data/content';
+const labels = Object.fromEntries(nav.map((n) => [n.id, n.label]));
+---
+<Base title="HQ · Visitor intelligence" noindex>
+  <main class="hq" data-hq data-endpoint={site.counter.replace(/\/$/, '')} data-labels={JSON.stringify({ top: 'Intro', ...labels })}>
+    <header class="hq-top">
+      <div>
+        <p class="mono k">Private · only you can open this</p>
+        <h1>Visitor intelligence</h1>
+      </div>
+      <div class="hq-controls" data-controls hidden>
+        <select data-days aria-label="Time range">
+          <option value="7">Last 7 days</option>
+          <option value="30" selected>Last 30 days</option>
+          <option value="90">Last 90 days</option>
+          <option value="365">Last year</option>
+        </select>
+        <label class="chk"><input type="checkbox" data-hide-isp checked /> Hide home ISPs and VPNs from Companies</label>
+        <button class="btn" type="button" data-refresh>Refresh</button>
+        <button class="btn" type="button" data-csv>Export leads (CSV)</button>
+        <button class="btn ghost" type="button" data-logout>Lock</button>
+      </div>
+    </header>
+
+    {
+      !site.counter ? (
+        <section class="card empty">
+          <h2>The counter isn’t set up yet</h2>
+          <p>
+            In the repo, open <code>counter/</code> and follow its README (one command). Then paste the URL it prints into
+            <code>src/data/content.ts</code> as <code>counter</code>.
+          </p>
+        </section>
+      ) : (
+        <form class="card login" data-login hidden>
+          <h2>Enter your key</h2>
+          <p class="muted">It was printed by <code>npm run setup</code> and saved in <code>counter/.admin-key</code> on your computer.</p>
+          <div class="row">
+            <input type="password" name="key" autocomplete="current-password" placeholder="Paste key" required />
+            <button class="btn btn-primary">Unlock</button>
+          </div>
+          <p class="err" data-err hidden />
+        </form>
+      )
+    }
+
+    <div data-out hidden>
+      <section class="kpis" data-kpis></section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Leads</h2>
+          <p class="muted">Each row is one browser. Sorted by interest. Click a row for every visit, step by step.</p>
+        </div>
+        <div class="table-wrap"><table class="leads" data-leads></table></div>
+      </section>
+
+      <div class="two">
+        <section class="card">
+          <div class="card-head">
+            <h2>Your tailored links</h2>
+            <p class="muted">Opens of links made at <a href="../links/">/links</a>. The strongest signal you have.</p>
+          </div>
+          <table class="mini" data-links></table>
+        </section>
+        <section class="card">
+          <div class="card-head">
+            <h2>Companies</h2>
+            <p class="muted">From the network a visitor was on. Works for office networks; people at home show their ISP.</p>
+          </div>
+          <table class="mini" data-orgs></table>
+        </section>
+      </div>
+
+      <div class="three">
+        <section class="card"><div class="card-head"><h2>How they found you</h2></div><table class="mini" data-refs></table></section>
+        <section class="card"><div class="card-head"><h2>Where they are</h2></div><table class="mini" data-geo></table></section>
+        <section class="card"><div class="card-head"><h2>What they did</h2></div><table class="mini" data-acts></table></section>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>What they read</h2>
+          <p class="muted">Share of visits that spent real time on each section.</p>
+        </div>
+        <div class="bars" data-sections></div>
+      </section>
+
+      <p class="mono foot">
+        This browser is excluded from the stats. <button type="button" class="linkish" data-track-me>Count me again</button>
+      </p>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .hq {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    display: grid;
+    gap: 18px;
+  }
+  .hq-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .k {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 52px;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  h2 {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .hq-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .hq-controls[hidden],
+  [data-out][hidden] {
+    display: none;
+  }
+  select,
+  input[type='password'] {
+    padding: 9px 11px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg-elev);
+    color: var(--fg);
+    font: 14px var(--font-sans);
+  }
+  .chk {
+    font-size: 12.5px;
+    color: var(--fg-2);
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .ghost {
+    opacity: 0.75;
+  }
+  .card {
+    border: 1px solid var(--line);
+    background: var(--bg-elev);
+    padding: 18px;
+    min-width: 0;
+  }
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+    margin-bottom: 12px;
+  }
+  .muted {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .login,
+  .empty {
+    max-width: 560px;
+    display: grid;
+    gap: 12px;
+  }
+  .login[hidden] {
+    display: none;
+  }
+  .row {
+    display: flex;
+    gap: 8px;
+  }
+  .row input {
+    flex: 1;
+  }
+  .err {
+    color: var(--red);
+    font-size: 13px;
+  }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kpis :global(div) {
+    border: 1px solid var(--line);
+    background: var(--bg-elev);
+    padding: 14px;
+  }
+  .kpis :global(b) {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 38px;
+    font-weight: 400;
+    line-height: 1;
+  }
+  .kpis :global(span) {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .three {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  table :global(th) {
+    text-align: left;
+    font: 500 10.5px var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--line-strong);
+    white-space: nowrap;
+  }
+  table :global(td) {
+    padding: 9px 8px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  .mini :global(td:last-child),
+  .mini :global(th:last-child) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .leads :global(tr.lead) {
+    cursor: pointer;
+  }
+  .leads :global(tr.lead:hover) {
+    background: color-mix(in oklab, var(--fg) 5%, transparent);
+  }
+  .leads :global(.who) {
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .leads :global(.sub) {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  .hq :global(.chip) {
+    display: inline-block;
+    margin: 0 4px 4px 0;
+    padding: 2px 6px;
+    font: 11px var(--font-mono);
+    border: 1px solid var(--line-strong);
+    color: var(--fg-2);
+    white-space: nowrap;
+  }
+  .hq :global(.chip.hot) {
+    border-color: var(--red);
+    color: var(--red);
+  }
+  .hq :global(.src) {
+    font: 10px var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 1px 5px;
+    margin-left: 6px;
+    vertical-align: 2px;
+    white-space: nowrap;
+    background: var(--red);
+    color: #fff;
+  }
+  .hq :global(.src.net) {
+    background: transparent;
+    color: var(--fg-2);
+    border: 1px solid var(--line-strong);
+  }
+  .hq :global(.score) {
+    display: inline-grid;
+    place-items: center;
+    min-width: 42px;
+    padding: 4px 6px;
+    font: 600 13px var(--font-mono);
+    border: 1px solid var(--line-strong);
+  }
+  .hq :global(.score.hot) {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+  }
+  .hq :global(.score.warm) {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .leads :global(tr.detail td) {
+    background: var(--bg-sunken);
+    padding: 14px 16px;
+  }
+  .leads :global(.visit) {
+    margin-bottom: 14px;
+  }
+  .leads :global(.visit h4) {
+    font: 600 12.5px var(--font-sans);
+    margin-bottom: 6px;
+  }
+  .leads :global(.visit ol) {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 3px;
+    font-size: 12.5px;
+  }
+  .leads :global(.visit li span) {
+    display: inline-block;
+    min-width: 54px;
+    font-family: var(--font-mono);
+    color: var(--muted);
+  }
+  .bars {
+    display: grid;
+    gap: 7px;
+  }
+  .bars :global(div) {
+    display: grid;
+    grid-template-columns: 130px 1fr 48px;
+    gap: 10px;
+    align-items: center;
+    font-size: 13px;
+  }
+  .bars :global(i) {
+    display: block;
+    height: 8px;
+    background: var(--red);
+  }
+  .bars :global(em) {
+    font-style: normal;
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .foot {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .linkish {
+    background: none;
+    border: 0;
+    color: var(--fg);
+    text-decoration: underline;
+    cursor: pointer;
+    font: inherit;
+  }
+  @media (max-width: 1000px) {
+    .kpis {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .two,
+    .three {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import { esc } from '../scripts/retrieve';
+
+  type Ev = { t: number; n: string; d: string };
+  type Session = {
+    id: string;
+    visitor: string;
+    started: number;
+    last: number;
+    country: string;
+    region: string;
+    city: string;
+    org: string;
+    ref: string;
+    for_co: string;
+    role: string;
+    utm: string;
+    path: string;
+    device: string;
+    lang: string;
+    tz: string;
+    duration: number;
+    scroll: number;
+    sections: string[];
+    events: Ev[];
+  };
+  type Lead = {
+    vid: string;
+    sessions: Session[];
+    who: string;
+    source: 'link' | 'network' | 'unknown';
+    role: string;
+    where: string;
+    ref: string;
+    first: number;
+    last: number;
+    time: number;
+    sections: string[];
+    acts: Map<string, string>;
+    score: number;
+  };
+
+  const root = document.querySelector<HTMLElement>('[data-hq]')!;
+  const endpoint = root.dataset.endpoint!;
+  const labels: Record<string, string> = JSON.parse(root.dataset.labels!);
+  const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+
+  // This browser never counts towards the stats.
+  try {
+    localStorage.setItem('hq-me', '1');
+  } catch {}
+
+  // Networks that say nothing about an employer.
+  const ISP =
+    /comcast|xfinity|verizon|at&t|att services|charter|spectrum|cox comm|t-mobile|tmobile|sprint|frontier|centurylink|lumen|windstream|optimum|altice|mediacom|rcn|astound|wow!|ziply|google fiber|starlink|space exploration|hughes|viasat|rogers|bell canada|telus|shaw|videotron|vodafone|o2 |telefonica|deutsche telekom|orange|bt public|british telecom|sky uk|virgin media|talktalk|free sas|bouygues|swisscom|kpn|ziggo|telia|telstra|optus|tpg|reliance jio|jio|bharti|airtel|bsnl|act fibernet|atria|hathway|tata tele|you broadband|excitel|singtel|starhub|m1 limited|pldt|globe telecom|softbank|ntt|kddi|kt corp|sk broadband|lg ?u|china telecom|china unicom|china mobile|chunghwa|hkt|pccw|claro|telmex|vivo|oi s\.a|mtn|safaricom|etisalat|du |stc|zain|cloudflare|apple inc|icloud|akamai|fastly|amazon|aws|google llc|microsoft|digitalocean|linode|akamai|ovh|hetzner|vultr|m247|datacamp|nordvpn|expressvpn|proton|mullvad|private internet|leaseweb|choopa|oracle|alibaba|tencent/i;
+  const isIsp = (org: string) => !org || ISP.test(org);
+
+  const SCORE: Record<string, number> = {
+    email: 25,
+    'copy-email': 25,
+    booking: 25,
+    resume: 20,
+    onepager: 20,
+    fit: 15,
+    'fit-share': 10,
+    'fit-copy': 10,
+    'opened-shared-fit': 15,
+    linkedin: 10,
+    github: 5,
+    letter: 5,
+    answer: 5,
+    'case-link': 5,
+    demo: 5,
+    diagram: 3,
+    tour: 3,
+    ask: 5,
+  };
+  const ACT: Record<string, string> = {
+    email: 'Clicked email',
+    'copy-email': 'Copied email',
+    booking: 'Opened booking',
+    resume: 'Opened résumé',
+    onepager: 'Downloaded one-pager',
+    fit: 'Ran fit check',
+    'fit-share': 'Shared fit report',
+    'fit-copy': 'Copied fit summary',
+    'opened-shared-fit': 'Opened a shared fit report',
+    linkedin: 'Opened LinkedIn',
+    github: 'Opened GitHub',
+    substack: 'Opened Substack',
+    letter: 'Read a letter',
+    answer: 'Read interview answer',
+    'case-link': 'Opened project link',
+    demo: 'Tried a demo',
+    diagram: 'Explored a diagram',
+    tour: 'Took the tour',
+    'ask-open': 'Opened “Ask about me”',
+    ask: 'Asked a question',
+    medal: 'Earned a medal',
+  };
+  const HOT = new Set(['email', 'copy-email', 'booking', 'resume', 'onepager', 'opened-shared-fit']);
+
+  const ago = (ms: number) => {
+    const s = (Date.now() - ms) / 1000;
+    if (s < 3600) return `${Math.max(1, Math.round(s / 60))}m ago`;
+    if (s < 86400) return `${Math.round(s / 3600)}h ago`;
+    return `${Math.round(s / 86400)}d ago`;
+  };
+  const dur = (s: number) => (s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`);
+  const when = (ms: number) => new Date(ms).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  let regionName: Intl.DisplayNames | null = null;
+  try {
+    regionName = new Intl.DisplayNames(['en'], { type: 'region' });
+  } catch {}
+  const country = (c: string) => (c && c !== 'XX' ? regionName?.of(c) || c : 'Unknown');
+  const refName = (r: string, utm: string) => {
+    if (utm) return utm;
+    if (!r) return 'Direct / link';
+    const h = r.split('/')[0].replace(/^www\./, '');
+    if (/linkedin|lnkd/.test(h)) return 'LinkedIn';
+    if (/google\./.test(h)) return 'Google';
+    if (/github/.test(h)) return 'GitHub';
+    if (/substack/.test(h)) return 'Substack';
+    if (/bing\.|duckduckgo|yahoo/.test(h)) return 'Search';
+    if (/t\.co|twitter|x\.com/.test(h)) return 'X / Twitter';
+    if (/mail\.|outlook|gmail/.test(h)) return 'Email';
+    return h;
+  };
+
+  function toLeads(sessions: Session[]): Lead[] {
+    const by = new Map<string, Session[]>();
+    for (const s of sessions) (by.get(s.visitor) || by.set(s.visitor, []).get(s.visitor)!).push(s);
+    return [...by.entries()]
+      .map(([vid, list]) => {
+        list.sort((a, b) => a.started - b.started);
+        const linked = list.find((s) => s.for_co);
+        const office = list.find((s) => !isIsp(s.org));
+        const geo = list[list.length - 1];
+        const acts = new Map<string, string>();
+        for (const s of list) for (const e of s.events) if (!acts.has(e.n) || e.d) acts.set(e.n, e.d);
+        const sections = [...new Set(list.flatMap((s) => s.sections))];
+        const time = list.reduce((t, s) => t + s.duration, 0);
+        let score = 0;
+        if (linked) score += 30;
+        if (office) score += 15;
+        if (list.some((s) => /linkedin|lnkd/.test(s.ref))) score += 10;
+        for (const k of acts.keys()) score += SCORE[k] || 0;
+        score += Math.min(30, (list.length - 1) * 10);
+        if (time > 120) score += 10;
+        if (time > 300) score += 10;
+        if (sections.length >= 5) score += 10;
+        return {
+          vid,
+          sessions: list,
+          who: linked?.for_co || office?.org || (geo.org ? `Unknown · ${geo.org}` : 'Unknown'),
+          source: linked ? 'link' : office ? 'network' : 'unknown',
+          role: linked?.role || '',
+          where: [geo.city, geo.region, country(geo.country)].filter(Boolean).join(', '),
+          ref: refName(list[0].ref, list[0].utm),
+          first: list[0].started,
+          last: list[list.length - 1].last,
+          time,
+          sections,
+          acts,
+          score: Math.min(100, score),
+        } as Lead;
+      })
+      .sort((a, b) => b.score - a.score || b.last - a.last);
+  }
+
+  const heat = (n: number) => (n >= 60 ? 'hot' : n >= 35 ? 'warm' : '');
+  const count = <T,>(items: T[], key: (t: T) => string) => {
+    const m = new Map<string, number>();
+    for (const i of items) {
+      const k = key(i);
+      if (k) m.set(k, (m.get(k) || 0) + 1);
+    }
+    return [...m.entries()].sort((a, b) => b[1] - a[1]);
+  };
+  const mini = (head: [string, string], rows: [string, string | number][], empty = 'Nothing yet') =>
+    rows.length
+      ? `<thead><tr><th>${head[0]}</th><th>${head[1]}</th></tr></thead><tbody>${rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody>`
+      : `<tbody><tr><td class="muted">${empty}</td><td></td></tr></tbody>`;
+
+  let leads: Lead[] = [];
+  let sessions: Session[] = [];
+
+  function render() {
+    const hideIsp = $<HTMLInputElement>('[data-hide-isp]').checked;
+    const visitorsN = leads.length;
+    const linkOpens = sessions.filter((s) => s.for_co).length;
+    const resumes = leads.filter((l) => l.acts.has('resume')).length;
+    const avg = sessions.length ? Math.round(sessions.reduce((t, s) => t + s.duration, 0) / sessions.length) : 0;
+    const hot = leads.filter((l) => l.score >= 60).length;
+    $('[data-kpis]').innerHTML = [
+      [visitorsN, 'Visitors'],
+      [sessions.length, 'Visits'],
+      [hot, 'Hot leads (60+)'],
+      [linkOpens, 'Tailored-link opens'],
+      [resumes, 'Opened your résumé'],
+      [dur(avg), 'Avg. time per visit'],
+    ]
+      .map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`)
+      .join('');
+
+    // Leads
+    $('[data-leads]').innerHTML =
+      `<thead><tr><th>Who</th><th>Where</th><th>Came from</th><th>Visits</th><th>Last seen</th><th>Time</th><th>Read</th><th>Did</th><th>Interest</th></tr></thead><tbody>` +
+      (leads.length
+        ? leads
+            .map((l, i) => {
+              const tag = l.source === 'link' ? '<span class="src">Your link</span>' : l.source === 'network' ? '<span class="src net">Network</span>' : '';
+              const acts = [...l.acts.keys()]
+                .filter((k) => k !== 'medal' && ACT[k])
+                .map((k) => `<span class="chip ${HOT.has(k) ? 'hot' : ''}">${esc(ACT[k])}</span>`)
+                .join('');
+              const read = l.sections.map((s) => `<span class="chip">${esc(labels[s] || s)}</span>`).join('');
+              return `<tr class="lead" data-i="${i}" tabindex="0" aria-expanded="false">
+                <td><span class="who">${esc(l.who)}</span>${tag}${l.role ? `<span class="sub">Role: ${esc(l.role)}</span>` : ''}</td>
+                <td>${esc(l.where || '–')}<span class="sub">${esc(l.sessions[0].tz || '')}</span></td>
+                <td>${esc(l.ref)}</td>
+                <td>${l.sessions.length}</td>
+                <td>${ago(l.last)}<span class="sub">first ${ago(l.first)}</span></td>
+                <td>${dur(l.time)}</td>
+                <td>${read || '<span class="muted">–</span>'}</td>
+                <td>${acts || '<span class="muted">Browsed</span>'}</td>
+                <td><span class="score ${heat(l.score)}">${l.score}</span></td>
+              </tr>`;
+            })
+            .join('')
+        : '<tr><td colspan="9" class="muted">No visits in this range yet.</td></tr>') +
+      '</tbody>';
+
+    // Tailored links
+    const byCo = new Map<string, { n: number; last: number; roles: Set<string>; best: number }>();
+    for (const l of leads)
+      for (const s of l.sessions) {
+        if (!s.for_co) continue;
+        const k = s.for_co;
+        const v = byCo.get(k) || { n: 0, last: 0, roles: new Set(), best: 0 };
+        v.n++;
+        v.last = Math.max(v.last, s.started);
+        if (s.role) v.roles.add(s.role);
+        v.best = Math.max(v.best, l.score);
+        byCo.set(k, v);
+      }
+    $('[data-links]').innerHTML = byCo.size
+      ? `<thead><tr><th>Company</th><th>Role</th><th>Last opened</th><th>Interest</th><th>Opens</th></tr></thead><tbody>${[...byCo.entries()]
+          .sort((a, b) => b[1].last - a[1].last)
+          .map(
+            ([co, v]) =>
+              `<tr><td><b>${esc(co)}</b></td><td>${esc([...v.roles].join(', ') || '–')}</td><td>${ago(v.last)}</td><td><span class="score ${heat(v.best)}">${v.best}</span></td><td>${v.n}</td></tr>`,
+          )
+          .join('')}</tbody>`
+      : mini(['', ''], [], 'No tailored-link opens yet. Make one at /links and send it with your next application.');
+
+    const orgs = count(
+      sessions.filter((s) => s.org && (!hideIsp || !isIsp(s.org))),
+      (s) => s.org,
+    ).slice(0, 15);
+    $('[data-orgs]').innerHTML = mini(['Network', 'Visits'], orgs.map(([o, n]) => [esc(o), n]), hideIsp ? 'No office networks yet. Untick “Hide home ISPs” to see all.' : 'Nothing yet');
+
+    $('[data-refs]').innerHTML = mini(['Source', 'Visits'], count(sessions, (s) => refName(s.ref, s.utm)).slice(0, 12).map(([r, n]) => [esc(r), n]));
+    $('[data-geo]').innerHTML = mini(
+      ['Place', 'Visits'],
+      count(sessions, (s) => [s.city, country(s.country)].filter(Boolean).join(', ')).slice(0, 12).map(([r, n]) => [esc(r), n]),
+    );
+    $('[data-acts]').innerHTML = mini(
+      ['Action', 'Visitors'],
+      count(
+        leads.flatMap((l) => [...l.acts.keys()].filter((k) => ACT[k] && k !== 'medal')),
+        (k) => k,
+      ).map(([k, n]) => [esc(ACT[k]), n]),
+    );
+
+    const secs = count(
+      sessions.flatMap((s) => s.sections),
+      (s) => s,
+    );
+    $('[data-sections]').innerHTML = secs.length
+      ? secs
+          .map(([s, n]) => {
+            const pct = Math.round((n / sessions.length) * 100);
+            return `<div><span>${esc(labels[s] || s)}</span><i style="width:${pct}%"></i><em>${pct}%</em></div>`;
+          })
+          .join('')
+      : '<p class="muted">Nothing yet</p>';
+  }
+
+  function detail(l: Lead) {
+    return l.sessions
+      .slice()
+      .reverse()
+      .map((s) => {
+        const steps = [
+          `<li><span>0:00</span>Arrived from ${esc(refName(s.ref, s.utm))}${s.for_co ? ` via your <b>${esc(s.for_co)}</b> link` : ''} · ${esc(s.device)} · ${esc(s.lang)}</li>`,
+          ...s.events
+            .filter((e) => ACT[e.n] && !(e.n === 'medal' && e.d === 'hello'))
+            .sort((a, b) => a.t - b.t)
+            .map((e) => `<li><span>${dur(Math.round(e.t / 1000))}</span>${esc(ACT[e.n])}${e.d ? `: ${esc(e.d)}` : ''}</li>`),
+          `<li><span>${dur(s.duration)}</span>Left · read ${s.sections.length} sections · scrolled ${s.scroll}%</li>`,
+        ];
+        return `<div class="visit"><h4>${when(s.started)} · ${esc([s.city, s.region, country(s.country)].filter(Boolean).join(', '))} · network: ${esc(s.org || 'unknown')}</h4><ol>${steps.join('')}</ol></div>`;
+      })
+      .join('');
+  }
+
+  $('[data-leads]').addEventListener('click', (e) => toggle((e.target as Element).closest<HTMLElement>('tr.lead')));
+  $('[data-leads]').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      toggle((e.target as Element).closest<HTMLElement>('tr.lead'));
+    }
+  });
+  function toggle(row: HTMLElement | null) {
+    if (!row) return;
+    const next = row.nextElementSibling;
+    if (next?.classList.contains('detail')) {
+      next.remove();
+      row.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    const tr = document.createElement('tr');
+    tr.className = 'detail';
+    tr.innerHTML = `<td colspan="9">${detail(leads[+row.dataset.i!])}</td>`;
+    row.after(tr);
+    row.setAttribute('aria-expanded', 'true');
+  }
+
+  function csv() {
+    const q = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
+    const rows = [
+      ['Who', 'Source', 'Role', 'Where', 'Came from', 'Visits', 'First seen', 'Last seen', 'Time (s)', 'Read', 'Did', 'Interest'],
+      ...leads.map((l) => [
+        l.who,
+        l.source,
+        l.role,
+        l.where,
+        l.ref,
+        l.sessions.length,
+        new Date(l.first).toISOString(),
+        new Date(l.last).toISOString(),
+        l.time,
+        l.sections.map((s) => labels[s] || s).join('; '),
+        [...l.acts.keys()].filter((k) => ACT[k]).map((k) => ACT[k]).join('; '),
+        l.score,
+      ]),
+    ];
+    const blob = new Blob([rows.map((r) => r.map(q).join(',')).join('\n')], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `portfolio-leads-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+  }
+
+  const login = root.querySelector<HTMLFormElement>('[data-login]');
+  const getKey = () => {
+    try {
+      return localStorage.getItem('hq-key') || '';
+    } catch {
+      return '';
+    }
+  };
+
+  async function load() {
+    const key = getKey();
+    if (!key) {
+      login && (login.hidden = false);
+      return;
+    }
+    const days = $<HTMLSelectElement>('[data-days]').value;
+    try {
+      const r = await fetch(`${endpoint}/admin/sessions?days=${days}`, { headers: { authorization: `Bearer ${key}` } });
+      if (r.status === 401) throw new Error('That key didn’t work.');
+      if (!r.ok) throw new Error(`The counter answered ${r.status}.`);
+      const data = await r.json();
+      sessions = data.sessions;
+      leads = toLeads(sessions);
+      login && (login.hidden = true);
+      $('[data-controls]').hidden = false;
+      $('[data-out]').hidden = false;
+      render();
+    } catch (e) {
+      try {
+        localStorage.removeItem('hq-key');
+      } catch {}
+      if (login) {
+        login.hidden = false;
+        const err = $('[data-err]');
+        err.textContent = (e as Error).message || 'Could not reach the counter.';
+        err.hidden = false;
+      }
+    }
+  }
+
+  login?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const key = String(new FormData(login).get('key') || '').trim();
+    try {
+      localStorage.setItem('hq-key', key);
+    } catch {}
+    load();
+  });
+  $('[data-days]').addEventListener('change', load);
+  $('[data-refresh]').addEventListener('click', load);
+  $('[data-hide-isp]').addEventListener('change', render);
+  $('[data-csv]').addEventListener('click', csv);
+  $('[data-logout]').addEventListener('click', () => {
+    try {
+      localStorage.removeItem('hq-key');
+    } catch {}
+    location.reload();
+  });
+  $('[data-track-me]').addEventListener('click', (e) => {
+    try {
+      localStorage.removeItem('hq-me');
+    } catch {}
+    (e.target as HTMLElement).textContent = 'Done: this browser counts again (until you open HQ next time)';
+  });
+
+  if (endpoint) load();
+</script>

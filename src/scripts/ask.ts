@@ -3,6 +3,7 @@
  * Runs entirely in the browser and costs nothing: BM25 retrieval over the
  * knowledge base, then the best-matching sentences, each with its source.
  */
+import { track } from './track';
 import { Index, tokenize, esc } from './retrieve';
 import { unlock } from './play';
 
@@ -85,6 +86,7 @@ export function initAsk(root: HTMLElement) {
   async function ask(q: string) {
     if (busy) return;
     busy = true;
+    track('ask');
     input.value = '';
     root.querySelector('[data-ask-suggest]')?.remove();
     bubble('user', esc(q));

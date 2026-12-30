@@ -22,6 +22,8 @@ export const site = {
   resume: withBase('/Nagalekha_Ramesh_Resume.pdf'),
   /** Cal.com (free) booking link, e.g. 'https://cal.com/your-name/15min'. Leave empty to hide the button. */
   booking: '',
+  /** Visitor counter URL, printed by `npm run setup` in counter/. Leave empty to turn stats off. */
+  counter: '',
   github: 'Nagalekha',
   substackFeed: 'https://nagalekharamesh.substack.com/feed',
   title: 'Nagalekha Ramesh: Software Engineer',
