@@ -1,5 +1,5 @@
 /**
- * The knowledge base behind "Ask my AI" and the job-fit check.
+ * The knowledge base behind "Ask about me" and the job-fit check.
  * Built from content.ts, so editing that file updates the answers too.
  * Each chunk is one self-contained fact with a label and a link to where it lives on the site.
  */
@@ -109,7 +109,7 @@ function build(): Chunk[] {
   }
   add({ kind: 'profile', title: 'Story', href: '#about', text: about.story.join(' ') });
   add({ kind: 'profile', title: 'How she works', href: '#about', text: about.principles.map((p) => `${p.title}: ${p.body}`).join(' ') });
-  add({ kind: 'skills', title: 'Toolkit', href: '#about', text: about.skills.map((g) => `${g.group}: ${g.items.join(', ')}`).join('. ') + '.' });
+  add({ kind: 'skills', title: 'Toolkit', href: '#about', text: 'Her toolkit. ' + about.skills.map((g) => `${g.group}: ${g.items.join(', ')}`).join('; ') + '.' });
 
   for (const t of testimonials) {
     add({ kind: 'quote', title: `Recommendation: ${t.name}`, href: '#kind-words', text: `${t.name}, ${t.title} at ${t.org}, wrote: "${t.quote}"` });

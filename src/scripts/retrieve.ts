@@ -1,5 +1,5 @@
 /**
- * Tiny BM25 search, shared by "Ask my AI", the fit check and the war-room demo.
+ * Tiny BM25 search, shared by "Ask about me", the fit check and the war-room demo.
  * No dependencies; fast enough for a few hundred short documents.
  */
 const STOP = new Set(

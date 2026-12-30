@@ -38,7 +38,7 @@ The redesign borrows the habits that the most-referenced developer portfolios sh
 8. **Let visitors try the work, not just read about it.**
    - **Fit check:** a recruiter pastes a job description and gets a fit score, skills backed by links to real work, honest gaps, the most relevant experience and a summary to copy. It runs entirely in the browser (`src/data/skills.ts`, `src/scripts/fitcheck.ts`).
    - **Playable case studies:** the Ticketdude check-in race (spreadsheet vs. scanner, timed) and the incident war room, a grounded-answer demo on sample incidents (`src/scripts/demos.ts`).
-   - **Ask my AI:** a chat panel that answers from the site's own content with numbered sources. It runs entirely in the browser (BM25 retrieval over a knowledge base built from `content.ts`), so it's free: no API, no server, no keys.
+   - **Ask about me:** a chat panel that answers from the site's own content with numbered sources. It runs entirely in the browser (BM25 retrieval over a knowledge base built from `content.ts`), so it's free: no API, no server, no keys.
 
 To add a profile photo, save it as `src/assets/profile.jpg` (or .png/.webp) and it appears on the hero ID card in About.
 8. **Fast and accessible by default.** Static HTML that paints instantly (the 3D scene and motion load afterwards), a skip link, visible focus rings, semantic landmarks, native `<details>` and `<dialog>`, and respect for `prefers-reduced-motion`. The page works fully without JavaScript.

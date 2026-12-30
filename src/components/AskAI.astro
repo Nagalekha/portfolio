@@ -23,7 +23,7 @@ const suggestions = [
     </header>
     <div class="ask-log" data-ask-log data-lenis-prevent aria-live="polite">
       <div class="msg bot">
-        <p>Hi, I’m Nagalekha’s AI twin. Ask me about her work, projects or skills. Every answer links to where it comes from, and if it isn’t on this site, I’ll say so.</p>
+        <p>Hi! Ask about Nagalekha’s work, projects or skills. Answers come straight from this site and link to their source. If something isn’t here, I’ll say so.</p>
       </div>
       <div class="ask-suggest" data-ask-suggest>
         {suggestions.map((q) => <button type="button" class="chip" data-ask-q={q}>{q}</button>)}
@@ -37,7 +37,7 @@ const suggestions = [
   </section>
   <button class="ask-fab" type="button" data-ask-fab aria-expanded="false" aria-controls="ask-title">
     <span class="fab-dot" aria-hidden="true"></span>
-    <span>Ask my AI</span>
+    <span>Ask about me</span>
   </button>
 </div>
 

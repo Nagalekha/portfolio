@@ -1,6 +1,6 @@
 /* ------------------------------------------------------------------
    Interactive features: fit check report, playable case studies,
-   and the "Ask my AI" panel. Global because they render from JS.
+   and the "Ask about me" panel. Global because they render from JS.
 ------------------------------------------------------------------- */
 button.chip {
   cursor: pointer;
@@ -796,7 +796,7 @@ button.chip:hover {
   font-size: 12.5px;
 }
 
-/* ---------- Ask my AI ---------- */
+/* ---------- Ask about me ---------- */
 .ask-fab {
   position: fixed;
   right: 20px;
@@ -1043,23 +1043,34 @@ button.chip:hover {
   height: 18px;
 }
 
-/* Keep the medal toast clear of the chat button. */
+/* Medal toast: top-right under the header, well clear of the chat button.
+   Fully hidden when not showing (no peeking from off-screen). */
 .achv-toast {
-  bottom: 84px !important;
+  top: calc(var(--header-h) + 14px);
+  bottom: auto;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -14px) scale(0.96);
+  transition: transform 0.5s var(--spring), opacity 0.25s var(--ease), visibility 0s linear 0.5s;
 }
-@media (min-width: 561px) {
-  body:has(.ask.open) .achv-toast {
-    right: 440px !important;
+.achv-toast.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0) scale(1);
+  transition: transform 0.5s var(--spring), opacity 0.25s var(--ease);
+}
+@media (min-width: 760px) {
+  .achv-toast {
+    left: auto;
+    right: 24px;
+    transform: translateY(-14px) scale(0.96);
+  }
+  .achv-toast.is-visible {
+    transform: none;
   }
 }
 @media print {
   .ask {
     display: none !important;
-  }
-}
-@media (max-width: 560px) {
-  body:has(.ask.open) .achv-toast {
-    top: 80px !important;
-    bottom: auto !important;
   }
 }

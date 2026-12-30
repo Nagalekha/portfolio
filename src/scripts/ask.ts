@@ -1,5 +1,5 @@
 /**
- * "Ask my AI": answers questions about me from the site's own content, with sources.
+ * "Ask about me": answers questions about me from the site's own content, with sources.
  * Runs entirely in the browser and costs nothing: BM25 retrieval over the
  * knowledge base, then the best-matching sentences, each with its source.
  */
@@ -107,6 +107,7 @@ export function initAsk(root: HTMLElement) {
     const forced: Chunk[] = [];
     if (/contact|email|reach|hire|interview|get in touch|phone|linkedin/.test(lower)) forced.push(byTitle('Contact'));
     if (/r[eé]sum[eé]|\bcv\b/.test(lower)) forced.push(byTitle('Contact'));
+    if (/tech stack|\bstack\b|skills|technolog|tools|languages|frameworks/.test(lower)) forced.push(byTitle('Toolkit'));
     if (/sponsor|visa|authori[sz]|relocat|remote|availab|start date|notice/.test(lower)) forced.push(byTitle('Work authorization and availability'));
 
     const hits = index.search(q, 6);
@@ -147,7 +148,8 @@ export function initAsk(root: HTMLElement) {
         n = sources.length + 1;
         sources.push({ n, title: c.chunk.title, href: c.chunk.href });
       }
-      return `${c.s.replace(/^At ([^:]+): (\w)/, (_m, co: string, ch: string) => `At ${co}, she ${ch.toLowerCase()}`)} [${n}]`;
+      const s = /^Stack:/.test(c.s) ? `${c.chunk.title} stack: ${c.s.slice(7)}` : c.s;
+      return `${s.replace(/^At ([^:]+): (\w)/, (_m, co: string, ch: string) => `At ${co}, she ${ch.toLowerCase()}`)} [${n}]`;
     });
     return { answer: lines.join('\n\n'), sources };
   }

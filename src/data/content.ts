@@ -629,7 +629,7 @@ export const medals = [
   { id: 'intel', emoji: 'X', name: 'Full dossier', how: 'Collect all 12 intel files in the game.' },
   { id: 'fit', emoji: 'XI', name: 'Background check', how: 'Run the job-fit check.' },
   { id: 'demo', emoji: 'XII', name: 'Field test', how: 'Finish a playable case study.' },
-  { id: 'ask', emoji: 'XIII', name: 'Interrogation', how: 'Ask my AI twin a question.' },
+  { id: 'ask', emoji: 'XIII', name: 'Interrogation', how: 'Ask a question in the “Ask about me” chat.' },
 ];
 
 /** Intel files dropped in the game: one true fact about me each. */
