@@ -3,7 +3,7 @@
  * and newest Substack post. The site rebuilds daily (see .github/workflows/deploy.yml),
  * so these stay fresh for free. Every part is optional: if a fetch fails, it's hidden.
  */
-import { site } from './content';
+import { site, writing } from './content';
 
 export type Live = {
   push?: { repo: string; url: string; message: string; at: string };
@@ -79,8 +79,10 @@ async function substack(): Promise<Pick<Live, 'post'>> {
     const at = new Date(tag('pubDate'));
     return { post: { title: tag('title'), url: tag('link'), at: isNaN(+at) ? '' : at.toISOString() } };
   } catch (e) {
-    console.warn('[live] Substack feed unavailable:', (e as Error).message);
-    return {};
+    // Substack often refuses cloud build servers. Fall back to the newest post listed in content.ts.
+    console.warn('[live] Substack feed unavailable, using content.ts:', (e as Error).message);
+    const p = writing.posts[0];
+    return p ? { post: { title: p.title, url: p.href, at: '' } } : {};
   }
 }
 
